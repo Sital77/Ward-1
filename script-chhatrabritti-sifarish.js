@@ -52,6 +52,55 @@ function getSelectedAY() {
 }
 window.getSelectedAY = getSelectedAY;
 
+let lastAutoSchool = '';
+
+const SCHOLARSHIP_PROGRAMS = {
+    'गौरादह कृषि क्याम्पसमा अध्ययनरत गौरादह निवासी विद्यार्थी': {
+        bodyTitle: 'गौरादह कृषि क्याम्पसमा अध्ययनरत गौरादह निवासी विद्यार्थी',
+        kisim: 'गौरादह कृषि क्याम्पसमा अध्ययनरत गौरादह निवासी विद्यार्थी छात्रवृत्ति',
+        defaultGroup: 'गौरादह कृषि क्याम्पस',
+        defaultPoor: false,
+        suggestedSchool: 'गौरादह कृषि क्याम्पस'
+    },
+    'विपन्न, दलित, आदिवासी जनजाति': {
+        bodyTitle: 'विपन्न, दलित, आदिवासी जनजाति',
+        kisim: 'विपन्न, दलित, आदिवासी जनजाति छात्रवृत्ति',
+        defaultGroup: 'विपन्न',
+        defaultPoor: true,
+        suggestedSchool: ''
+    },
+    'डिप्लोमा र कक्षा ११, १२ प्राविधिक तर्फ छात्रवृत्ति': {
+        bodyTitle: 'डिप्लोमा र कक्षा ११, १२ प्राविधिक तर्फ',
+        kisim: 'डिप्लोमा र कक्षा ११, १२ प्राविधिक तर्फ छात्रवृत्ति',
+        defaultGroup: 'प्राविधिक / डिप्लोमा',
+        defaultPoor: false,
+        suggestedSchool: ''
+    }
+};
+
+const TARGET_GROUP_REASONS = {
+    'विपन्न': {
+        base: 'निज आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको',
+        withPoor: 'निज आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको'
+    },
+    'दलित': {
+        base: 'निज दलित समुदायको विद्यार्थी भएको',
+        withPoor: 'निज दलित समुदाय तथा आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको'
+    },
+    'आदिवासी जनजाति': {
+        base: 'निज आदिवासी जनजाति समुदायको विद्यार्थी भएको',
+        withPoor: 'निज आदिवासी जनजाति समुदाय तथा आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको'
+    },
+    'गौरादह कृषि क्याम्पस': {
+        base: 'निज गौरादह कृषि क्याम्पसमा अध्ययनरत गौरादह निवासी विद्यार्थी भएको',
+        withPoor: 'निज गौरादह कृषि क्याम्पसमा अध्ययनरत गौरादह निवासी तथा आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको'
+    },
+    'प्राविधिक / डिप्लोमा': {
+        base: 'निज प्राविधिक धार (डिप्लोमा / कक्षा ११, १२) तर्फ अध्ययनरत विद्यार्थी भएको',
+        withPoor: 'निज प्राविधिक धार (डिप्लोमा / कक्षा ११, १२) तर्फ अध्ययनरत तथा आर्थिक रूपले विपन्न परिवारको विद्यार्थी भएको'
+    }
+};
+
 // ── Mode Switching (छोरीबुहारी vs छात्रवृत्ति सिफारिस) ──
 function setMode(mode) {
     const safeMode = (mode === 'general') ? 'general' : 'chhori-buhari';
@@ -61,6 +110,8 @@ function setMode(mode) {
     const btnGen = document.getElementById('btnModeGeneral');
     const chhoriFields = document.getElementById('chhoriEducationFields');
     const genFields = document.getElementById('generalEducationFields');
+    const guardianFields = document.getElementById('guardianOnlyFields');
+    const studentSecTitle = document.getElementById('studentSectionTitle');
     const eduTitle = document.getElementById('eduSectionTitle');
     const bodyChhori = document.getElementById('bodyChhoriBuhari');
     const bodyGen = document.getElementById('bodyGeneral');
@@ -73,6 +124,8 @@ function setMode(mode) {
     if (safeMode === 'chhori-buhari') {
         if (btnChhori) btnChhori.className = 'mode-btn active-chhori';
         if (btnGen) btnGen.className = 'mode-btn';
+        if (guardianFields) guardianFields.style.display = 'block';
+        if (studentSecTitle) studentSecTitle.innerText = '👤 विद्यार्थी तथा अभिभावक विवरण';
         if (chhoriFields) chhoriFields.style.display = 'block';
         if (genFields) genFields.style.display = 'none';
         if (eduTitle) eduTitle.innerText = '🎓 क्याम्पस तथा अध्ययन विवरण (छोरीबुहारी)';
@@ -90,23 +143,20 @@ function setMode(mode) {
     } else {
         if (btnChhori) btnChhori.className = 'mode-btn';
         if (btnGen) btnGen.className = 'mode-btn active-general';
+        if (guardianFields) guardianFields.style.display = 'none';
+        if (studentSecTitle) studentSecTitle.innerText = '👤 विद्यार्थी विवरण';
         if (chhoriFields) chhoriFields.style.display = 'none';
         if (genFields) genFields.style.display = 'block';
-        if (eduTitle) eduTitle.innerText = '🏫 विद्यालय तथा कक्षा विवरण (छात्रवृत्ति)';
+        if (eduTitle) eduTitle.innerText = '🎓 छात्रवृत्ति तथा शिक्षण संस्था विवरण';
         if (bodyChhori) bodyChhori.style.display = 'none';
         if (bodyGen) bodyGen.style.display = 'block';
 
-        if (wrapChhori) wrapChhori.style.display = '';
-        if (wrapBuhari) wrapBuhari.style.display = 'none';
-        if (wrapChhora) wrapChhora.style.display = '';
-        if (curRel === 'बुहारी') {
-            const relChhora = document.getElementById('relChhora');
-            if (relChhora) relChhora.checked = true;
-        }
         document.getElementById('lblSubject').innerText = 'छात्रवृत्ति सिफारिस सम्बन्धमा ।';
     }
 
     toggleRelationFields();
+    toggleCustomScholarshipTitle();
+    toggleTargetGroupFields();
     updateDoc();
 }
 window.setMode = setMode;
@@ -146,6 +196,56 @@ function toggleCustomYear() {
 }
 window.toggleCustomYear = toggleCustomYear;
 
+function toggleCustomScholarshipTitle() {
+    const val = getCheckedRadio('scholarshipProgramRadio', '');
+    const box = document.getElementById('inCustomScholarshipTitle');
+    if (box) box.style.display = (val === 'CUSTOM') ? 'block' : 'none';
+}
+window.toggleCustomScholarshipTitle = toggleCustomScholarshipTitle;
+
+function toggleTargetGroupFields() {
+    const val = getCheckedRadio('targetGroupRadio', 'विपन्न');
+    const customBox = document.getElementById('inCustomReason');
+    const poorWrap = document.getElementById('poorFamilyToggleWrap');
+    if (customBox) customBox.style.display = (val === 'CUSTOM') ? 'block' : 'none';
+    if (poorWrap) poorWrap.style.display = (val === 'विपन्न' || val === 'CUSTOM') ? 'none' : 'block';
+}
+window.toggleTargetGroupFields = toggleTargetGroupFields;
+
+function handleManualSchoolInput() {
+    lastAutoSchool = '';
+}
+window.handleManualSchoolInput = handleManualSchoolInput;
+
+function onScholarshipProgramChange() {
+    toggleCustomScholarshipTitle();
+    const progVal = getCheckedRadio('scholarshipProgramRadio', 'विपन्न, दलित, आदिवासी जनजाति');
+    const meta = SCHOLARSHIP_PROGRAMS[progVal];
+    if (meta) {
+        const curGroup = getCheckedRadio('targetGroupRadio', 'विपन्न');
+        const isEthnicOrPoor = (curGroup === 'विपन्न' || curGroup === 'दलित' || curGroup === 'आदिवासी जनजाति');
+        if (progVal !== 'विपन्न, दलित, आदिवासी जनजाति' || !isEthnicOrPoor) {
+            document.querySelectorAll('input[name="targetGroupRadio"]').forEach(r => {
+                r.checked = (r.value === meta.defaultGroup);
+            });
+        }
+        const chkPoor = document.getElementById('chkPoorFamily');
+        if (chkPoor) chkPoor.checked = meta.defaultPoor;
+
+        const schEl = document.getElementById('inSchoolName');
+        if (schEl) {
+            const curSchool = schEl.value.trim();
+            if (!curSchool || (lastAutoSchool && curSchool === lastAutoSchool)) {
+                schEl.value = meta.suggestedSchool;
+                lastAutoSchool = meta.suggestedSchool;
+            }
+        }
+    }
+    toggleTargetGroupFields();
+    updateDoc();
+}
+window.onScholarshipProgramChange = onScholarshipProgramChange;
+
 function toggleCustomSign() {
     const val = document.getElementById('inSignAuthority')?.value || '';
     const box = document.getElementById('customSignBox');
@@ -169,7 +269,7 @@ function toggleModal(show) {
 }
 window.toggleModal = toggleModal;
 
-// ── Sentence Builders (Guardian, Identity Doc, School) ──
+// ── Sentence Builders (Guardian, Identity Doc, Income, Scholarship) ──
 function buildGuardianClause(father, mother, husband, relation) {
     const f = father.trim();
     const m = mother.trim();
@@ -201,32 +301,90 @@ function buildGuardianClause(father, mother, husband, relation) {
     return parentBase ? `${parentBase}को ${rel} ` : '';
 }
 
-function buildIdentityClause(docType) {
+function getIdentityParts(docType) {
     if (docType === 'CITIZENSHIP') {
-        const citNo = document.getElementById('inCitNo')?.value.trim() || '';
-        const citDate = document.getElementById('inCitDate')?.value.trim() || '';
-        const citDistrict = document.getElementById('inCitDistrict')?.value.trim() || '';
-        if (!citNo) return '';
-        const parts = [`ना.प्र.नं. ${escapeHtml(toNepaliDigit(citNo))}`];
-        if (citDate) parts.push(`जारी मिति: ${escapeHtml(toNepaliDigit(citDate))}`);
-        if (citDistrict) parts.push(escapeHtml(citDistrict));
-        return ` (${parts.join(', ')})`;
+        const no = document.getElementById('inCitNo')?.value.trim() || '';
+        if (!no) return null;
+        return {
+            type: 'CITIZENSHIP',
+            no: toNepaliDigit(no),
+            date: toNepaliDigit(document.getElementById('inCitDate')?.value.trim() || ''),
+            district: document.getElementById('inCitDistrict')?.value.trim() || ''
+        };
     }
     if (docType === 'BIRTH_REG') {
-        const birthNo = document.getElementById('inBirthRegNo')?.value.trim() || '';
-        const birthDate = document.getElementById('inBirthRegDate')?.value.trim() || '';
-        if (!birthNo) return '';
-        const parts = [`जन्म दर्ता नं. ${escapeHtml(toNepaliDigit(birthNo))}`];
-        if (birthDate) parts.push(`दर्ता मिति: ${escapeHtml(toNepaliDigit(birthDate))}`);
-        return ` (${parts.join(', ')})`;
+        const no = document.getElementById('inBirthRegNo')?.value.trim() || '';
+        if (!no) return null;
+        return {
+            type: 'BIRTH_REG',
+            no: toNepaliDigit(no),
+            date: toNepaliDigit(document.getElementById('inBirthRegDate')?.value.trim() || ''),
+            district: ''
+        };
     }
-    return '';
+    return null;
 }
 
-function formatSchoolDisplay(rawName) {
-    const s = rawName.trim();
-    if (!s) return 'श्री ...............';
-    return /^श्री[\s.]/.test(s) ? escapeHtml(s) : `श्री ${escapeHtml(s)}`;
+function buildIdentityClause(docType) {
+    const info = getIdentityParts(docType);
+    if (!info) return '';
+    if (info.type === 'CITIZENSHIP') {
+        const parts = [`ना.प्र.नं. ${escapeHtml(info.no)}`];
+        if (info.date) parts.push(`जारी मिति: ${escapeHtml(info.date)}`);
+        if (info.district) parts.push(escapeHtml(info.district));
+        return ` (${parts.join(', ')})`;
+    }
+    const parts = [`जन्म दर्ता नं. ${escapeHtml(info.no)}`];
+    if (info.date) parts.push(`दर्ता मिति: ${escapeHtml(info.date)}`);
+    return ` (${parts.join(', ')})`;
+}
+
+function buildIdentityDetailText(docType) {
+    const info = getIdentityParts(docType);
+    if (!info) return '';
+    if (info.type === 'CITIZENSHIP') {
+        const parts = [escapeHtml(info.no)];
+        if (info.date) parts.push(`जारी मिति: ${escapeHtml(info.date)}`);
+        if (info.district) parts.push(escapeHtml(info.district));
+        return parts.join(', ');
+    }
+    const parts = [`${escapeHtml(info.no)} (जन्म दर्ता)`];
+    if (info.date) parts.push(`दर्ता मिति: ${escapeHtml(info.date)}`);
+    return parts.join(', ');
+}
+
+function formatNepaliIncome(raw) {
+    const cleaned = String(raw || '')
+        .trim()
+        .replace(/^(?:रू\.?|रु\.?)\s*/g, '')
+        .replace(/\/-$/g, '')
+        .trim();
+    return cleaned ? toNepaliDigit(cleaned) : '';
+}
+
+function buildScholarshipProgramParts(choice, customVal) {
+    if (choice === 'CUSTOM') {
+        const raw = (customVal || '').trim();
+        if (!raw) {
+            return {
+                bodyTitle: '....................................................................',
+                kisim: '..................................................'
+            };
+        }
+        const cleanBase = raw.replace(/\s*छात्रवृत्ति$/, '').trim() || raw;
+        const kisim = /छात्रवृत्ति/.test(raw) ? raw : `${raw} छात्रवृत्ति`;
+        return { bodyTitle: cleanBase, kisim };
+    }
+    const preset = SCHOLARSHIP_PROGRAMS[choice] || SCHOLARSHIP_PROGRAMS['विपन्न, दलित, आदिवासी जनजाति'];
+    return { bodyTitle: preset.bodyTitle, kisim: preset.kisim };
+}
+
+function buildGeneralReasonClause(groupChoice, includePoor, customVal) {
+    if (groupChoice === 'CUSTOM') {
+        return (customVal || '').trim() || '........................................................................';
+    }
+    const entry = TARGET_GROUP_REASONS[groupChoice] || TARGET_GROUP_REASONS['विपन्न'];
+    return includePoor ? entry.withPoor : entry.base;
 }
 
 // ── Live Preview Updater ────────────────────────────────
@@ -280,6 +438,11 @@ function updateDoc() {
             : yearChoice;
         const yearSuffix = (yearChoice === 'CUSTOM' && /(?:बर्ष|वर्ष|सेमेस्टर)/.test(yearVal)) ? 'मा' : ' वर्षमा';
 
+        const formattedIncome = formatNepaliIncome(document.getElementById('inAnnualIncome')?.value || '');
+        const incomeClause = formattedIncome
+            ? ` तथा निजको पारिवारिक आर्थिक अवस्था कम्जोर भई बार्षिक आय रू.<span style="font-weight:bold;">${escapeHtml(formattedIncome)}</span>/- भन्दा कम हुने`
+            : '';
+
         const bodyEl = document.getElementById('bodyChhoriBuhari');
         if (bodyEl) {
             bodyEl.innerHTML =
@@ -288,30 +451,79 @@ function updateDoc() {
                 `यस वडा कार्यालयमा पेस गर्नुभएको माग निवेदन बमोजिम निज निवेदक ` +
                 `<span style="font-weight:bold;">${studentDisplay}</span> हाल ${escapeHtml(campus)}मा ` +
                 `स्नातक तह <span style="font-weight:bold;">${escapeHtml(subject)}</span> ` +
-                `<span style="font-weight:bold;">${escapeHtml(yearVal)}</span>${yearSuffix} अध्ययनरत रहनुभएको हुँदा ` +
+                `<span style="font-weight:bold;">${escapeHtml(yearVal)}</span>${yearSuffix} अध्ययनरत रहनुभएको` +
+                `${incomeClause} हुँदा ` +
                 `निजलाई गौरादह नगरपालिकाद्वारा शैक्षिक छात्रवृत्ति कार्यक्रम अन्तर्गत छोरी बुहारीलाई प्राप्त हुने ` +
                 `छात्रवृत्ति कार्यक्रममा समावेश गरिदिनुहुन सिफारिस साथ अनुरोध छ ।`;
         }
     } else {
-        const schoolWard = document.getElementById('inSchoolWard')?.value || wardNep;
-        const schoolRaw = document.getElementById('inSchoolName')?.value || '';
-        const schoolDisplay = formatSchoolDisplay(schoolRaw);
-        const schoolPost = schoolRaw.trim() ? 'मा' : ' मा';
+        const progChoice = getCheckedRadio('scholarshipProgramRadio', 'विपन्न, दलित, आदिवासी जनजाति');
+        const customProg = document.getElementById('inCustomScholarshipTitle')?.value || '';
+        const { bodyTitle, kisim } = buildScholarshipProgramParts(progChoice, customProg);
+
+        const schoolRaw = document.getElementById('inSchoolName')?.value.trim() || '';
+        const schoolDisplay = schoolRaw ? escapeHtml(toNepaliDigit(schoolRaw)) : '........................................................';
         const classRaw = document.getElementById('inClassDetails')?.value.trim() || '';
         const classClean = classRaw.replace(/\s+मा$/, '').trim();
-        const classDisplay = classClean ? escapeHtml(toNepaliDigit(classClean)) : '.............';
+        const classDisplay = classClean ? escapeHtml(toNepaliDigit(classClean)) : '';
+        const instAndClassDisplay = (schoolRaw && classDisplay)
+            ? `${schoolDisplay} (${classDisplay})`
+            : (schoolRaw ? schoolDisplay : (classDisplay || '..................................................'));
 
-        const bodyEl = document.getElementById('bodyGeneral');
-        if (bodyEl) {
-            bodyEl.innerHTML =
-                `उपरोक्त विषयमा झापा जिल्ला, गौरादह नगरपालिका वडा नं. ${wardNep} बस्ने ` +
-                `${guardianClause}<span style="font-weight:bold;">${studentDisplay}</span>${idClause}ले ` +
-                `यस वडा कार्यालयमा पेस गर्नुभएको माग निवेदन बमोजिम निज निवेदक ` +
-                `<span style="font-weight:bold;">${studentDisplay}</span> हाल गौरादह नगरपालिका वडा नं. ${escapeHtml(toNepaliDigit(schoolWard))} स्थित ` +
-                `<span style="font-weight:bold;">${schoolDisplay}</span>${schoolPost} ` +
-                `<span style="font-weight:bold;">${classDisplay}</span> अध्ययनरत रहेको हुँदा ` +
-                `निजलाई गौरादह नगरपालिकाद्वारा शैक्षिक छात्रवृत्ति कार्यक्रम अन्तर्गत प्राप्त हुने ` +
-                `छात्रवृत्ति कार्यक्रममा समावेश गरिदिनुहुन सिफारिस साथ अनुरोध छ ।`;
+        const groupChoice = getCheckedRadio('targetGroupRadio', 'विपन्न');
+        const includePoor = document.getElementById('chkPoorFamily')?.checked ?? true;
+        const customReason = document.getElementById('inCustomReason')?.value || '';
+        const reasonClause = buildGeneralReasonClause(groupChoice, includePoor, customReason);
+
+        const idSpaceClause = idClause ? `${idClause} ` : '';
+        const paraEl = document.getElementById('bodyGeneralPara');
+        if (paraEl) {
+            paraEl.innerHTML =
+                `प्रस्तुत विषयमा गौरादह नगरपालिकाको चालु आ.व. <span style="font-weight:bold;">${escapeHtml(ay)}</span> को ` +
+                `स्वीकृत वार्षिक बजेट, नीति तथा कार्यक्रम एवं छात्रवृत्ति वितरण कार्यविधि, २०८१ बमोजिम सञ्चालन हुने ` +
+                `<span style="font-weight:bold;">${escapeHtml(bodyTitle)}</span> शीर्षकको छात्रवृत्ति कार्यक्रममा सहभागी हुन ` +
+                `झापा जिल्ला, गौरादह नगरपालिका वडा नं. ${wardNep} मा स्थायी बसोबास गर्ने ` +
+                `<span style="font-weight:bold;">${studentDisplay}</span>${idSpaceClause}ले यस वडा कार्यालयमा पेस गर्नुभएको ` +
+                `माग निवेदन तथा संलग्न कागजात एवं बुझिएको व्यहोरा अनुसार निवेदक यस वडाको स्थायी बासिन्दा रहेको, ` +
+                `हाल <span style="font-weight:bold;">${schoolDisplay}</span> शिक्षण संस्थामा नियमित अध्ययनरत रहेको ` +
+                `तथा <span style="font-weight:bold;">${escapeHtml(reasonClause)}</span> व्यहोरा मनासिब देखिएकाले ` +
+                `निजलाई नियमानुसार छात्रवृत्ति उपलब्ध गराइदिनुहुन सिफारिस साथ सादर अनुरोध छ ।`;
+        }
+
+        const detailsEl = document.getElementById('generalDetailsSection');
+        if (detailsEl) {
+            const idDetailText = buildIdentityDetailText(docType);
+            detailsEl.innerHTML =
+                `<div class="tapasil-title" style="margin-top: 12px; margin-bottom: 6px;">निवेदकको विवरण:</div>` +
+                `<div class="beneficiary-details-block">` +
+                    `<div class="detail-line">` +
+                        `<span class="detail-label">विद्यार्थीको नाम, थर</span>` +
+                        `<span class="detail-sep">:</span>` +
+                        `<span class="detail-val">${studentRaw ? escapeHtml(studentRaw) : '..................................................'}</span>` +
+                    `</div>` +
+                    `<div class="detail-line">` +
+                        `<span class="detail-label">स्थायी ठेगाना</span>` +
+                        `<span class="detail-sep">:</span>` +
+                        `<span class="detail-val">गौरादह नगरपालिका वडा नं. ${wardNep}, झापा</span>` +
+                    `</div>` +
+                    (idDetailText ? (
+                        `<div class="detail-line">` +
+                            `<span class="detail-label">ना.प्र.नं. / जन्म दर्ता नं.</span>` +
+                            `<span class="detail-sep">:</span>` +
+                            `<span class="detail-val">${idDetailText}</span>` +
+                        `</div>`
+                    ) : '') +
+                    `<div class="detail-line">` +
+                        `<span class="detail-label">अध्ययनरत शिक्षण संस्था तथा तह/कक्षा</span>` +
+                        `<span class="detail-sep">:</span>` +
+                        `<span class="detail-val">${instAndClassDisplay}</span>` +
+                    `</div>` +
+                    `<div class="detail-line">` +
+                        `<span class="detail-label">छात्रवृत्तिको किसिम</span>` +
+                        `<span class="detail-sep">:</span>` +
+                        `<span class="detail-val">${escapeHtml(kisim)}</span>` +
+                    `</div>` +
+                `</div>`;
         }
     }
 
@@ -352,16 +564,31 @@ async function printAndSaveSystem() {
         return;
     }
 
+    const scholarshipProgram = getCheckedRadio('scholarshipProgramRadio', 'विपन्न, दलित, आदिवासी जनजाति');
+    const customScholarshipTitle = document.getElementById('inCustomScholarshipTitle')?.value.trim() || '';
+    const targetGroup = getCheckedRadio('targetGroupRadio', 'विपन्न');
+    const customReason = document.getElementById('inCustomReason')?.value.trim() || '';
+
     if (mode === 'general') {
+        if (scholarshipProgram === 'CUSTOM' && !customScholarshipTitle) {
+            alert("कृपया अन्य छात्रवृत्ति शीर्षक लेख्नुहोस् ।");
+            document.getElementById('inCustomScholarshipTitle')?.focus();
+            return;
+        }
+        if (targetGroup === 'CUSTOM' && !customReason) {
+            alert("कृपया छात्रवृत्तिको व्यहोरा लेख्नुहोस् ।");
+            document.getElementById('inCustomReason')?.focus();
+            return;
+        }
         const sch = document.getElementById('inSchoolName')?.value.trim() || '';
         const cls = document.getElementById('inClassDetails')?.value.trim() || '';
         if (!sch) {
-            alert("कृपया विद्यालयको नाम लेख्नुहोस् ।");
+            alert("कृपया शिक्षण संस्थाको नाम लेख्नुहोस् ।");
             document.getElementById('inSchoolName')?.focus();
             return;
         }
         if (!cls) {
-            alert("कृपया अध्ययनरत कक्षा विवरण लेख्नुहोस् ।");
+            alert("कृपया अध्ययनरत तह / कक्षा विवरण लेख्नुहोस् ।");
             document.getElementById('inClassDetails')?.focus();
             return;
         }
@@ -399,6 +626,12 @@ async function printAndSaveSystem() {
         customSubject: document.getElementById('inCustomSubject')?.value.trim() || '',
         yearChoice,
         customYear: document.getElementById('inCustomYear')?.value.trim() || '',
+        annualIncome: document.getElementById('inAnnualIncome')?.value.trim() || '',
+        scholarshipProgram,
+        customScholarshipTitle,
+        targetGroup,
+        includePoorFamily: document.getElementById('chkPoorFamily')?.checked ?? true,
+        customReason,
         schoolWard: document.getElementById('inSchoolWard')?.value || toNepaliDigit(activeWard),
         schoolName: document.getElementById('inSchoolName')?.value.trim() || '',
         classDetails: document.getElementById('inClassDetails')?.value.trim() || '',
@@ -475,7 +708,8 @@ function renderDatabaseTable() {
         if (!query) return true;
         const haystack = [
             r.studentName, r.fatherName, r.motherName, r.husbandName, r.citNo,
-            r.birthRegNo, r.schoolName, r.campusName, r.chalani
+            r.birthRegNo, r.schoolName, r.campusName, r.chalani,
+            r.scholarshipProgram, r.customScholarshipTitle, r.targetGroup, r.annualIncome
         ].filter(Boolean).join(' ').toLowerCase();
         return haystack.includes(query);
     });
@@ -509,6 +743,8 @@ window.renderDatabaseTable = renderDatabaseTable;
 function editFromDB(id) {
     const rec = globalDatabase.find(r => r.id === id);
     if (!rec) return;
+
+    lastAutoSchool = '';
 
     if (window.NepalSambat && typeof window.NepalSambat.setCurrentRecord === 'function') {
         window.NepalSambat.setCurrentRecord(rec);
@@ -555,7 +791,25 @@ function editFromDB(id) {
     toggleCustomYear();
     document.getElementById('inCustomYear').value = rec.customYear || '';
 
-    if (rec.schoolWard) document.getElementById('inSchoolWard').value = rec.schoolWard;
+    const incomeEl = document.getElementById('inAnnualIncome');
+    if (incomeEl) incomeEl.value = rec.annualIncome || '';
+
+    const savedProg = rec.scholarshipProgram || 'विपन्न, दलित, आदिवासी जनजाति';
+    document.querySelectorAll('input[name="scholarshipProgramRadio"]').forEach(r => { r.checked = (r.value === savedProg); });
+    toggleCustomScholarshipTitle();
+    const customProgEl = document.getElementById('inCustomScholarshipTitle');
+    if (customProgEl) customProgEl.value = rec.customScholarshipTitle || '';
+
+    const savedGroup = rec.targetGroup || 'विपन्न';
+    document.querySelectorAll('input[name="targetGroupRadio"]').forEach(r => { r.checked = (r.value === savedGroup); });
+    const chkPoorEl = document.getElementById('chkPoorFamily');
+    if (chkPoorEl) chkPoorEl.checked = (rec.includePoorFamily !== false);
+    toggleTargetGroupFields();
+    const customReasonEl = document.getElementById('inCustomReason');
+    if (customReasonEl) customReasonEl.value = rec.customReason || '';
+
+    const schoolWardEl = document.getElementById('inSchoolWard');
+    if (schoolWardEl && rec.schoolWard) schoolWardEl.value = rec.schoolWard;
     document.getElementById('inSchoolName').value = rec.schoolName || '';
     document.getElementById('inClassDetails').value = rec.classDetails || '';
 
