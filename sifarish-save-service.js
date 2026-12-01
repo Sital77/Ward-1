@@ -221,7 +221,16 @@
     }
 
     // ── Toast Notification Helper ──
+    function ensureToastPrintStyle() {
+        if (typeof document === 'undefined' || document.getElementById('sifarishToastPrintHideStyle')) return;
+        const style = document.createElement('style');
+        style.id = 'sifarishToastPrintHideStyle';
+        style.textContent = '@media print { #sifarishToastNotification { display: none !important; } }';
+        (document.head || document.documentElement).appendChild(style);
+    }
+
     function showToast(message, type = 'info') {
+        ensureToastPrintStyle();
         const existing = document.getElementById('sifarishToastNotification');
         if (existing) existing.remove();
 
@@ -282,6 +291,7 @@
         const btnElement = options.btnElement || null;
         const formTitleId = options.formTitleId || 'formMainTitle';
         const formTitlePrefix = options.formTitlePrefix || '🔄 सम्पादन मोड: ';
+        const isSilent = (options.silent === true || options.showToast === false);
 
         if (!db || !collectionName || !data) {
             throw new Error("Missing db, collectionName, or data in SifarishSaveService.saveOrUpdateRecord");
@@ -336,7 +346,7 @@
 
                 await db.collection(collectionName).doc(editId).set(data, { merge: true });
                 savedId = editId;
-                if (typeof showToast === 'function') {
+                if (!isSilent && typeof showToast === 'function') {
                     showToast("अवस्थित अभिलेख फेला पर्यो - सोही अभिलेख अपडेट गरियो !", "info");
                 }
             } else {
@@ -351,7 +361,7 @@
                 const docRef = await db.collection(collectionName).add(data);
                 savedId = docRef.id;
                 if (editIndexEl) editIndexEl.value = savedId;
-                if (typeof showToast === 'function') {
+                if (!isSilent && typeof showToast === 'function') {
                     showToast("नयाँ सिफारिस अभिलेख सफलतापूर्वक सुरक्षित भयो !", "success");
                 }
             }

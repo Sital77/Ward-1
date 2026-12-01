@@ -656,7 +656,8 @@ async function printAndSaveSystem() {
                     collectionName: 'chhatrabrittiRecords',
                     data: obj,
                     recordId,
-                    category: 'citizen'
+                    category: 'citizen',
+                    silent: true
                 });
                 savedId = res && res.savedId ? res.savedId : recordId;
             } else if (recordId) {
@@ -680,6 +681,8 @@ async function printAndSaveSystem() {
             renderDatabaseTable();
         }
 
+        const existingToast = document.getElementById('sifarishToastNotification');
+        if (existingToast) existingToast.remove();
         window.print();
     } catch (e) {
         console.error('[Chhatrabritti] Save failed:', e);
