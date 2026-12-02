@@ -338,224 +338,248 @@ function autoFillGuardian(type) {
 }
 window.autoFillGuardian = autoFillGuardian;
 
+function setFill(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerText = (val !== undefined && val !== null && String(val).trim() !== '') ? String(val).trim() : '\u00A0';
+}
+
+function formatCitWithType(citRaw, citTypeRaw) {
+    const raw = (citRaw || '').trim();
+    if (!raw) return '';
+    const citOnly = raw.includes(',') ? raw.split(',')[0].trim() : raw;
+    if (!citOnly) return '';
+    const citNP = toNepaliDigit(citOnly);
+    const typ = (citTypeRaw || '').trim();
+    return (typ && typ !== 'XXX') ? `${citNP}, ${typ}` : citNP;
+}
+
+function hasRmUnitSuffix(rmStr) {
+    return /(?:नगरपालिका|गाउँपालिका|उपमहानगरपालिका|महानगरपालिका|न\.पा\.|गा\.पा\.)$/.test((rmStr || '').trim());
+}
+
 // ── Main UI Update Document Function ─────────────────
 function updateDoc() {
     // 1. Names
     const firstNP = document.getElementById('inNameFirstNP').value.trim();
     const midNP = document.getElementById('inNameMidNP').value.trim();
     const lastNP = document.getElementById('inNameLastNP').value.trim();
-    const fullNP = [firstNP, midNP, lastNP].filter(Boolean).join(' ') || '................';
+    const fullNP = [firstNP, midNP, lastNP].filter(Boolean).join(' ');
 
     const firstEN = document.getElementById('inNameFirstEN').value.trim();
     const midEN = document.getElementById('inNameMidEN').value.trim();
     const lastEN = document.getElementById('inNameLastEN').value.trim();
-    const fullEN = [firstEN, midEN, lastEN].filter(Boolean).join(' ').toUpperCase() || '................';
+    const fullEN = [firstEN, midEN, lastEN].filter(Boolean).join(' ').toUpperCase();
 
-    document.getElementById('lblNameNP_tbl').innerText = fullNP;
-    if (document.getElementById('lblNameEN_tbl')) document.getElementById('lblNameEN_tbl').innerText = fullEN;
-    if (document.getElementById('lblNameNP_Sif')) document.getElementById('lblNameNP_Sif').innerText = fullNP;
-
+    setFill('lblNameNP_tbl', fullNP);
+    setFill('lblNameEN_tbl', fullEN);
+    setFill('lblNameNP_Sif', fullNP);
+    setFill('lblIntroChildName', fullNP);
 
     // 2. Birth Reg No & DOB
-    const birthRegNo = document.getElementById('inBirthRegNo').value.trim() || '................';
-    if (document.getElementById('lblBirthReg_tbl')) document.getElementById('lblBirthReg_tbl').innerText = birthRegNo !== '................' ? toNepaliDigit(birthRegNo) : '................';
-    if (document.getElementById('lblBirthRegEN_tbl')) document.getElementById('lblBirthRegEN_tbl').innerText = birthRegNo !== '................' ? toEnglishDigit(birthRegNo) : '................';
+    const birthRegNo = document.getElementById('inBirthRegNo').value.trim();
+    setFill('lblBirthReg_tbl', birthRegNo ? toNepaliDigit(birthRegNo) : '');
+    setFill('lblBirthRegEN_tbl', birthRegNo ? toEnglishDigit(birthRegNo) : '');
 
     if (typeof autoFormatDateInput === 'function') autoFormatDateInput(document.getElementById('inDOB_AD'), '-');
     const dobBS = document.getElementById('inDOB_BS').value.trim();
     const dobAD = document.getElementById('inDOB_AD').value.trim();
 
-    // Split DOB BS
     const engDobBS = toEnglishDigit(dobBS);
     const bsParts = engDobBS.split(/[-/.]/);
-    if (document.getElementById('lblDOB_BS_Year')) document.getElementById('lblDOB_BS_Year').innerText = bsParts[0] ? toNepaliDigit(bsParts[0]) : '.........';
-    if (document.getElementById('lblDOB_BS_Month')) document.getElementById('lblDOB_BS_Month').innerText = bsParts[1] ? toNepaliDigit(bsParts[1].padStart(2, '0')) : '...............';
-    if (document.getElementById('lblDOB_BS_Day')) document.getElementById('lblDOB_BS_Day').innerText = bsParts[2] ? toNepaliDigit(bsParts[2].padStart(2, '0')) : '................';
+    setFill('lblDOB_BS_Year', bsParts[0] ? toNepaliDigit(bsParts[0]) : '');
+    setFill('lblDOB_BS_Month', bsParts[1] ? toNepaliDigit(bsParts[1].padStart(2, '0')) : '');
+    setFill('lblDOB_BS_Day', bsParts[2] ? toNepaliDigit(bsParts[2].padStart(2, '0')) : '');
 
-    // Split DOB AD
     const engDobAD = toEnglishDigit(dobAD);
     const adParts = engDobAD.split(/[-/.]/);
-    if (document.getElementById('lblDOB_AD_Year')) document.getElementById('lblDOB_AD_Year').innerText = adParts[0] || '.........';
-    if (document.getElementById('lblDOB_AD_Month')) document.getElementById('lblDOB_AD_Month').innerText = adParts[1] ? adParts[1].padStart(2, '0') : '...............';
-    if (document.getElementById('lblDOB_AD_Day')) document.getElementById('lblDOB_AD_Day').innerText = adParts[2] ? adParts[2].padStart(2, '0') : '................';
+    setFill('lblDOB_AD_Year', adParts[0] || '');
+    setFill('lblDOB_AD_Month', adParts[1] ? adParts[1].padStart(2, '0') : '');
+    setFill('lblDOB_AD_Day', adParts[2] ? adParts[2].padStart(2, '0') : '');
 
-    if (document.getElementById('lblDOB_Sif')) document.getElementById('lblDOB_Sif').innerText = dobBS ? toNepaliDigit(engDobBS.replace(/[.-]/g, '/')) : '................';
-    if (document.getElementById('lblAge_Sif')) document.getElementById('lblAge_Sif').innerText = calculateApproxAge(dobBS);
+    setFill('lblDOB_Sif', dobBS ? toNepaliDigit(engDobBS.replace(/[.-]/g, '/')) : '');
+    const calcAge = dobBS ? calculateApproxAge(dobBS) : '';
+    setFill('lblAge_Sif', (calcAge && calcAge !== '....') ? calcAge : '');
 
     // 3. Gender, Religion, Caste, Contact
     const genderVal = document.getElementById('inGender').value || 'पुरुष|Male';
     const [genNP, genEN] = genderVal.split('|');
-    if (document.getElementById('lblGenderNP_tbl')) document.getElementById('lblGenderNP_tbl').innerText = genNP || '................';
-    if (document.getElementById('lblGenderEN_tbl')) document.getElementById('lblGenderEN_tbl').innerText = genEN || '................';
+    setFill('lblGenderNP_tbl', genNP);
+    setFill('lblGenderEN_tbl', genEN);
     const relText = (genNP === 'महिला') ? 'छोरी' : ((genNP === 'अन्य') ? 'छोरा/छोरी' : 'छोरा');
     const titleText = (genNP === 'महिला') ? 'सुश्री' : ((genNP === 'अन्य') ? 'श्री/सुश्री' : 'श्री');
     if (document.getElementById('lblRelation_Sif')) document.getElementById('lblRelation_Sif').innerText = relText;
     if (document.getElementById('lblTitle_Sif')) document.getElementById('lblTitle_Sif').innerText = titleText;
+    if (document.getElementById('lblIntroChildTitle')) document.getElementById('lblIntroChildTitle').innerText = titleText;
 
     const relVal = document.getElementById('inReligion').value || '';
     const relENMap = { 'हिन्दू': 'Hindu', 'बौद्ध': 'Buddhist', 'किरात': 'Kirat', 'क्रिश्चियन': 'Christian', 'इस्लाम': 'Islam', 'अन्य': 'Other' };
-    if (document.getElementById('lblReligion_tbl')) document.getElementById('lblReligion_tbl').innerText = relVal || '................';
-    if (document.getElementById('lblReligionEN_tbl')) document.getElementById('lblReligionEN_tbl').innerText = relENMap[relVal] || '................';
+    setFill('lblReligion_tbl', relVal);
+    setFill('lblReligionEN_tbl', relENMap[relVal] || '');
 
-    const casteVal = document.getElementById('inCaste').value.trim() || '................';
-    if (document.getElementById('lblCaste_tbl')) document.getElementById('lblCaste_tbl').innerText = casteVal;
+    const casteVal = document.getElementById('inCaste').value.trim();
+    setFill('lblCaste_tbl', casteVal);
     const casteMap = {
-        'ब्राह्मण': 'BRAHMIN', 'बाहुन': 'BRAHMIN', 'क्षेत्री': 'CHHETRI', 'नेवार': 'NEWAR', 'मगर': 'MAGAR',
-        'तामाङ': 'TAMANG', 'राई': 'RAI', 'लिम्बू': 'LIMBU', 'लिम्बु': 'LIMBU', 'गुरुङ': 'GURUNG',
-        'यादव': 'YADAV', 'थारु': 'THARU', 'थारू': 'THARU', 'मुस्लिम': 'MUSLIM', 'दलित': 'DALIT',
-        'विश्वकर्मा': 'BISHWOKARMA', 'परियार': 'PARIYAR', 'मिजार': 'MIJAR', 'कालिकोटे': 'KALIKOTE',
-        'शर्मा': 'SHARMA', 'अधिकारी': 'ADHIKARI', 'पौडेल': 'POUDEL', 'दाहाल': 'DAHAL', 'कोइराला': 'KOIRALA'
+        'ब्राह्मण': 'Brahmin', 'बाहुन': 'Brahmin', 'क्षेत्री': 'Chhetri', 'नेवार': 'Newar', 'मगर': 'Magar',
+        'तामाङ': 'Tamang', 'राई': 'Rai', 'लिम्बू': 'Limbu', 'लिम्बु': 'Limbu', 'गुरुङ': 'Gurung',
+        'यादव': 'Yadav', 'थारु': 'Tharu', 'थारू': 'Tharu', 'मुस्लिम': 'Muslim', 'दलित': 'Dalit',
+        'विश्वकर्मा': 'Bishwokarma', 'परियार': 'Pariyar', 'मिजार': 'Mijar', 'कालिकोटे': 'Kalikote',
+        'शर्मा': 'Sharma', 'अधिकारी': 'Adhikari', 'पौडेल': 'Poudel', 'दाहाल': 'Dahal', 'कोइराला': 'Koirala',
+        'राजवंशी': 'Rajbanshi', 'ताजपुरिया': 'Tajpuriya', 'माझी': 'Majhi', 'सतार': 'Satar', 'धानुक': 'Dhanuk'
     };
-    const casteEN = casteMap[casteVal] || (/^[a-zA-Z\s]+$/.test(casteVal) ? casteVal.toUpperCase() : casteVal);
-    if (document.getElementById('lblCasteEN_tbl')) document.getElementById('lblCasteEN_tbl').innerText = casteEN;
+    const casteBaseKey = casteVal ? casteVal.split(/[\s(]+/)[0] : '';
+    const casteEN = casteMap[casteVal] || casteMap[casteBaseKey] || (/^[a-zA-Z\s()\-]+$/.test(casteVal) ? casteVal : '');
+    setFill('lblCasteEN_tbl', casteEN);
 
-    const contactNo = document.getElementById('inContactNo').value.trim() || '................................';
-    if (document.getElementById('lblContact_tbl')) document.getElementById('lblContact_tbl').innerText = contactNo;
+    const contactNo = document.getElementById('inContactNo').value.trim();
+    setFill('lblContact_P1', contactNo ? toNepaliDigit(contactNo) : '');
 
     // 4. Addresses
-    const birthDist = document.getElementById('inBirthDistrict').value.trim() || '................';
-    const birthRM = document.getElementById('inBirthRM').value.trim() || '................';
-    const birthWard = document.getElementById('inBirthWard').value.trim() || '....';
+    const birthDist = document.getElementById('inBirthDistrict').value.trim();
+    const birthRM = document.getElementById('inBirthRM').value.trim();
+    const birthWard = document.getElementById('inBirthWard').value.trim();
 
-    let birthPlaceNP = '................';
-    if (birthDist !== '................' || birthRM !== '................') {
-        birthPlaceNP = `${birthRM} - ${birthWard}, ${birthDist}`;
+    let birthPlaceNP = '';
+    if (birthRM || birthDist) {
+        const rmAndWard = birthRM ? (birthWard ? `${birthRM}-${toNepaliDigit(birthWard)}` : birthRM) : (birthWard ? `वडा नं. ${toNepaliDigit(birthWard)}` : '');
+        birthPlaceNP = [rmAndWard, birthDist].filter(Boolean).join(', ');
     }
-    if (document.getElementById('lblBirthPlaceNP_tbl')) document.getElementById('lblBirthPlaceNP_tbl').innerText = birthPlaceNP;
-    if (document.getElementById('lblRecRM_Sif')) document.getElementById('lblRecRM_Sif').innerText = birthRM;
-    if (document.getElementById('lblRecWard_Sif')) document.getElementById('lblRecWard_Sif').innerText = birthWard;
+    setFill('lblBirthPlaceNP_tbl', birthPlaceNP);
+    setFill('lblRecRM_Sif', birthRM);
+    const recUnitEl = document.getElementById('lblRecRM_Unit');
+    if (recUnitEl) recUnitEl.style.display = hasRmUnitSuffix(birthRM) ? 'none' : 'inline';
+    setFill('lblRecWard_Sif', birthWard ? toNepaliDigit(birthWard) : '');
 
-    const permProv = document.getElementById('inPermProvince').value.trim() || '................';
-    const permDist = document.getElementById('inPermDistrict').value.trim() || '................';
-    const permRM = document.getElementById('inPermRM').value.trim() || '................';
-    const permWard = document.getElementById('inPermWard').value || '....';
-    const permToleNP = document.getElementById('inPermToleNP').value.trim() || '................';
-    const permToleEN = (document.getElementById('inPermToleEN') ? document.getElementById('inPermToleEN').value.trim().toUpperCase() : '') || (permToleNP !== '................' ? permToleNP.toUpperCase() : '................');
+    const permProv = document.getElementById('inPermProvince').value.trim();
+    const permDist = document.getElementById('inPermDistrict').value.trim();
+    const permRM = document.getElementById('inPermRM').value.trim();
+    const permWard = document.getElementById('inPermWard').value || '';
+    const permToleNP = document.getElementById('inPermToleNP').value.trim();
+    const permToleENRaw = document.getElementById('inPermToleEN') ? document.getElementById('inPermToleEN').value.trim() : '';
 
-    if (document.getElementById('lblPermProv_tbl')) document.getElementById('lblPermProv_tbl').innerText = permProv;
-    if (document.getElementById('lblPermDist_tbl')) document.getElementById('lblPermDist_tbl').innerText = permDist;
-    if (document.getElementById('lblPermRM_tbl')) document.getElementById('lblPermRM_tbl').innerText = permRM;
-    if (document.getElementById('lblPermWard_tbl')) document.getElementById('lblPermWard_tbl').innerText = permWard;
-    if (document.getElementById('lblPermToleNP_tbl')) document.getElementById('lblPermToleNP_tbl').innerText = permToleNP;
-    if (document.getElementById('lblPermRM_Sif')) document.getElementById('lblPermRM_Sif').innerText = permRM;
-    if (document.getElementById('lblPermWard_Sif')) document.getElementById('lblPermWard_Sif').innerText = permWard;
+    setFill('lblPermProv_tbl', permProv);
+    setFill('lblPermDist_tbl', permDist);
+    setFill('lblPermRM_tbl', permRM);
+    setFill('lblPermWard_tbl', permWard);
+    setFill('lblPermToleNP_tbl', permToleNP);
 
-    // Permanent Address EN Maps
+    setFill('lblPermRM_Sif', permRM);
+    const permUnitEl = document.getElementById('lblPermRM_Unit');
+    if (permUnitEl) permUnitEl.style.display = hasRmUnitSuffix(permRM) ? 'none' : 'inline';
+    setFill('lblPermWard_Sif', permWard);
+
+    // Permanent & Birth Address English Maps
     const provENMap = {
-        'कोशी': 'KOSHI', 'मधेश': 'MADHESH', 'बागमती': 'BAGMATI', 'गण्डकी': 'GANDAKI', 'लुम्बिनी': 'LUMBINI', 'कर्णाली': 'KARNALI', 'सुदूरपश्चिम': 'SUDURPASCHIM',
-        '१': 'KOSHI', '२': 'MADHESH', '३': 'BAGMATI', '४': 'GANDAKI', '५': 'LUMBINI', '६': 'KARNALI', '७': 'SUDURPASCHIM',
-        '1': 'KOSHI', '2': 'MADHESH', '3': 'BAGMATI', '4': 'GANDAKI', '5': 'LUMBINI', '6': 'KARNALI', '7': 'SUDURPASCHIM'
+        'कोशी': 'Koshi', 'मधेश': 'Madhesh', 'बागमती': 'Bagmati', 'गण्डकी': 'Gandaki', 'लुम्बिनी': 'Lumbini', 'कर्णाली': 'Karnali', 'सुदूरपश्चिम': 'Sudurpaschim',
+        '१': 'Koshi', '२': 'Madhesh', '३': 'Bagmati', '४': 'Gandaki', '५': 'Lumbini', '६': 'Karnali', '७': 'Sudurpaschim',
+        '1': 'Koshi', '2': 'Madhesh', '3': 'Bagmati', '4': 'Gandaki', '5': 'Lumbini', '6': 'Karnali', '7': 'Sudurpaschim'
     };
 
     const distENMap = {
-        'झापा': 'JHAPA', 'इलाम': 'ILAM', 'पाँचथर': 'PANCHTHAR', 'ताप्लेजुङ': 'TAPLEJUNG', 'ताप्लेजुङ्ग': 'TAPLEJUNG',
-        'मोरङ': 'MORANG', 'सुनसरी': 'SUNSARI', 'धनकुटा': 'DHANKUTA', 'तेह्रथुम': 'TEHRATHUM', 'संखुवासभा': 'SANKHUWASABHA',
-        'भोजपुर': 'BHOJPUR', 'सोलुखुम्बु': 'SOLUKHUMBU', 'ओखलढुङ्गा': 'OKHALDHUNGA', 'ओखलढुंगा': 'OKHALDHUNGA',
-        'खोटाङ': 'KHOTANG', 'उदयपुर': 'UDAYAPUR', 'सप्तरी': 'SAPTARI', 'सिराहा': 'SIRAHA', 'सिरहा': 'SIRAHA',
-        'धनुषा': 'DHANUSHA', 'महोत्तरी': 'MAHOTTARI', 'सर्लाही': 'SARLAHI', 'रौतहट': 'RAUTAHAT', 'बारा': 'BARA',
-        'पर्सा': 'PARSA', 'दोलखा': 'DOLAKHA', 'सिन्धुपाल्चोक': 'SINDHUPALCHOK', 'रसुवा': 'RASUWA', 'धादिङ': 'DHADING',
-        'नुवाकोट': 'NUWAKOT', 'काठमाडौं': 'KATHMANDU', 'काठमाडौँ': 'KATHMANDU', 'भक्तपुर': 'BHAKTAPUR',
-        'ललितपुर': 'LALITPUR', 'काभ्रेपलाञ्चोक': 'KAVREPALANCHOK', 'काभ्रे': 'KAVREPALANCHOK', 'रामेछाप': 'RAMECHHAP',
-        'सिन्धुली': 'SINDHULI', 'मकवानपुर': 'MAKWANPUR', 'चितवन': 'CHITWAN', 'गोरखा': 'GORKHA', 'मनाङ': 'MANANG',
-        'मुस्ताङ': 'MUSTANG', 'म्याग्दी': 'MYAGDI', 'कास्की': 'KASKI', 'लमजुङ': 'LAMJUNG', 'तनहुँ': 'TANAHUN',
-        'तनहु': 'TANAHUN', 'स्याङ्जा': 'SYANGJA', 'स्याङ्गजा': 'SYANGJA', 'नवलपुर': 'NAWALPUR',
-        'नवलपरासी (ब.सु.पू.)': 'NAWALPUR', 'नवलपरासी पूर्व': 'NAWALPUR', 'पर्वत': 'PARBAT', 'बागलुङ': 'BAGLUNG',
-        'गुल्मी': 'GULMI', 'पाल्पा': 'PALPA', 'अर्घाखाँची': 'ARGHA KHANCHI', 'नवलपरासी': 'NAWALPARASI',
-        'नवलपरासी (ब.सु.प.)': 'PARASI', 'नवलपरासी पश्चिम': 'PARASI', 'रुपन्देही': 'RUPANDEHI', 'कपिलवस्तु': 'KAPILVASTU',
-        'रोल्पा': 'ROLPA', 'प्युठान': 'PYUTHAN', 'दाङ': 'DANG', 'बाँके': 'BANKE', 'बर्दिया': 'BARDIYA',
-        'रुकुम पूर्व': 'EASTERN RUKUM', 'रुकुम (पूर्व)': 'EASTERN RUKUM', 'रुकुम पश्चिम': 'WESTERN RUKUM',
-        'रुकुम (पश्चिम)': 'WESTERN RUKUM', 'सल्यान': 'SALYAN', 'डोल्पा': 'DOLPA', 'जुम्ला': 'JUMLA',
-        'कालिकोट': 'KALIKOT', 'मुगु': 'MUGU', 'हुम्ला': 'HUMLA', 'जाजरकोट': 'JAJARKOT', 'दैलेख': 'DAILEKH',
-        'सुर्खेत': 'SURKHET', 'बाजुरा': 'BAJURA', 'बझाङ': 'BAJHANG', 'डोटी': 'DOTI', 'अछाम': 'ACHHAM',
-        'दार्चुला': 'DARCHULA', 'बैतडी': 'BAITADI', 'डडेलधुरा': 'DADELDHURA', 'कञ्चनपुर': 'KANCHANPUR', 'कैलाली': 'KAILALI'
+        'झापा': 'Jhapa', 'इलाम': 'Ilam', 'पाँचथर': 'Panchthar', 'ताप्लेजुङ': 'Taplejung', 'ताप्लेजुङ्ग': 'Taplejung',
+        'मोरङ': 'Morang', 'सुनसरी': 'Sunsari', 'धनकुटा': 'Dhankuta', 'तेह्रथुम': 'Tehrathum', 'संखुवासभा': 'Sankhuwasabha',
+        'भोजपुर': 'Bhojpur', 'सोलुखुम्बु': 'Solukhumbu', 'ओखलढुङ्गा': 'Okhaldhunga', 'ओखलढुंगा': 'Okhaldhunga',
+        'खोटाङ': 'Khotang', 'उदयपुर': 'Udayapur', 'सप्तरी': 'Saptari', 'सिराहा': 'Siraha', 'सिरहा': 'Siraha',
+        'धनुषा': 'Dhanusha', 'महोत्तरी': 'Mahottari', 'सर्लाही': 'Sarlahi', 'रौतहट': 'Rautahat', 'बारा': 'Bara',
+        'पर्सा': 'Parsa', 'दोलखा': 'Dolakha', 'सिन्धुपाल्चोक': 'Sindhupalchok', 'रसुवा': 'Rasuwa', 'धादिङ': 'Dhading',
+        'नुवाकोट': 'Nuwakot', 'काठमाडौं': 'Kathmandu', 'काठमाडौँ': 'Kathmandu', 'भक्तपुर': 'Bhaktapur',
+        'ललितपुर': 'Lalitpur', 'काभ्रेपलाञ्चोक': 'Kavrepalanchok', 'काभ्रे': 'Kavrepalanchok', 'रामेछाप': 'Ramechhap',
+        'सिन्धुली': 'Sindhuli', 'मकवानपुर': 'Makwanpur', 'चितवन': 'Chitwan', 'गोरखा': 'Gorkha', 'मनाङ': 'Manang',
+        'मुस्ताङ': 'Mustang', 'म्याग्दी': 'Myagdi', 'कास्की': 'Kaski', 'लमजुङ': 'Lamjung', 'तनहुँ': 'Tanahun',
+        'तनहु': 'Tanahun', 'स्याङ्जा': 'Syangja', 'स्याङ्गजा': 'Syangja', 'नवलपुर': 'Nawalpur',
+        'नवलपरासी (ब.सु.पू.)': 'Nawalpur', 'नवलपरासी पूर्व': 'Nawalpur', 'पर्वत': 'Parbat', 'बागलुङ': 'Baglung',
+        'गुल्मी': 'Gulmi', 'पाल्पा': 'Palpa', 'अर्घाखाँची': 'Arghakhanchi', 'नवलपरासी': 'Nawalparasi',
+        'नवलपरासी (ब.सु.प.)': 'Parasi', 'नवलपरासी पश्चिम': 'Parasi', 'रुपन्देही': 'Rupandehi', 'कपिलवस्तु': 'Kapilvastu',
+        'रोल्पा': 'Rolpa', 'प्युठान': 'Pyuthan', 'दाङ': 'Dang', 'बाँके': 'Banke', 'बर्दिया': 'Bardiya',
+        'रुकुम पूर्व': 'Eastern Rukum', 'रुकुम (पूर्व)': 'Eastern Rukum', 'रुकुम पश्चिम': 'Western Rukum',
+        'रुकुम (पश्चिम)': 'Western Rukum', 'सल्यान': 'Salyan', 'डोल्पा': 'Dolpa', 'जुम्ला': 'Jumla',
+        'कालिकोट': 'Kalikot', 'मुगु': 'Mugu', 'हुम्ला': 'Humla', 'जाजरकोट': 'Jajarkot', 'दैलेख': 'Dailekh',
+        'सुर्खेत': 'Surkhet', 'बाजुरा': 'Bajura', 'बझाङ': 'Bajhang', 'डोटी': 'Doti', 'अछाम': 'Achham',
+        'दार्चुला': 'Darchula', 'बैतडी': 'Baitadi', 'डडेलधुरा': 'Dadeldhura', 'कञ्चनपुर': 'Kanchanpur', 'कैलाली': 'Kailali'
     };
 
     const rmENMap = {
-        'गौरादह': 'GAURADAHA', 'गौरादह नगरपालिका': 'GAURADAHA MUNICIPALITY',
-        'दमक': 'DAMAK', 'दमक नगरपालिका': 'DAMAK MUNICIPALITY',
-        'विर्तामोड': 'BIRTAMOD', 'बिर्तामोड': 'BIRTAMOD', 'विर्तामोड नगरपालिका': 'BIRTAMOD MUNICIPALITY',
-        'भद्रपुर': 'BHADRAPUR', 'भद्रपुर नगरपालिका': 'BHADRAPUR MUNICIPALITY',
-        'मेचीनगर': 'MECHINAGAR', 'मेचीनगर नगरपालिका': 'MECHINAGAR MUNICIPALITY',
-        'कन्काई': 'KANKAI', 'कनकाई': 'KANKAI', 'कन्काई नगरपालिका': 'KANKAI MUNICIPALITY',
-        'शिवसताक्षी': 'SHIVASATAKSHI', 'शिवसताक्षी नगरपालिका': 'SHIVASATAKSHI MUNICIPALITY',
-        'अर्जुनधारा': 'ARJUNDHARA', 'अर्जुनधारा नगरपालिका': 'ARJUNDHARA MUNICIPALITY',
-        'कमल': 'KAMAL', 'कमल गाउँपालिका': 'KAMAL RURAL MUNICIPALITY',
-        'गौरीगञ्ज': 'GAURIGANJ', 'गौरीगंज': 'GAURIGANJ', 'गौरीगञ्ज गाउँपालिका': 'GAURIGANJ RURAL MUNICIPALITY',
-        'झापा गाउँपालिका': 'JHAPA RURAL MUNICIPALITY',
-        'बाह्रदशी': 'BARHADASHI', 'बाह्रदशी गाउँपालिका': 'BARHADASHI RURAL MUNICIPALITY',
-        'हल्दिबारी': 'HALDIBARI', 'हल्दिबारी गाउँपालिका': 'HALDIBARI RURAL MUNICIPALITY',
-        'कचनकवल': 'KACHANKAWAL', 'कचनकवल गाउँपालिका': 'KACHANKAWAL RURAL MUNICIPALITY',
-        'बुद्धशान्ति': 'BUDDHASHANTI', 'बुद्धशान्ति गाउँपालिका': 'BUDDHASHANTI RURAL MUNICIPALITY',
-        'आठराई': 'AATHRAI', 'आठराई गाउँपालिका': 'AATHRAI RURAL MUNICIPALITY',
-        'विराटनगर': 'BIRATNAGAR', 'विराटनगर महानगरपालिका': 'BIRATNAGAR METROPOLITAN CITY',
-        'काठमाडौं': 'KATHMANDU', 'काठमाडौँ': 'KATHMANDU', 'काठमाडौं महानगरपालिका': 'KATHMANDU METROPOLITAN CITY'
+        'गौरादह': 'Gauradaha', 'गौरादह नगरपालिका': 'Gauradaha Municipality',
+        'दमक': 'Damak', 'दमक नगरपालिका': 'Damak Municipality',
+        'विर्तामोड': 'Birtamod', 'बिर्तामोड': 'Birtamod', 'विर्तामोड नगरपालिका': 'Birtamod Municipality',
+        'भद्रपुर': 'Bhadrapur', 'भद्रपुर नगरपालिका': 'Bhadrapur Municipality',
+        'मेचीनगर': 'Mechinagar', 'मेचीनगर नगरपालिका': 'Mechinagar Municipality',
+        'कन्काई': 'Kankai', 'कनकाई': 'Kankai', 'कन्काई नगरपालिका': 'Kankai Municipality',
+        'शिवसताक्षी': 'Shivasatakshi', 'शिवसताक्षी नगरपालिका': 'Shivasatakshi Municipality',
+        'अर्जुनधारा': 'Arjundhara', 'अर्जुनधारा नगरपालिका': 'Arjundhara Municipality',
+        'कमल': 'Kamal', 'कमल गाउँपालिका': 'Kamal Rural Municipality',
+        'गौरीगञ्ज': 'Gauriganj', 'गौरीगंज': 'Gauriganj', 'गौरीगञ्ज गाउँपालिका': 'Gauriganj Rural Municipality',
+        'झापा गाउँपालिका': 'Jhapa Rural Municipality',
+        'बाह्रदशी': 'Barhadashi', 'बाह्रदशी गाउँपालिका': 'Barhadashi Rural Municipality',
+        'हल्दिबारी': 'Haldibari', 'हल्दिबारी गाउँपालिका': 'Haldibari Rural Municipality',
+        'कचनकवल': 'Kachankawal', 'कचनकवल गाउँपालिका': 'Kachankawal Rural Municipality',
+        'बुद्धशान्ति': 'Buddhashanti', 'बुद्धशान्ति गाउँपालिका': 'Buddhashanti Rural Municipality',
+        'आठराई': 'Aathrai', 'आठराई गाउँपालिका': 'Aathrai Rural Municipality',
+        'विराटनगर': 'Biratnagar', 'विराटनगर महानगरपालिका': 'Biratnagar Metropolitan City',
+        'काठमाडौं': 'Kathmandu', 'काठमाडौँ': 'Kathmandu', 'काठमाडौं महानगरपालिका': 'Kathmandu Metropolitan City'
     };
 
-    function convertNepToEng(val, map) {
-        if (!val || val === '................') return '................';
-        if (/^[a-zA-Z0-9\s\-.,/()]+$/.test(val)) return val.toUpperCase();
-        if (map && map[val.trim()]) return map[val.trim()];
+    function convertNepToEng(val, map, upper = false) {
+        if (!val) return '';
+        if (/^[a-zA-Z0-9\s\-.,/()]+$/.test(val)) return upper ? val.toUpperCase() : val;
+        if (map && map[val.trim()]) return upper ? map[val.trim()].toUpperCase() : map[val.trim()];
         if (map) {
-            for (let k of Object.keys(map)) {
-                if (val.includes(k)) return map[k];
+            for (const k of Object.keys(map)) {
+                if (val.includes(k)) return upper ? map[k].toUpperCase() : map[k];
             }
         }
-        return val.toUpperCase();
+        return '';
     }
 
-    const permProvEN = provENMap[permProv] || convertNepToEng(permProv, provENMap);
-    const permDistEN = distENMap[permDist] || convertNepToEng(permDist, distENMap);
-    const permRmEN = rmENMap[permRM] || convertNepToEng(permRM, rmENMap);
-    const permWardEN = permWard !== '....' ? toEnglishDigit(permWard) : '....';
+    const permProvEN = convertNepToEng(permProv, provENMap, false);
+    const permDistEN = convertNepToEng(permDist, distENMap, false);
+    const permRmEN = convertNepToEng(permRM, rmENMap, false);
+    const permWardEN = permWard ? toEnglishDigit(permWard) : '';
 
-    if (document.getElementById('lblPermProvEN_tbl')) document.getElementById('lblPermProvEN_tbl').innerText = permProvEN;
-    if (document.getElementById('lblPermDistEN_tbl')) document.getElementById('lblPermDistEN_tbl').innerText = permDistEN;
-    if (document.getElementById('lblPermRM_EN_tbl')) document.getElementById('lblPermRM_EN_tbl').innerText = permRmEN;
-    if (document.getElementById('lblPermWard_EN_tbl')) document.getElementById('lblPermWard_EN_tbl').innerText = permWardEN;
-    if (document.getElementById('lblPermToleEN_tbl')) document.getElementById('lblPermToleEN_tbl').innerText = permToleEN;
+    setFill('lblPermProvEN_tbl', permProvEN);
+    setFill('lblPermDistEN_tbl', permDistEN);
+    setFill('lblPermRM_EN_tbl', permRmEN);
+    setFill('lblPermWard_EN_tbl', permWardEN);
+    setFill('lblPermToleEN_tbl', permToleENRaw);
 
-    // Birth Place EN
-    const birthDistEN = distENMap[birthDist] || convertNepToEng(birthDist, distENMap);
-    const birthRmMapped = rmENMap[birthRM] || convertNepToEng(birthRM, rmENMap);
-    const birthWardEN = birthWard !== '....' ? toEnglishDigit(birthWard) : '....';
-    const autoBirthPlaceEN = (birthDist !== '................' || birthRM !== '................') ? `${birthRmMapped}-${birthWardEN}, ${birthDistEN}` : '................';
+    // Birth Place EN (Block / Uppercase)
+    const birthDistEN = convertNepToEng(birthDist, distENMap, true);
+    const birthRmMapped = convertNepToEng(birthRM, rmENMap, true);
+    const birthWardEN = birthWard ? toEnglishDigit(birthWard) : '';
+    let autoBirthPlaceEN = '';
+    if (birthRmMapped || birthDistEN) {
+        const leftPart = birthRmMapped ? (birthWardEN ? `${birthRmMapped}-${birthWardEN}` : birthRmMapped) : '';
+        autoBirthPlaceEN = [leftPart, birthDistEN].filter(Boolean).join(', ');
+    }
     const birthPlaceEN = (document.getElementById('inBirthPlaceEN') ? document.getElementById('inBirthPlaceEN').value.trim() : '') || autoBirthPlaceEN;
-    if (document.getElementById('lblBirthPlaceEN_tbl')) document.getElementById('lblBirthPlaceEN_tbl').innerText = birthPlaceEN.toUpperCase();
+    setFill('lblBirthPlaceEN_tbl', birthPlaceEN ? birthPlaceEN.toUpperCase() : '');
 
-    // 5. Family Details
-    const fatherNP = document.getElementById('inFatherNameNP').value.trim() || '................';
-    const fatherAddr = document.getElementById('inFatherAddress').value.trim() || (permRM !== '................' ? `${permRM} - ${permWard}, ${permDist}` : '................');
-    const fatherCit = document.getElementById('inFatherCitNo').value.trim() || '................';
-    const fatherCitOnly = fatherCit.includes(',') ? fatherCit.split(',')[0].trim() : fatherCit;
-    const fatherCitNP = fatherCitOnly !== '................' ? toNepaliDigit(fatherCitOnly) : '................';
-    const fatherType = (document.getElementById('inFatherCitType') ? document.getElementById('inFatherCitType').value.trim() : '') || '................';
-    const fatherDist = (document.getElementById('inFatherCitDist') ? document.getElementById('inFatherCitDist').value.trim() : '') || '................';
-    const fatherNid = (document.getElementById('inFatherNidNo') ? document.getElementById('inFatherNidNo').value.trim() : '') || '................';
+    // 5. Family Details (#९ बाबु, #१० आमा, #१२ संरक्षक, #१३ हजुरबुबा, #१४ हजुरआमा)
+    const defaultPermAddr = (permRM && permDist) ? `${permRM} -${permWard}, ${permDist}` : '';
 
-    if (document.getElementById('lblFatherName_tbl')) document.getElementById('lblFatherName_tbl').innerText = fatherNP;
-    if (document.getElementById('lblFatherAddr_tbl')) document.getElementById('lblFatherAddr_tbl').innerText = fatherAddr;
-    if (document.getElementById('lblFatherCit_tbl')) document.getElementById('lblFatherCit_tbl').innerText = fatherCitNP;
-    if (document.getElementById('lblFatherCitType_tbl')) document.getElementById('lblFatherCitType_tbl').innerText = fatherType;
-    if (document.getElementById('lblFatherCitDist_tbl')) document.getElementById('lblFatherCitDist_tbl').innerText = fatherDist;
-    if (document.getElementById('lblFatherNid_tbl')) document.getElementById('lblFatherNid_tbl').innerText = fatherNid !== '................' ? toNepaliDigit(fatherNid) : '................';
+    const fatherNP = document.getElementById('inFatherNameNP').value.trim();
+    const fatherAddr = document.getElementById('inFatherAddress').value.trim() || defaultPermAddr;
+    const fatherCit = document.getElementById('inFatherCitNo').value.trim();
+    const fatherType = document.getElementById('inFatherCitType') ? document.getElementById('inFatherCitType').value.trim() : '';
+    const fatherNid = document.getElementById('inFatherNidNo') ? document.getElementById('inFatherNidNo').value.trim() : '';
 
-    const motherNP = document.getElementById('inMotherNameNP').value.trim() || '................';
-    const motherAddr = document.getElementById('inMotherAddress').value.trim() || (permRM !== '................' ? `${permRM} - ${permWard}, ${permDist}` : '................');
-    const motherCit = document.getElementById('inMotherCitNo').value.trim() || '................';
-    const motherCitOnly = motherCit.includes(',') ? motherCit.split(',')[0].trim() : motherCit;
-    const motherCitNP = motherCitOnly !== '................' ? toNepaliDigit(motherCitOnly) : '................';
-    const motherType = (document.getElementById('inMotherCitType') ? document.getElementById('inMotherCitType').value.trim() : '') || '................';
-    const motherDist = (document.getElementById('inMotherCitDist') ? document.getElementById('inMotherCitDist').value.trim() : '') || '................';
-    const motherNid = (document.getElementById('inMotherNidNo') ? document.getElementById('inMotherNidNo').value.trim() : '') || '................';
+    setFill('lblFatherName_tbl', fatherNP);
+    setFill('lblFatherAddr_tbl', fatherNP ? fatherAddr : document.getElementById('inFatherAddress').value.trim());
+    setFill('lblFatherCit_tbl', formatCitWithType(fatherCit, fatherType));
+    setFill('lblFatherNid_tbl', fatherNid ? toNepaliDigit(fatherNid) : '');
 
-    if (document.getElementById('lblMotherName_tbl')) document.getElementById('lblMotherName_tbl').innerText = motherNP;
-    if (document.getElementById('lblMotherAddr_tbl')) document.getElementById('lblMotherAddr_tbl').innerText = motherAddr;
-    if (document.getElementById('lblMotherCit_tbl')) document.getElementById('lblMotherCit_tbl').innerText = motherCitNP;
-    if (document.getElementById('lblMotherCitType_tbl')) document.getElementById('lblMotherCitType_tbl').innerText = motherType;
-    if (document.getElementById('lblMotherCitDist_tbl')) document.getElementById('lblMotherCitDist_tbl').innerText = motherDist;
-    if (document.getElementById('lblMotherNid_tbl')) document.getElementById('lblMotherNid_tbl').innerText = motherNid !== '................' ? toNepaliDigit(motherNid) : '................';
+    const motherNP = document.getElementById('inMotherNameNP').value.trim();
+    const motherAddr = document.getElementById('inMotherAddress').value.trim() || defaultPermAddr;
+    const motherCit = document.getElementById('inMotherCitNo').value.trim();
+    const motherType = document.getElementById('inMotherCitType') ? document.getElementById('inMotherCitType').value.trim() : '';
+    const motherNid = document.getElementById('inMotherNidNo') ? document.getElementById('inMotherNidNo').value.trim() : '';
 
-    // Guardian Selection Resolution (Father / Mother / Guardian)
+    setFill('lblMotherName_tbl', motherNP);
+    setFill('lblMotherAddr_tbl', motherNP ? motherAddr : document.getElementById('inMotherAddress').value.trim());
+    setFill('lblMotherCit_tbl', formatCitWithType(motherCit, motherType));
+    setFill('lblMotherNid_tbl', motherNid ? toNepaliDigit(motherNid) : '');
+
+    // Guardian Selection Resolution (Leave #१२ blank when Father or Mother is applicant, fill only if Custom Guardian selected)
     const guardRadio = document.querySelector('input[name="guardSelect"]:checked');
     const guardTypeVal = guardRadio ? guardRadio.value : 'father';
 
@@ -577,86 +601,48 @@ function updateDoc() {
         if (customFields) customFields.style.display = 'block';
     }
 
-    let guardianDisplayNP = '................';
-    let guardianCitDisplay = '................';
-    let guardianTypeDisplay = '................';
-    let guardianNidDisplay = '................';
+    let guardianDisplayNP = '';
+    let guardianCitDisplay = '';
+    let guardianNidDisplay = '';
+    let submitRel = guardTypeVal === 'mother' ? 'आमा' : 'बुवा';
 
-    let submitName = fatherNP;
-    let submitAddr = fatherAddr;
-    let submitRel = 'बुवा';
+    if (guardTypeVal === 'guardian') {
+        const gRel = document.getElementById('inGuardianRelation') ? document.getElementById('inGuardianRelation').value.trim() : '';
+        const gName = document.getElementById('inGuardianName') ? document.getElementById('inGuardianName').value.trim() : '';
+        const gAddr = (document.getElementById('inGuardianAddress') ? document.getElementById('inGuardianAddress').value.trim() : '') || defaultPermAddr;
+        const gCit = document.getElementById('inGuardianCitNo') ? document.getElementById('inGuardianCitNo').value.trim() : '';
+        const gType = document.getElementById('inGuardianCitType') ? document.getElementById('inGuardianCitType').value.trim() : '';
+        const gNid = document.getElementById('inGuardianNidNo') ? document.getElementById('inGuardianNidNo').value.trim() : '';
 
-    if (guardTypeVal === 'father') {
-        guardianDisplayNP = (fatherNP !== '................') ? `${fatherNP} (बुबा)${fatherAddr !== '................' ? ', ' + fatherAddr : ''}` : '................';
-        guardianCitDisplay = fatherCit.includes(',') ? fatherCit.split(',')[0].trim() : fatherCit;
-        guardianTypeDisplay = fatherType;
-        guardianNidDisplay = fatherNid;
-
-        submitName = fatherNP;
-        submitAddr = fatherAddr;
-        submitRel = 'बुवा';
-    } else if (guardTypeVal === 'mother') {
-        guardianDisplayNP = (motherNP !== '................') ? `${motherNP} (आमा)${motherAddr !== '................' ? ', ' + motherAddr : ''}` : '................';
-        guardianCitDisplay = motherCit.includes(',') ? motherCit.split(',')[0].trim() : motherCit;
-        guardianTypeDisplay = motherType;
-        guardianNidDisplay = motherNid;
-
-        submitName = motherNP;
-        submitAddr = motherAddr;
-        submitRel = 'आमा';
-    } else {
-        // Custom Guardian
-        const gRel = (document.getElementById('inGuardianRelation') ? document.getElementById('inGuardianRelation').value.trim() : '') || 'संरक्षक';
-        const gName = (document.getElementById('inGuardianName') ? document.getElementById('inGuardianName').value.trim() : (document.getElementById('inGuardianNameAddr') ? document.getElementById('inGuardianNameAddr').value.trim() : '')) || '................';
-        const gAddr = (document.getElementById('inGuardianAddress') ? document.getElementById('inGuardianAddress').value.trim() : '') || (permRM !== '................' ? `${permRM} - ${permWard}, ${permDist}` : '................');
-        const gCit = (document.getElementById('inGuardianCitNo') ? document.getElementById('inGuardianCitNo').value.trim() : '') || '................';
-        const gType = (document.getElementById('inGuardianCitType') ? document.getElementById('inGuardianCitType').value.trim() : '') || '................';
-        const gDist = (document.getElementById('inGuardianCitDist') ? document.getElementById('inGuardianCitDist').value.trim() : '') || '................';
-        const gNid = (document.getElementById('inGuardianNidNo') ? document.getElementById('inGuardianNidNo').value.trim() : '') || '................';
-
-        const relLabel = gRel ? `(${gRel})` : '(संरक्षक)';
-        guardianDisplayNP = (gName !== '................') ? `${gName} ${relLabel}${gAddr !== '................' ? ', ' + gAddr : ''}` : '................';
-        guardianCitDisplay = gCit.includes(',') ? gCit.split(',')[0].trim() : gCit;
-        guardianTypeDisplay = gType;
-        guardianNidDisplay = gNid;
-
-        submitName = gName;
-        submitAddr = gAddr;
+        if (gName) {
+            const relLabel = gRel ? `(${gRel})` : '';
+            const namePart = relLabel ? `${gName} ${relLabel}` : gName;
+            guardianDisplayNP = gAddr ? `${namePart}, ${gAddr}` : namePart;
+        }
+        guardianCitDisplay = formatCitWithType(gCit, gType);
+        guardianNidDisplay = gNid ? toNepaliDigit(gNid) : '';
         submitRel = gRel || 'संरक्षक';
     }
 
-    const guardianCitOnly = guardianCitDisplay.includes(',') ? guardianCitDisplay.split(',')[0].trim() : guardianCitDisplay;
-    const guardianCitNP = guardianCitOnly !== '................' ? toNepaliDigit(guardianCitOnly) : '................';
+    setFill('lblGuardian_tbl', guardianDisplayNP);
+    setFill('lblGuardianCit_tbl', guardianCitDisplay);
+    setFill('lblGuardianNid_tbl', guardianNidDisplay);
 
-    if (document.getElementById('lblGuardian_tbl')) document.getElementById('lblGuardian_tbl').innerText = guardianDisplayNP;
-    if (document.getElementById('lblGuardianCit_tbl')) document.getElementById('lblGuardianCit_tbl').innerText = guardianCitNP;
-    if (document.getElementById('lblGuardianCitType_tbl')) document.getElementById('lblGuardianCitType_tbl').innerText = guardianTypeDisplay;
-    if (document.getElementById('lblGuardianNid_tbl')) document.getElementById('lblGuardianNid_tbl').innerText = guardianNidDisplay !== '................' ? toNepaliDigit(guardianNidDisplay) : '................';
+    const grandfatherNP = document.getElementById('inGrandfatherName') ? document.getElementById('inGrandfatherName').value.trim() : '';
+    const grandfatherNid = document.getElementById('inGrandfatherNidNo') ? document.getElementById('inGrandfatherNidNo').value.trim() : '';
+    const grandmotherNP = document.getElementById('inGrandmotherName') ? document.getElementById('inGrandmotherName').value.trim() : '';
+    const grandmotherNid = document.getElementById('inGrandmotherNidNo') ? document.getElementById('inGrandmotherNidNo').value.trim() : '';
 
-    const grandfatherNP = (document.getElementById('inGrandfatherName') ? document.getElementById('inGrandfatherName').value.trim() : '') || '................';
-    const grandfatherNid = (document.getElementById('inGrandfatherNidNo') ? document.getElementById('inGrandfatherNidNo').value.trim() : '') || '................';
-    const grandmotherNP = (document.getElementById('inGrandmotherName') ? document.getElementById('inGrandmotherName').value.trim() : '') || '................';
-    const grandmotherNid = (document.getElementById('inGrandmotherNidNo') ? document.getElementById('inGrandmotherNidNo').value.trim() : '') || '................';
+    setFill('lblGrandfatherName_tbl', grandfatherNP);
+    setFill('lblGrandfatherNid_tbl', grandfatherNid ? toNepaliDigit(grandfatherNid) : '');
+    setFill('lblGrandmotherName_tbl', grandmotherNP);
+    setFill('lblGrandmotherNid_tbl', grandmotherNid ? toNepaliDigit(grandmotherNid) : '');
 
-    if (document.getElementById('lblGrandfatherName_tbl')) document.getElementById('lblGrandfatherName_tbl').innerText = grandfatherNP;
-    if (document.getElementById('lblGrandfatherNid_tbl')) document.getElementById('lblGrandfatherNid_tbl').innerText = grandfatherNid !== '................' ? toNepaliDigit(grandfatherNid) : '................';
-    if (document.getElementById('lblGrandmotherName_tbl')) document.getElementById('lblGrandmotherName_tbl').innerText = grandmotherNP;
-    if (document.getElementById('lblGrandmotherNid_tbl')) document.getElementById('lblGrandmotherNid_tbl').innerText = grandmotherNid !== '................' ? toNepaliDigit(grandmotherNid) : '................';
-
-    // Page 1 Submit Box Bindings (Nivedak ko Namthar, Thegana, Nata)
-    if (document.getElementById('lblSubmitName_P1')) document.getElementById('lblSubmitName_P1').innerText = submitName;
-    if (document.getElementById('lblSubmitAddr_P1')) document.getElementById('lblSubmitAddr_P1').innerText = submitAddr;
-    if (document.getElementById('lblSubmitRelation_P1')) document.getElementById('lblSubmitRelation_P1').innerText = submitRel;
-
-    // Intro paragraph dynamic child relation, title, and name
-    const introName = (fullNP && fullNP !== '................') ? fullNP : '................';
-    if (document.getElementById('lblIntroChildName')) document.getElementById('lblIntroChildName').innerText = introName;
-    if (document.getElementById('lblIntroChildTitle')) document.getElementById('lblIntroChildTitle').innerText = titleText;
-    
-    let introChildRel = relText; // default 'छोरा' or 'छोरी' or 'छोरा/छोरी'
+    // Intro Paragraph Child Relation
+    let introChildRel = relText;
     if (submitRel === 'हजुरबुबा' || submitRel === 'हजुरबुवा' || submitRel === 'हजुरआमा') {
         introChildRel = (genNP === 'महिला') ? 'नातिनी' : 'नाति';
-    } else if (submitRel === 'काका' || submitRel === 'काकी') {
+    } else if (submitRel === 'काका' || submitRel === 'काकी' || submitRel === 'ठूलोबुबा' || submitRel === 'ठूलीआमा') {
         introChildRel = (genNP === 'महिला') ? 'भतिजी' : 'भतिजा';
     } else if (submitRel === 'दाजु' || submitRel === 'दिदी') {
         introChildRel = (genNP === 'महिला') ? 'बहिनी' : 'भाइ';
@@ -666,13 +652,13 @@ function updateDoc() {
     if (document.getElementById('lblIntroChildRel')) document.getElementById('lblIntroChildRel').innerText = introChildRel;
 
     // Page 1 Sifarish Parents Bindings
-    if (document.getElementById('lblSifFather')) document.getElementById('lblSifFather').innerText = fatherNP;
-    if (document.getElementById('lblSifMother')) document.getElementById('lblSifMother').innerText = motherNP;
+    setFill('lblSifFather', fatherNP);
+    setFill('lblSifMother', motherNP);
 
-    // 6. Letterhead & Dates
-    const miti = document.getElementById('inMiti').value.trim() || '................';
-    if (document.getElementById('lblSubmitMiti_P1')) document.getElementById('lblSubmitMiti_P1').innerText = miti;
-    if (document.getElementById('lblSifarishMiti')) document.getElementById('lblSifarishMiti').innerText = miti;
+    // 6. Dates & Receiver Office
+    const miti = document.getElementById('inMiti').value.trim();
+    setFill('lblSubmitMiti_P1', miti ? toNepaliDigit(miti) : '');
+    setFill('lblSifarishMiti', miti ? toNepaliDigit(miti) : '');
 
     const recOfficeSel = document.getElementById('inReceiverOffice').value;
     if (recOfficeSel === 'CUSTOM') {
@@ -680,7 +666,6 @@ function updateDoc() {
         if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = `श्री प्रमुख जिल्ला अधिकारीज्यू,<br>${custRec}`;
         if (document.getElementById('inCustomReceiver')) document.getElementById('inCustomReceiver').style.display = 'block';
     } else {
-        // Parse the selected value which contains the full address like 'श्री प्रमुख जिल्ला अधिकारीज्यू, इलाका प्रशासन कार्यालय, गौरीगञ्ज ।'
         const parts = recOfficeSel.split(',');
         if (parts.length >= 2) {
             const line1 = parts[0].trim();
@@ -707,28 +692,22 @@ function updateDoc() {
 function toggleCustomSign() {
     const sel = document.getElementById('inSignAuthority').value;
     const box = document.getElementById('customSignBox');
-    const contactNo = document.getElementById('inContactNo') ? document.getElementById('inContactNo').value.trim() : '................................';
 
     if (sel === 'CUSTOM') {
         if (box) box.style.display = 'grid';
-        const cName = document.getElementById('inCustomSignName').value.trim() || '........';
-        const cTitle = document.getElementById('inCustomSignTitle').value.trim() || '........';
-        if (document.getElementById('lblSigName')) document.getElementById('lblSigName').innerText = cName;
-        if (document.getElementById('lblSigTitle')) document.getElementById('lblSigTitle').innerText = cTitle;
-        if (document.getElementById('lblSigContact')) document.getElementById('lblSigContact').innerText = contactNo || '................................';
+        const cName = document.getElementById('inCustomSignName').value.trim();
+        const cTitle = document.getElementById('inCustomSignTitle').value.trim();
+        setFill('lblSigName', cName);
+        setFill('lblSigTitle', cTitle);
     } else if (sel === 'BLANK') {
         if (box) box.style.display = 'none';
-        if (document.getElementById('lblSigName')) document.getElementById('lblSigName').innerText = '';
-        if (document.getElementById('lblSigTitle')) document.getElementById('lblSigTitle').innerText = '';
-        if (document.getElementById('lblSigContact')) document.getElementById('lblSigContact').innerText = '';
+        setFill('lblSigName', '');
+        setFill('lblSigTitle', '');
     } else {
         if (box) box.style.display = 'none';
         const [name, title] = sel.split('|');
-        const finalName = name || 'नगेन्द्र भण्डारी';
-        const finalTitle = title || 'वडा अध्यक्ष';
-        if (document.getElementById('lblSigName')) document.getElementById('lblSigName').innerText = finalName;
-        if (document.getElementById('lblSigTitle')) document.getElementById('lblSigTitle').innerText = finalTitle;
-        if (document.getElementById('lblSigContact')) document.getElementById('lblSigContact').innerText = contactNo || '................................';
+        setFill('lblSigName', name || 'नगेन्द्र भण्डारी');
+        setFill('lblSigTitle', title || 'वडा अध्यक्ष');
     }
 }
 
@@ -1124,8 +1103,11 @@ async function printAndSaveSystem() {
         customSignName: document.getElementById('inCustomSignName') ? document.getElementById('inCustomSignName').value.trim() : '',
         customSignTitle: document.getElementById('inCustomSignTitle') ? document.getElementById('inCustomSignTitle').value.trim() : '',
         sigMargin: document.getElementById('inSigMargin').value,
+        applicantName:       [document.getElementById('inNameFirstNP').value.trim(), document.getElementById('inNameMidNP').value.trim(), document.getElementById('inNameLastNP').value.trim()].filter(Boolean).join(' '),
         createdBy:           localStorage.getItem('sifarish_user') || 'wada1',
         createdWard:         localStorage.getItem('sifarish_ward') || '1',
+        ward_id:             parseInt(localStorage.getItem('sifarish_ward') || '1', 10) || 1,
+        municipality_id:     'gauradaha',
         hasNepalSambatTithi: true,
         nsFeatureVersion:    1,
         nsRolloutCommit:     (window.NepalSambat && window.NepalSambat.CONFIG) ? window.NepalSambat.CONFIG.rolloutCommit : 'd2ba29cef12ba2cfdd7cb211861af69f57880811',
@@ -1892,13 +1874,11 @@ function handleBirthCertUpload(event) {
 }
 window.handleBirthCertUpload = handleBirthCertUpload;
 
-// ── Smart Copy & Paste Features ───────────────────────────────
+// ── Smart Auto-Fill Paste Box ─────────────────────────────────
 function toggleSmartPasteBox(show) {
     const box = document.getElementById('smartPasteContainer');
-    const formBox = document.getElementById('formPasteContainer');
     if (box) {
         box.style.display = show ? 'block' : 'none';
-        if (show && formBox) formBox.style.display = 'none';
         if (show) {
             const inp = document.getElementById('smartPasteInput');
             if (inp) {
@@ -1909,23 +1889,6 @@ function toggleSmartPasteBox(show) {
     }
 }
 window.toggleSmartPasteBox = toggleSmartPasteBox;
-
-function toggleFormPasteBox(show) {
-    const formBox = document.getElementById('formPasteContainer');
-    const smartBox = document.getElementById('smartPasteContainer');
-    if (formBox) {
-        formBox.style.display = show ? 'block' : 'none';
-        if (show && smartBox) smartBox.style.display = 'none';
-        if (show) {
-            const inp = document.getElementById('formPasteInput');
-            if (inp) {
-                inp.value = '';
-                inp.focus();
-            }
-        }
-    }
-}
-window.toggleFormPasteBox = toggleFormPasteBox;
 
 function applyParsedAddressToFields(rawStr, prefix) {
     if (!rawStr) return;
@@ -2123,123 +2086,6 @@ function executeSmartPaste() {
     toggleSmartPasteBox(false);
 }
 window.executeSmartPaste = executeSmartPaste;
-
-function copyFormDataToClipboard() {
-    const guardRadio = document.querySelector('input[name="guardSelect"]:checked');
-    const dataObj = {
-        chalani: document.getElementById('inChalani').value.trim(),
-        miti: document.getElementById('inMiti').value.trim(),
-        birthRegNo: document.getElementById('inBirthRegNo').value.trim(),
-        dobBS: document.getElementById('inDOB_BS').value.trim(),
-        dobAD: document.getElementById('inDOB_AD').value.trim(),
-        nameFirstNP: document.getElementById('inNameFirstNP').value.trim(),
-        nameMidNP: document.getElementById('inNameMidNP').value.trim(),
-        nameLastNP: document.getElementById('inNameLastNP').value.trim(),
-        nameFirstEN: document.getElementById('inNameFirstEN').value.trim(),
-        nameMidEN: document.getElementById('inNameMidEN').value.trim(),
-        nameLastEN: document.getElementById('inNameLastEN').value.trim(),
-        gender: document.getElementById('inGender').value,
-        religion: document.getElementById('inReligion').value,
-        caste: document.getElementById('inCaste').value.trim(),
-        contactNo: document.getElementById('inContactNo').value.trim(),
-        birthDistrict: document.getElementById('inBirthDistrict').value.trim(),
-        birthRM: document.getElementById('inBirthRM').value.trim(),
-        birthWard: document.getElementById('inBirthWard').value.trim(),
-        permProvince: document.getElementById('inPermProvince').value.trim(),
-        permDistrict: document.getElementById('inPermDistrict').value.trim(),
-        permRM: document.getElementById('inPermRM').value.trim(),
-        permWard: document.getElementById('inPermWard').value.trim(),
-        permToleNP: document.getElementById('inPermToleNP').value.trim(),
-        fatherNameNP: document.getElementById('inFatherNameNP').value.trim(),
-        fatherCitNo: document.getElementById('inFatherCitNo').value.trim(),
-        motherNameNP: document.getElementById('inMotherNameNP').value.trim(),
-        motherCitNo: document.getElementById('inMotherCitNo').value.trim(),
-        guardSelect: guardRadio ? guardRadio.value : 'father',
-        guardianRelation: document.getElementById('inGuardianRelation') ? document.getElementById('inGuardianRelation').value.trim() : '',
-        guardianName: document.getElementById('inGuardianName') ? document.getElementById('inGuardianName').value.trim() : '',
-        guardianAddress: document.getElementById('inGuardianAddress') ? document.getElementById('inGuardianAddress').value.trim() : '',
-        guardianCitNo: document.getElementById('inGuardianCitNo') ? document.getElementById('inGuardianCitNo').value.trim() : '',
-        guardianCitType: document.getElementById('inGuardianCitType') ? document.getElementById('inGuardianCitType').value : '',
-        guardianCitDist: document.getElementById('inGuardianCitDist') ? document.getElementById('inGuardianCitDist').value.trim() : '',
-        guardianNidNo: document.getElementById('inGuardianNidNo') ? document.getElementById('inGuardianNidNo').value.trim() : '',
-        grandfatherName: document.getElementById('inGrandfatherName') ? document.getElementById('inGrandfatherName').value.trim() : '',
-        grandfatherNidNo: document.getElementById('inGrandfatherNidNo') ? document.getElementById('inGrandfatherNidNo').value.trim() : ''
-    };
-
-    const jsonText = JSON.stringify(dataObj, null, 2);
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(jsonText).then(() => {
-            alert("✅ फारमको सम्पूर्ण डाटा (JSON) क्लिपबोर्डमा सफलतापूर्वक कपी भयो!\nतपाईँले यसलाई कतै सेभ गर्न वा पछि पेस्ट गरेर भर्न सक्नुहुन्छ।");
-        }).catch(err => {
-            prompt("फारम विवरण कपी गर्न तलको टेक्स्ट कपी (Ctrl+C) गर्नुहोस्:", jsonText);
-        });
-    } else {
-        prompt("फारम विवरण कपी गर्न तलको टेक्स्ट कपी (Ctrl+C) गर्नुहोस्:", jsonText);
-    }
-}
-window.copyFormDataToClipboard = copyFormDataToClipboard;
-
-function executeFormPaste() {
-    const inp = document.getElementById('formPasteInput');
-    if (!inp || !inp.value.trim()) {
-        alert("कृपया कपी गरिएको JSON डाटा यहाँ पेस्ट गर्नुहोस्!");
-        return;
-    }
-    try {
-        const d = JSON.parse(inp.value.trim());
-        if (d.chalani !== undefined) document.getElementById('inChalani').value = d.chalani;
-        if (d.miti !== undefined) document.getElementById('inMiti').value = d.miti;
-        if (d.birthRegNo !== undefined) document.getElementById('inBirthRegNo').value = d.birthRegNo;
-        if (d.dobBS !== undefined) document.getElementById('inDOB_BS').value = d.dobBS;
-        if (d.dobAD !== undefined) document.getElementById('inDOB_AD').value = d.dobAD;
-        if (d.nameFirstNP !== undefined) document.getElementById('inNameFirstNP').value = d.nameFirstNP;
-        if (d.nameMidNP !== undefined) document.getElementById('inNameMidNP').value = d.nameMidNP;
-        if (d.nameLastNP !== undefined) document.getElementById('inNameLastNP').value = d.nameLastNP;
-        if (d.nameFirstEN !== undefined) document.getElementById('inNameFirstEN').value = d.nameFirstEN;
-        if (d.nameMidEN !== undefined) document.getElementById('inNameMidEN').value = d.nameMidEN;
-        if (d.nameLastEN !== undefined) document.getElementById('inNameLastEN').value = d.nameLastEN;
-        if (d.gender !== undefined) document.getElementById('inGender').value = d.gender;
-        if (d.religion !== undefined) document.getElementById('inReligion').value = d.religion;
-        if (d.caste !== undefined) document.getElementById('inCaste').value = d.caste;
-        if (d.contactNo !== undefined) document.getElementById('inContactNo').value = d.contactNo;
-        if (d.birthDistrict !== undefined) document.getElementById('inBirthDistrict').value = d.birthDistrict;
-        if (d.birthRM !== undefined) document.getElementById('inBirthRM').value = d.birthRM;
-        if (d.birthWard !== undefined) document.getElementById('inBirthWard').value = d.birthWard;
-        if (d.permProvince !== undefined) document.getElementById('inPermProvince').value = d.permProvince;
-        if (d.permDistrict !== undefined) document.getElementById('inPermDistrict').value = d.permDistrict;
-        if (d.permRM !== undefined) document.getElementById('inPermRM').value = d.permRM;
-        if (d.permWard !== undefined) document.getElementById('inPermWard').value = d.permWard;
-        if (d.permToleNP !== undefined) document.getElementById('inPermToleNP').value = d.permToleNP;
-        if (d.fatherNameNP !== undefined) document.getElementById('inFatherNameNP').value = d.fatherNameNP;
-        if (d.fatherCitNo !== undefined) document.getElementById('inFatherCitNo').value = d.fatherCitNo;
-        if (d.motherNameNP !== undefined) document.getElementById('inMotherNameNP').value = d.motherNameNP;
-        if (d.motherCitNo !== undefined) document.getElementById('inMotherCitNo').value = d.motherCitNo;
-
-        if (d.guardSelect) {
-            autoFillGuardian(d.guardSelect);
-        } else {
-            autoFillGuardian('father');
-        }
-        if (d.guardianRelation !== undefined && document.getElementById('inGuardianRelation')) document.getElementById('inGuardianRelation').value = d.guardianRelation;
-        if (d.guardianName !== undefined && document.getElementById('inGuardianName')) document.getElementById('inGuardianName').value = d.guardianName;
-        if (d.guardianAddress !== undefined && document.getElementById('inGuardianAddress')) document.getElementById('inGuardianAddress').value = d.guardianAddress;
-        if (d.guardianCitNo !== undefined && document.getElementById('inGuardianCitNo')) document.getElementById('inGuardianCitNo').value = d.guardianCitNo;
-        if (d.guardianCitType !== undefined && document.getElementById('inGuardianCitType')) document.getElementById('inGuardianCitType').value = d.guardianCitType;
-        if (d.guardianCitDist !== undefined && document.getElementById('inGuardianCitDist')) document.getElementById('inGuardianCitDist').value = d.guardianCitDist;
-        if (d.guardianNidNo !== undefined && document.getElementById('inGuardianNidNo')) document.getElementById('inGuardianNidNo').value = d.guardianNidNo;
-
-        if (d.grandfatherName !== undefined && document.getElementById('inGrandfatherName')) document.getElementById('inGrandfatherName').value = d.grandfatherName;
-        if (d.grandfatherNidNo !== undefined && document.getElementById('inGrandfatherNidNo')) document.getElementById('inGrandfatherNidNo').value = d.grandfatherNidNo;
-
-        if (typeof updateDoc === 'function') updateDoc();
-        alert("✅ कपी गरिएको डाटाबाट फारम सफलतापूर्वक भरिएको छ!");
-        toggleFormPasteBox(false);
-    } catch (e) {
-        alert("डाटा ढाँचा (Format) मिलेन! कृपया सही JSON डाटा पेस्ट गर्नुहोस्।");
-    }
-}
-window.executeFormPaste = executeFormPaste;
 
 // ── Bootstrap ─────────────────────────────────────────
 window.onload = function () {
