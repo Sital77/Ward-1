@@ -104,7 +104,7 @@
         const landCols = [
             'land', 'charKillaRecords', 'gharBatoRecords', 'batoPramanitRecords',
             'bargikaranSifarishRecords', 'jaggadhaniPratilipiRecords', 'jaggadhaniPoojaRecords',
-            'gharKayamRecords', 'suchanaTansRecords'
+            'lalpurjaSamsodhanRecords', 'gharKayamRecords', 'suchanaTansRecords'
         ];
         if (landCols.includes(normCol)) {
             const appName = normalizeNoSpace(data.applicantName || data.name || data.ownerName || '');

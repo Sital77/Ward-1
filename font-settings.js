@@ -185,6 +185,7 @@
         'bargikaran-sifarish': { collection: 'bargikaranSifarishRecords', title: 'जग्गा वर्गीकरण सिफारिस' },
         'jaggadhani-pratilipi': { collection: 'jaggadhaniPratilipiRecords', title: 'धनीपूर्जा प्रतिलिपि सिफारिस' },
         'jaggadhani-patra': { collection: 'jaggadhaniPoojaRecords', title: 'जग्गाधनीपूर्जा रजिष्ट्रेसन' },
+        'lalpurja-samsodhan': { collection: 'lalpurjaSamsodhanRecords', title: 'लालपूर्जा / स्रेस्ता विवरण संशोधन सिफारिस' },
         'nabalak-parichayapatra': { collection: 'nabalakRecords', title: 'नाबालक परिचय पत्र सिफारिस' },
         'yojana-samjhauta': { collection: 'yojanaSamjhautaRecords', title: 'योजना सम्झौता सिफारिस' },
         'chhatrabritti-sifarish': { collection: 'chhatrabrittiRecords', title: 'छात्रवृत्ति सिफारिस' }
@@ -410,6 +411,7 @@
     else if (path.includes('aamdani-pramanit.html')) templateId = 'aamdani-pramanit';
     else if (path.includes('bargikaran-sifarish.html')) templateId = 'bargikaran-sifarish';
     else if (path.includes('chhatrabritti-sifarish.html')) templateId = 'chhatrabritti-sifarish';
+    else if (path.includes('lalpurja-samsodhan.html')) templateId = 'lalpurja-samsodhan';
     else if (path.includes('dynamic-sifarish.html')) {
         templateId = new URLSearchParams(window.location.search).get('id') || '';
         isDynamic = true;
@@ -443,7 +445,7 @@
     }
 
     // Dedicated/fixed-layout modules manage their own HTML directly without Firestore template injection
-    const skipTemplateLoad = (templateId === 'yojana-bank-sifarish' || templateId === 'bank-sifarish' || templateId === 'surakshya-bhatta-sifarish' || templateId === 'surakshya-sanrakshak-test' || templateId === 'yojana-tippani' || templateId === 'nabalak-parichayapatra' || templateId === 'chhatrabritti-sifarish');
+    const skipTemplateLoad = (templateId === 'yojana-bank-sifarish' || templateId === 'bank-sifarish' || templateId === 'surakshya-bhatta-sifarish' || templateId === 'surakshya-sanrakshak-test' || templateId === 'yojana-tippani' || templateId === 'nabalak-parichayapatra' || templateId === 'chhatrabritti-sifarish' || templateId === 'lalpurja-samsodhan');
 
     if (templateId && !isDynamic && !skipTemplateLoad) {
         // Intercept window.onload assigner
@@ -850,7 +852,9 @@
         }
 
         if (wardSigns && wardSigns.length > 0) {
+            const prevVal = select.value;
             const originalOptions = Array.from(select.options);
+            const actingOpt = originalOptions.find(o => o.value === 'ACTING');
             const customOpt = originalOptions.find(o => o.value === 'CUSTOM');
             const blankOpt = originalOptions.find(o => o.value === 'BLANK');
 
@@ -862,8 +866,12 @@
                 select.appendChild(opt);
             });
 
+            if (actingOpt) select.appendChild(actingOpt);
             if (customOpt) select.appendChild(customOpt);
             if (blankOpt) select.appendChild(blankOpt);
+            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            }
         }
     }
 
@@ -902,6 +910,7 @@
                 'aamdani-pramanit': 'आम्दानी प्रमाणित सिफारिस',
                 'bargikaran-sifarish': 'जग्गा वर्गीकरण सिफारिस',
                 'jaggadhani-pratilipi': 'धनीपूर्जा प्रतिलिपि सिफारिस',
+                'lalpurja-samsodhan': 'लालपूर्जा / स्रेस्ता विवरण संशोधन सिफारिस',
                 'nabalak-parichayapatra': 'नाबालक परिचय पत्र सिफारिस'
             };
 
@@ -926,6 +935,7 @@
                 'aamdani-pramanit': 'व्यक्तिगत प्रमाणित',
                 'bargikaran-sifarish': 'जग्गा सम्बन्धि',
                 'jaggadhani-pratilipi': 'जग्गा सम्बन्धि',
+                'lalpurja-samsodhan': 'जग्गा सम्बन्धि',
                 'nabalak-parichayapatra': 'व्यक्तिगत प्रमाणित'
             };
 

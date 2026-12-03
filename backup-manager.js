@@ -33,6 +33,7 @@
         'nabalakRecords',
         'jaggadhaniPratilipiRecords',
         'jaggadhaniPoojaRecords',
+        'lalpurjaSamsodhanRecords',
         'bargikaranSifarishRecords',
         'bibahaRecords',
         'aamdaniRecords',
