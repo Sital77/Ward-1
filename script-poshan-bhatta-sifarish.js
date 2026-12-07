@@ -195,8 +195,8 @@ function buildLetterParts() {
     const motherRaw = document.getElementById('inMotherName')?.value.trim() || '';
     const appRaw = document.getElementById('inApplicantName')?.value.trim() || '';
     const appCitRaw = document.getElementById('inApplicantCitNo')?.value.trim() || '';
-    const districtRaw = document.getElementById('inDistrict')?.value.trim() || 'झापा';
-    const muniRaw = document.getElementById('inMunicipality')?.value.trim() || 'गौरादह नगरपालिका';
+    const districtRaw = 'झापा';
+    const muniRaw = 'गौरादह नगरपालिका';
     const wardRaw = document.getElementById('inApplicantWard')?.value.trim() || activeWardNep;
 
     const childNameRaw = document.getElementById('inChildName')?.value.trim() || '';
@@ -236,12 +236,12 @@ function buildLetterParts() {
         : '';
 
     const bodyHtml =
-        `प्रस्तुत विषयमा जिल्ला ${escapeHtml(districtRaw)} ${escapeHtml(muniRaw)} वडा नं. ${escapeHtml(wardNep)} ` +
+        `प्रस्तुत विषयमा जिल्ला ${districtRaw} ${muniRaw} वडा नं. ${escapeHtml(wardNep)} ` +
         `मा बसोबास गर्ने <strong>${escapeHtml(appDisplay)}</strong>${citSegment} ले यस वडा कार्यालयमा दिनुभएको माग निवेदन अनुसार ` +
         `${parentsHtml} ${escapeHtml(childOrderRaw)} सन्तान ${escapeHtml(childGender)} ` +
         `<strong>${escapeHtml(childDisplay)}</strong>${birthRegClause}को मिति: ` +
         `<strong>${escapeHtml(dobFormatted)}</strong> गते जन्म भएको हुँदा तहाँ कार्यालयको नियमानुसार ` +
-        `सुत्केरी पोषण भत्ता उपलब्ध गराईदिन हुन सिफारिस साथ अनुरोध छ ।`;
+        `सुत्केरी पोषण भत्ता उपलब्ध गराईदिन हुन सिफारिस साथ <span style="white-space:nowrap;">अनुरोध छ ।</span>`;
 
     return {
         ay,
@@ -683,21 +683,7 @@ function parseBirthCertificateDOM(doc) {
         cleanRegNo = rm ? (rm[1] || rm[0]) : regNoRaw.split(/\s|\(/)[0];
     }
 
-    // Permanent Address (District / Municipality / Ward)
-    let extractedWard = '';
-    let extractedDistrict = '';
-    let extractedMuni = '';
-    const addrRaw = findValueByLabels(['स्थायी ठेगाना/Permanent Address:', 'स्थायी ठेगाना:', 'स्थायी बसोबास:', 'Permanent Address:', 'जन्म स्थान/Birth Place:', 'जन्म स्थान:']);
-    if (addrRaw) {
-        const distM = addrRaw.match(/(?:जिल्ला\s*[:\-]\s*([^,\s]+)|([^,\s]+)\s*(?:District|जिल्ला))/i);
-        const rmM = addrRaw.match(/([^,\-]+(?:नगरपालिका|गाउँपालिका|उपमहानगरपालिका|महानगरपालिका|न\.पा\.|गा\.पा\.))/i);
-        const wardM = addrRaw.match(/(?:Ward No\.?|वडा\s*नं\.?)\s*[:\-]?\s*([०-९0-9]+)|[-–]\s*([०-९0-9]+)(?=\s*(?:,|$|\s))/i);
-        if (distM) extractedDistrict = (distM[1] || distM[2] || '').trim();
-        if (rmM) extractedMuni = rmM[1].replace(/-.*$/, '').trim();
-        if (wardM) extractedWard = toNepaliDigit((wardM[1] || wardM[2] || '').trim());
-    }
-
-    // Apply Extracted Fields into Form
+    // Apply Extracted Fields into Form (District/Municipality/Ward remain locked to active Gauradaha ward)
     let filledCount = 0;
     parsedParentCache.fatherName = finalFatherName;
     parsedParentCache.fatherCit = fatherData.cit ? toNepaliDigit(fatherData.cit) : '';
@@ -728,9 +714,6 @@ function parseBirthCertificateDOM(doc) {
         document.getElementById('inBirthRegNo').value = toNepaliDigit(cleanRegNo);
         filledCount++;
     }
-    if (extractedDistrict && document.getElementById('inDistrict')) document.getElementById('inDistrict').value = extractedDistrict;
-    if (extractedMuni && document.getElementById('inMunicipality')) document.getElementById('inMunicipality').value = extractedMuni;
-    if (extractedWard && document.getElementById('inApplicantWard')) document.getElementById('inApplicantWard').value = extractedWard;
 
     // Select applicant (prefer mother for Sutkeri Poshan Bhatta; sync her citizenship if present)
     isApplicantManuallyEdited = false;
@@ -833,9 +816,6 @@ function executeSmartPaste() {
     let genderVal = '';
     let dobBS = '';
     let regNo = '';
-    let districtVal = '';
-    let muniVal = '';
-    let wardVal = '';
 
     let activeSection = 'child';
     let sideBySideParents = false;
@@ -915,13 +895,6 @@ function executeSmartPaste() {
         } else if (line.includes('लिङ्ग') || line.includes('Sex')) {
             if (line.includes('महिला') || line.toUpperCase().includes('FEMALE')) genderVal = 'छोरी';
             else if (line.includes('पुरूष') || line.includes('पुरुष') || line.toUpperCase().includes('MALE')) genderVal = 'छोरा';
-        } else if (line.includes('स्थायी ठेगाना') || line.includes('Permanent Address') || line.includes('स्थायी बसोबास')) {
-            const distM = line.match(/(?:जिल्ला\s*[:\-]\s*([^,\s]+)|([^,\s]+)\s*(?:District|जिल्ला))/i);
-            const rmM = line.match(/([^,\-]+(?:नगरपालिका|गाउँपालिका|उपमहानगरपालिका|महानगरपालिका|न\.पा\.|गा\.पा\.))/i);
-            const wardM = line.match(/(?:Ward No\.?|वडा\s*नं\.?)\s*[:\-]?\s*([०-९0-9]+)|[-–]\s*([०-९0-9]+)(?=\s*(?:,|$|\s))/i);
-            if (distM) districtVal = (distM[1] || distM[2] || '').trim();
-            if (rmM) muniVal = rmM[1].replace(/-.*$/, '').trim();
-            if (wardM) wardVal = toNepaliDigit((wardM[1] || wardM[2] || '').trim());
         } else if ((activeSection === 'father' || line.includes('बाबुको पूरा नाम') || line.includes('बाबुको नाम')) && (line.includes('पूरा नाम') || line.includes('नाम') || line.includes('बाबुको'))) {
             const val = line.split(/[:\-–]+/).slice(1).join(':').trim();
             if (val && /[\u0900-\u097F]/.test(val) && !fatherNP) fatherNP = val;
@@ -959,9 +932,6 @@ function executeSmartPaste() {
     if (genderVal && document.getElementById('inChildGender')) { document.getElementById('inChildGender').value = genderVal; filled++; }
     if (dobBS && document.getElementById('inBirthDateBS')) { document.getElementById('inBirthDateBS').value = dobBS; filled++; }
     if (regNo && document.getElementById('inBirthRegNo')) { document.getElementById('inBirthRegNo').value = regNo; filled++; }
-    if (districtVal && document.getElementById('inDistrict')) document.getElementById('inDistrict').value = districtVal;
-    if (muniVal && document.getElementById('inMunicipality')) document.getElementById('inMunicipality').value = muniVal;
-    if (wardVal && document.getElementById('inApplicantWard')) document.getElementById('inApplicantWard').value = wardVal;
 
     isApplicantManuallyEdited = false;
     const roleMother = document.getElementById('roleMother');
@@ -1006,8 +976,8 @@ function collectFormPayload() {
         name: applicantName,
         applicantCitNo: document.getElementById('inApplicantCitNo')?.value.trim() || '',
         citNo: document.getElementById('inApplicantCitNo')?.value.trim() || '',
-        district: document.getElementById('inDistrict')?.value.trim() || 'झापा',
-        municipality: document.getElementById('inMunicipality')?.value.trim() || 'गौरादह नगरपालिका',
+        district: 'झापा',
+        municipality: 'गौरादह नगरपालिका',
         applicantWard: document.getElementById('inApplicantWard')?.value.trim() || toNepaliDigit(activeWard),
         ward: document.getElementById('inApplicantWard')?.value.trim() || toNepaliDigit(activeWard),
         fatherName,
@@ -1188,8 +1158,6 @@ function clearForm() {
     if (roleMother) roleMother.checked = true;
 
     document.getElementById('inReceiverOffice').value = 'DEFAULT';
-    document.getElementById('inDistrict').value = 'झापा';
-    document.getElementById('inMunicipality').value = 'गौरादह नगरपालिका';
     document.getElementById('inApplicantWard').value = activeWardNep;
     document.getElementById('inChildGender').value = 'छोरी';
     document.getElementById('inChildOrder').value = 'पहिलो';
@@ -1292,8 +1260,6 @@ function editFromDB(id) {
     document.querySelectorAll('input[name="applicantRoleRadio"]').forEach(r => { r.checked = (r.value === roleVal); });
     document.getElementById('inApplicantName').value = rec.applicantName || rec.name || '';
     document.getElementById('inApplicantCitNo').value = rec.applicantCitNo || rec.citNo || '';
-    document.getElementById('inDistrict').value = rec.district || 'झापा';
-    document.getElementById('inMunicipality').value = rec.municipality || 'गौरादह नगरपालिका';
     document.getElementById('inApplicantWard').value = rec.applicantWard || rec.ward || toNepaliDigit(getActiveWardSafe());
 
     document.getElementById('inChildName').value = rec.childName || '';
