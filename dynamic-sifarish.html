@@ -38,6 +38,8 @@
 <body>
 
     <!-- Authentication Guard -->
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="auth.js"></script>
 
     <!-- Side Input Panel -->
@@ -147,16 +149,11 @@
         </div>
     </div>
 
-    <!-- Script Imports -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <!-- Script Imports (Firebase 11.2.0 with SRI) -->
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
     <script src="font-settings.js"></script>
 
@@ -165,20 +162,14 @@
         const urlParams = new URLSearchParams(window.location.search);
         const templateId = urlParams.get('id');
 
-        if (!templateId) {
+        // Validate templateId format safely
+        if (!templateId || !/^[a-zA-Z0-9_-]{1,80}$/.test(templateId)) {
             alert('⚠️ सिफारिस आईडी फेला परेन !');
             window.location.replace('index.html');
         }
 
         // Initialize Firebase
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -216,9 +207,10 @@
             document.title = `${templateData.title} - गौरादह नगरपालिका`;
             document.getElementById('formMainTitle').innerText = `📝 ${templateData.title}`;
 
-            // Inject the content
+            // Inject template content safely after DOMParser HTML sanitization
             const contentContainer = document.getElementById('dynamicPageContentContainer');
-            contentContainer.innerHTML = templateData.template_content || '';
+            const rawTpl = templateData.template_content || '';
+            contentContainer.innerHTML = (typeof window.sanitizeSafeHtml === 'function') ? window.sanitizeSafeHtml(rawTpl) : rawTpl;
 
             // Process the template to find variables and placeholders
             parsePlaceholders();
@@ -279,8 +271,12 @@
             bracketKeys.forEach((key, index) => {
                 // Generate a unique selector ID for this bracket var
                 const spanId = `bracket_var_${index}`;
-                // Replace all occurrences of {{key}} with a span in the DOM
-                container.innerHTML = container.innerHTML.replaceAll(`{{${key}}}`, `<span id="${spanId}" class="fill-space">.......</span>`);
+                const escapedKey = (typeof escapeHtml === 'function') ? escapeHtml(key) : key;
+                // Replace all occurrences of {{key}} cleanly using text/DOM replacement
+                container.innerHTML = container.innerHTML.replaceAll(`{{${escapedKey}}}`, `<span id="${spanId}" class="fill-space">.......</span>`);
+                if (!document.getElementById(spanId)) {
+                    container.innerHTML = container.innerHTML.replaceAll(`{{${key}}}`, `<span id="${spanId}" class="fill-space">.......</span>`);
+                }
                 placeholders.push({
                     type: 'bracket',
                     key: spanId,
@@ -354,14 +350,20 @@
                 initCollapsibleLetterhead();
             }
 
-            // Add dynamic fields
+            // Add dynamic fields cleanly escaped
             placeholders.forEach(p => {
                 const row = document.createElement('div');
                 row.className = 'form-group form-group-dynamic';
-                row.innerHTML = `
-                    <label>${p.label}:</label>
-                    <input type="text" class="input-dynamic-field" id="input_${p.key}" placeholder="${p.label} लेख्नुहोस्" oninput="updateDoc()">
-                `;
+                const lbl = document.createElement('label');
+                lbl.textContent = p.label + ':';
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'input-dynamic-field';
+                inp.id = `input_${p.key}`;
+                inp.placeholder = `${p.label} लेख्नुहोस्`;
+                inp.addEventListener('input', updateDoc);
+                row.appendChild(lbl);
+                row.appendChild(inp);
                 container.appendChild(row);
             });
         }
@@ -604,13 +606,15 @@
                 const dateStr = r.miti || 'N/A';
                 const tr = document.createElement('tr');
                 tr.style.borderBottom = '1px solid #edf2f7';
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (x => String(x ?? ''));
+                const safeId = esc(r.id);
                 tr.innerHTML = `
                     <td style="padding:10px;">${(window.toNepaliDigit || (x => x))(idx + 1)}</td>
-                    <td style="padding:10px; font-weight:700;">${r.applicantName}</td>
-                    <td style="padding:10px;">${dateStr}</td>
+                    <td style="padding:10px; font-weight:700;">${esc(r.applicantName)}</td>
+                    <td style="padding:10px;">${esc(dateStr)}</td>
                     <td style="padding:10px; text-align:center;">
-                        <button onclick="editRecord('${r.id}')" style="background:#3182ce; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer; margin-right:5px;">✏️</button>
-                        <button onclick="deleteRecord('${r.id}')" style="background:#e53e3e; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer;">🗑️</button>
+                        <button data-id="${safeId}" onclick="editRecord(this.dataset.id)" style="background:#3182ce; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer; margin-right:5px;">✏️</button>
+                        <button data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" style="background:#e53e3e; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer;">🗑️</button>
                     </td>
                 `;
                 body.appendChild(tr);
@@ -710,7 +714,7 @@
                 sigTitle = parts[1];
             }
 
-            const recordData = {
+            const rawPayload = {
                 templateId: templateId,
                 applicantName: applicantName,
                 patraSankhya: patraSankhya,
@@ -723,11 +727,15 @@
                 formData: formData,
                 createdBy:           localStorage.getItem('sifarish_user') || 'wada1',
                 createdWard:         localStorage.getItem('sifarish_ward') || '1',
+                ward_id:             parseInt(localStorage.getItem('sifarish_ward') || '1', 10) || 1,
                 hasNepalSambatTithi: true,
                 nsFeatureVersion:    1,
                 nsRolloutCommit:     (window.NepalSambat && window.NepalSambat.CONFIG) ? window.NepalSambat.CONFIG.rolloutCommit : 'd2ba29cef12ba2cfdd7cb211861af69f57880811',
                 timestamp:           Date.now()
             };
+            const recordData = (window.SifarishSecurity && window.SifarishSecurity.sanitizePayload)
+                ? window.SifarishSecurity.sanitizePayload(rawPayload)
+                : rawPayload;
 
             const saveDocId = currentRecordId || 'rec_' + Date.now();
 

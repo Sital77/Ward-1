@@ -8,6 +8,7 @@ Comprehensive regression test suite for:
 - Part D: Regression integrity of print/PDF layout, Nepal Sambat, and data bindings
 """
 
+import glob
 import os
 import re
 import sys
@@ -191,6 +192,45 @@ check(".gitignore protects environment and secret files (.env, credentials, serv
 
 check("firestore.rules enforces authentication on sensitive citizen collections",
       "isAuthenticated()" in rules and "match /{collectionName}/{docId}" in rules)
+
+# Deep security remediation assertions
+login_html = open('login.html', encoding='utf-8').read()
+fs_utils = open('security-utils.js', encoding='utf-8').read()
+netlify_toml = open('netlify.toml', encoding='utf-8').read() if os.path.exists('netlify.toml') else ''
+storage_rules = open('storage.rules', encoding='utf-8').read() if os.path.exists('storage.rules') else ''
+
+check("Zero signInAnonymously() calls remain in frontend code",
+      all("signInAnonymously(" not in open(f, encoding='utf-8', errors='ignore').read()
+          for f in glob.glob("*.html") + glob.glob("*.js")))
+
+check("Zero hardcoded fallback credentials (Sital123 / SECRET_SALT / mockPrompt) remain",
+      all(s not in login_html for s in ("Sital123", "SECRET_SALT", "BOOTSTRAP_HASH")) and
+      "mockPrompt" not in admin_html)
+
+check("PBKDF2-SHA512 hashing and persistent rate limiter configured",
+      "PBKDF2" in fs_utils and "SHA-512" in fs_utils and "checkLoginRateLimit" in fs_utils)
+
+check("firestore.rules rejects anonymous auth and locks system_config & ward_users writes",
+      "sign_in_provider != 'anonymous'" in rules and "getSessionWard() == null" not in rules and
+      "allow read, write: if isSuperAdmin();" in rules)
+
+check("storage.rules, netlify.toml security headers, and APP_DEBUG=false exist",
+      os.path.exists("storage.rules") and "isSuperAdmin()" in storage_rules and
+      "Content-Security-Policy" in netlify_toml and "Strict-Transport-Security" in netlify_toml and
+      "APP_DEBUG = false" in fs_utils)
+
+check("Quill upgraded to 2.0.3 with SRI and zero Firebase 10.8.1 or jsdelivr date CDN remain",
+      "quill@2.0.3" in admin_html and
+      all("firebasejs/10.8.1" not in open(f, encoding='utf-8', errors='ignore').read() for f in glob.glob("*.html")) and
+      all("cdn.jsdelivr.net/npm/@sbmdkl" not in open(f, encoding='utf-8', errors='ignore').read() for f in glob.glob("*.html")))
+
+# Poshan Bhatta module checks
+check("Poshan Bhatta module exists with smart autofill, Ward Secretary option, and security headers/SRI",
+      os.path.exists("poshan-bhatta-sifarish.html") and os.path.exists("script-poshan-bhatta-sifarish.js") and
+      "handleBirthCertUpload" in open("poshan-bhatta-sifarish.html", encoding="utf-8").read() and
+      "वडा सचिव" in open("poshan-bhatta-sifarish.html", encoding="utf-8").read() and
+      "poshanBhattaRecords" in rules and
+      "poshan-bhatta-sifarish" in idx_html)
 
 # -----------------------------------------------------------------------------
 print("\n[TEST GROUP 6] Nepal Sambat & Print/PDF Independence:")

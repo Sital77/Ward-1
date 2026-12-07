@@ -3,16 +3,9 @@
 //  स्थायी लेखा नं. सिफारिस (खोल्ने / बन्द गर्ने) — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db  = firebase.firestore();
 
 let globalDatabase = [];
@@ -473,19 +466,21 @@ function renderDatabaseTable() {
             ? `<span style="color:#276749; background:#c6f6d5; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:0.8rem;">${recType}</span>`
             : `<span style="color:#9b2c2c; background:#fed7d7; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:0.8rem;">${recType}</span>`;
 
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         tbody.insertAdjacentHTML('beforeend', `
             <tr>
                 <td><b>${toNepaliDigit(counter)}</b></td>
                 <td>
-                    <b>${rec.name || '-'}</b>
-                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : ''}
+                    <b>${esc(rec.name || '-')}</b>
+                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : ''}
                 </td>
                 <td>${typeBadge}</td>
-                <td>${rec.business || '-'}</td>
+                <td>${esc(rec.business || '-')}</td>
                 <td>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')">📝</button>
-                        <button class="btn-action btn-del-db"  onclick="deleteFromDB('${rec.id}')">❌</button>
+                        <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)">📝</button>
+                        <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)">❌</button>
                     </div>
                 </td>
             </tr>

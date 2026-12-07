@@ -3,16 +3,9 @@
 //  जग्गाधनीपूर्जा रजिष्ट्रेसन सिफारिस — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -569,14 +562,16 @@ function renderDatabaseTable() {
 
     filtered.forEach((rec, idx) => {
         const tr = document.createElement('tr');
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         tr.innerHTML = `
             <td style="text-align:center;">${window.toNepaliDigit(idx + 1)}</td>
-            <td style="font-weight:bold;">${rec.name || '-'}</td>
-            <td>${rec.subject || 'जग्गाधनीपूर्जा रजिष्ट्रेसन'}</td>
-            <td>${rec.miti || '-'}</td>
+            <td style="font-weight:bold;">${esc(rec.name || '-')}</td>
+            <td>${esc(rec.subject || 'जग्गाधनीपूर्जा रजिष्ट्रेसन')}</td>
+            <td>${esc(rec.miti || '-')}</td>
             <td style="text-align:center;">
-                <button class="btn-action-edit" onclick="editRecord('${rec.id}')" style="background:#3182ce; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem; margin-right:4px;">सम्पादन</button>
-                <button class="btn-action-del" onclick="deleteRecord('${rec.id}')" style="background:#e53e3e; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem;">हटाउनुस्</button>
+                <button class="btn-action-edit" data-id="${safeId}" onclick="editRecord(this.dataset.id)" style="background:#3182ce; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem; margin-right:4px;">सम्पादन</button>
+                <button class="btn-action-del" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" style="background:#e53e3e; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem;">हटाउनुस्</button>
             </td>
         `;
         tbody.appendChild(tr);

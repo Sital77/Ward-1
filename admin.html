@@ -4,53 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard — गौरादह नगरपालिका सिफारिस CMS</title>
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="description" content="गौरादह नगरपालिका वडा नं. १ सिफारिस प्रणाली व्यवस्थापन ड्यासबोर्ड">
     <link rel="icon" type="image/svg+xml" href="assets/emblem_of_nepal.svg">
     <link rel="apple-touch-icon" href="assets/emblem_of_nepal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="admin-dashboard.css">
-    <!-- Quill.js Rich Text Editor -->
-    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
+    <!-- Quill.js v2.0.3 Rich Text Editor (with SRI) -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
+    <!-- Firebase SDKs v11.2.0 (with SRI) -->
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-storage-compat.js" integrity="sha384-U88/9joWDf5gmVI4l/nq2ORRcULfCTKCYTcTh78Q14IxYCQSkBc9qAj8go3zZreB" crossorigin="anonymous"></script>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="multi-ward-config.js"></script>
     <script src="auth.js"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
 </head>
 <body>
 
-    <!-- Auth Guard -->
+    <!-- Strict Fail-Closed Auth Guard -->
     <script>
-        const curAdminUser = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
-        if (curAdminUser === 'wada1' || curAdminUser === 'wada3') {
-            localStorage.setItem('sifarish_admin', 'false');
-            alert('⚠️ Admin व्यवस्थापन पृष्ठमा प्रवेश गर्न Admin अनुमति आवश्यक छ। (तपाईं अपरेटर खाता ' + curAdminUser + ' मा हुनुहुन्छ)');
-            window.location.replace('index.html');
-        } else if (localStorage.getItem('sifarish_auth') !== 'true') {
+        if (typeof isSessionValid !== 'function' || !isSessionValid()) {
             localStorage.setItem('sifarish_redirect', 'admin.html');
             window.location.replace('login.html');
-        } else if (localStorage.getItem('sifarish_admin') !== 'true') {
-            alert('⚠️ Admin व्यवस्थापन पृष्ठमा प्रवेश गर्न Admin अनुमति आवश्यक छ।');
+        } else if (typeof isAdminSession !== 'function' || !isAdminSession()) {
+            localStorage.setItem('sifarish_admin', 'false');
+            alert('⚠️ Admin व्यवस्थापन पृष्ठमा प्रवेश गर्न आधिकारिक प्रशासक अनुमति आवश्यक छ।');
             window.location.replace('index.html');
         }
 
         function adminLogout() {
+            if (typeof logout === 'function') {
+                logout();
+                return;
+            }
             if (typeof firebase !== 'undefined' && firebase.auth) {
                 try { firebase.auth().signOut(); } catch(e){}
             }
             localStorage.removeItem('sifarish_auth');
             localStorage.removeItem('sifarish_admin');
+            localStorage.removeItem('sifarish_role');
             localStorage.removeItem('sifarish_session');
             localStorage.removeItem('sifarish_user');
             window.location.replace('login.html');
@@ -942,7 +941,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">🔒 पासवर्ड <span class="required">*</span></label>
-                        <input type="text" class="form-input" id="formWardPassword" placeholder="उदा: wada4password" required>
+                        <input type="password" class="form-input" id="formWardPassword" placeholder="कम्तिमा ८ अक्षरको बलियो पासवर्ड" autocomplete="new-password" minlength="8" maxlength="128" required>
                     </div>
                     <div style="margin-top:20px; text-align:right;">
                         <button type="button" class="btn btn-secondary" onclick="closeModalEl('wardUserModal')">रद्द गर्नुहोस्</button>
@@ -956,14 +955,7 @@
     <!-- ===== MAIN SCRIPT ===== -->
     <script>
     // ===== Firebase Init =====
-    const firebaseConfig = {
-        apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-        authDomain: "gauradaha-ward1.firebaseapp.com",
-        projectId: "gauradaha-ward1",
-        storageBucket: "gauradaha-ward1.firebasestorage.app",
-        messagingSenderId: "905617778132",
-        appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-    };
+    const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const storage = firebase.storage();
@@ -976,24 +968,21 @@
                 lastAdminPermissionAlertTime = Date.now();
             } else if (typeof message === 'string' && (message.includes('इन्टरनेट कनेक्सन जाँच्नुहोस्') || message.includes('डिलिट गर्न समस्या भयो'))) {
                 if (Date.now() - lastAdminPermissionAlertTime < 4000) {
-                    return; // Suppress misleading internet error right after true permission-denied alert
+                    return;
                 }
             }
             return originalAdminAlert.apply(this, arguments);
         };
     }
 
-    // Ensure valid Firebase Auth state before write/delete queries inside admin panel
+    // Require non-anonymous Firebase Auth session before privileged admin writes (never auto signInAnonymously)
     const ensureAdminAuthBeforeWrite = async () => {
         if (typeof firebase !== 'undefined' && firebase.auth) {
-            let user = firebase.auth().currentUser;
-            if (!user) {
-                try {
-                    const cred = await firebase.auth().signInAnonymously();
-                    user = cred.user;
-                } catch (e1) {
-
-                }
+            const user = firebase.auth().currentUser;
+            if (!user || user.isAnonymous) {
+                const err = new Error('Admin Firebase session required');
+                err.code = 'permission-denied';
+                throw err;
             }
         }
     };
@@ -1004,27 +993,12 @@
             return await origFn.apply(context, args);
         } catch (e) {
             if (e && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
-                let retried = false;
-                if (typeof firebase !== 'undefined' && firebase.auth && !firebase.auth().currentUser) {
-                    try {
-                        await firebase.auth().signInAnonymously();
-                        if (firebase.auth().currentUser) { retried = true; }
-                    } catch (err) {
-
-                    }
-                }
-                if (retried) {
-                    try { return await origFn.apply(context, args); } catch (e2) { e = e2; }
-                }
-            }
-
-            if (e && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
                 e.handledByAuthGuard = true;
                 const user = typeof firebase !== 'undefined' && firebase.auth ? firebase.auth().currentUser : null;
-                if (!user) {
-                    alert("⚠️ Firebase Security Rules ले डाटा सुरक्षित/हटाउन अनुमति दिएन! (request.auth != null नियम लागू छ)।\n\nतपाईं हाल Firebase मा लग-इन हुनुहुन्न वा सेसन समाप्त भएको छ। कृपया लग-इन पेज (login.html) मा गएर एड्मिन इमेल र पासवर्ड राखेर लग-इन गर्नुहोस्।");
+                if (!user || user.isAnonymous) {
+                    alert("⚠️ Firebase Security Rules ले डाटा सुरक्षित/हटाउन अनुमति दिएन! कृपया प्रशासक खाताबाट पुनः लग-इन गर्नुहोस्।");
                 } else {
-                    alert("⚠️ Firebase Security Rules ले हालको खाता (" + (user.email || 'User') + ") लाई डाटा सुरक्षित/हटाउन अनुमति दिएन।");
+                    alert("⚠️ हालको खातालाई यो प्रशासकीय कार्य गर्ने अनुमति छैन।");
                 }
             }
             throw e;
@@ -1091,14 +1065,15 @@
     // ===== Toast Notifications =====
     function showToast(title, message, type = 'success') {
         const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+        const safeType = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
+        toast.className = `toast toast-${safeType}`;
         toast.innerHTML = `
-            <div class="toast-icon">${icons[type] || '📢'}</div>
+            <div class="toast-icon">${icons[safeType] || '📢'}</div>
             <div class="toast-body">
-                <div class="toast-title">${title}</div>
-                <div class="toast-message">${message}</div>
+                <div class="toast-title">${escapeHtml(title)}</div>
+                <div class="toast-message">${escapeHtml(message)}</div>
             </div>
             <button class="toast-close" onclick="this.parentElement.classList.add('removing');setTimeout(()=>this.parentElement.remove(),300)">×</button>
         `;
@@ -1248,9 +1223,16 @@
         reader.readAsDataURL(file);
     }
     function showImagePreview(src) {
+        const safeSrc = (window.SifarishSecurity && typeof window.SifarishSecurity.sanitizeSafeUrl === 'function')
+            ? window.SifarishSecurity.sanitizeSafeUrl(src, { allowDataImage: true })
+            : '';
+        if (!safeSrc) {
+            document.getElementById('imagePreviewArea').innerHTML = '';
+            return;
+        }
         document.getElementById('imagePreviewArea').innerHTML = `
             <div class="image-preview-wrap">
-                <img src="${src}" alt="Preview">
+                <img src="${escapeHtml(safeSrc)}" alt="Preview">
                 <button class="image-preview-remove" onclick="removeImagePreview()">×</button>
             </div>
         `;
@@ -1335,7 +1317,11 @@
         else document.getElementById('imagePreviewArea').innerHTML = '';
         initQuillEditor();
         if (quillEditor) {
-            try { quillEditor.root.innerHTML = item.description || ''; }
+            try {
+                const rawDesc = item.description || '';
+                const safeDesc = (window.SifarishSecurity && window.SifarishSecurity.sanitizeSafeHtml) ? window.SifarishSecurity.sanitizeSafeHtml(rawDesc) : rawDesc;
+                quillEditor.root.innerHTML = safeDesc;
+            }
             catch(e) { quillEditor.setContents([]); }
         }
         startAutoSave();
@@ -1396,7 +1382,10 @@
             if (draft.icon) document.getElementById('formIcon').value = draft.icon;
             if (draft.content) document.getElementById('formContent').value = draft.content;
             if (draft.tags) { currentTags = draft.tags; renderTags(); }
-            if (draft.description && quillEditor) { quillEditor.root.innerHTML = draft.description; }
+            if (draft.description && quillEditor) {
+                const safeDraftDesc = (window.SifarishSecurity && window.SifarishSecurity.sanitizeSafeHtml) ? window.SifarishSecurity.sanitizeSafeHtml(draft.description) : draft.description;
+                quillEditor.root.innerHTML = safeDraftDesc;
+            }
             showToast('पुनःप्राप्त', 'ड्राफ्ट सफलतापूर्वक पुनःप्राप्त भयो', 'success');
         } catch(e) {}
         document.getElementById('draftRecoveryBanner').style.display = 'none';
@@ -1537,17 +1526,21 @@
 
         let html = '';
         wards.forEach(w => {
+            const safeW = escapeHtml(String(w));
             const isActive = w === currentSigWardFilter;
             const style = isActive 
                 ? 'font-weight:700; border-color:#3182ce; background:#ebf8ff; color:#2b6cb0;' 
                 : 'font-weight:700; background:#fff; border-color:#cbd5e0; color:#4a5568;';
-            html += `<button type="button" class="btn btn-secondary sig-ward-btn ${isActive ? 'active' : ''}" onclick="filterSigByWard('${w}')" style="${style}">🏢 वडा नं. ${w} का अधिकारीहरू</button>`;
+            html += `<button type="button" class="btn btn-secondary sig-ward-btn ${isActive ? 'active' : ''}" data-ward="${safeW}" onclick="filterSigByWard(this.dataset.ward)" style="${style}">🏢 वडा नं. ${safeW} का अधिकारीहरू</button>`;
         });
         container.innerHTML = html;
         
         const selectWard = document.getElementById('formSigWard');
         if (selectWard) {
-            selectWard.innerHTML = wards.map(w => `<option value="${w}">वडा नं. ${w}</option>`).join('');
+            selectWard.innerHTML = wards.map(w => {
+                const safeW = escapeHtml(String(w));
+                return `<option value="${safeW}">वडा नं. ${safeW}</option>`;
+            }).join('');
             selectWard.value = currentSigWardFilter;
         }
     }
@@ -1565,7 +1558,7 @@
         const filtered = signaturesList.filter(s => s.ward === currentSigWardFilter);
             
         if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">वडा नं. ${currentSigWardFilter} का लागि कुनै हस्ताक्षर अधिकारी भेटिएन।</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">वडा नं. ${escapeHtml(String(currentSigWardFilter))} का लागि कुनै हस्ताक्षर अधिकारी भेटिएन।</td></tr>`;
             return;
         }
         let html = '';
@@ -1573,16 +1566,17 @@
             let catBadge = 'साधारण तथा सबै';
             if (item.category === 'bank-sifarish') catBadge = 'बैंक सिफारिस मात्र';
             else if (item.category === 'abhilekh-pramanit') catBadge = 'अभिलेख प्रमाणित मात्र';
+            const safeId = escapeHtml(item.id);
             html += `
                 <tr>
                     <td>${idx + 1}</td>
-                    <td style="font-weight:700; color:#2d3748;">${item.name}</td>
-                    <td><span class="status-badge status-active">${item.title}</span></td>
-                    <td>वडा नं. ${item.ward}</td>
-                    <td>${catBadge}</td>
+                    <td style="font-weight:700; color:#2d3748;">${escapeHtml(item.name)}</td>
+                    <td><span class="status-badge status-active">${escapeHtml(item.title)}</span></td>
+                    <td>वडा नं. ${escapeHtml(String(item.ward))}</td>
+                    <td>${escapeHtml(catBadge)}</td>
                     <td style="text-align:center;">
-                        <button class="btn btn-secondary btn-sm" onclick="openEditSignatureModal('${item.id}')">✏️ सम्पादन</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteSignature('${item.id}')">🗑️ हटाउनुहोस्</button>
+                        <button class="btn btn-secondary btn-sm" data-id="${safeId}" onclick="openEditSignatureModal(this.dataset.id)">✏️ सम्पादन</button>
+                        <button class="btn btn-danger btn-sm" data-id="${safeId}" onclick="deleteSignature(this.dataset.id)">🗑️ हटाउनुहोस्</button>
                     </td>
                 </tr>
             `;
@@ -1674,16 +1668,12 @@
         return div.innerHTML;
     }
 
-    // ===== Security: SHA-256 Hash for passwords =====
+    // ===== Security: PBKDF2-SHA512 Password Key Derivation (120,000 iterations) =====
     async function hashWardPassword(password) {
-        if (!window.crypto || !window.crypto.subtle) {
-            return 'FALLBACK_' + btoa(password);
+        if (window.SifarishSecurity && typeof window.SifarishSecurity.derivePBKDF2Hash === 'function') {
+            return await window.SifarishSecurity.derivePBKDF2Hash(password, null, 120000);
         }
-        const encoder = new TextEncoder();
-        const data = encoder.encode(password);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        throw new Error('Secure WebCrypto PBKDF2 unavailable.');
     }
 
     // ===== WARD USERS MANAGEMENT FUNCTIONS =====
@@ -1695,20 +1685,20 @@
             return;
         }
         let html = '';
-        wardUsersList.sort((a, b) => parseInt(a.wardNumber) - parseInt(b.wardNumber)).forEach((item, idx) => {
+        wardUsersList.sort((a, b) => parseInt(a.wardNumber, 10) - parseInt(b.wardNumber, 10)).forEach((item, idx) => {
             const safeId = escapeHtml(item.id);
             const safeWard = escapeHtml(String(item.wardNumber));
             const safeUser = escapeHtml(item.username);
-            const hasPassword = !!(item.passwordHash || item.password);
+            const hasAuth = !!(item.passwordHash || item.authEmail || item.email);
             html += `
                 <tr>
                     <td>${idx + 1}</td>
                     <td style="font-weight:700;">वडा नं. ${safeWard}</td>
                     <td><span class="status-badge status-active">${safeUser}</span></td>
-                    <td style="font-family:monospace; color:#4a5568;">${hasPassword ? '••••••••' : '<em style="color:#e53e3e;">सेट नभएको</em>'}</td>
+                    <td style="font-family:monospace; color:#4a5568;">${hasAuth ? '🔒 सुरक्षित (PBKDF2 / Auth)' : '<em style="color:#e53e3e;">सेट नभएको</em>'}</td>
                     <td style="text-align:center;">
-                        <button class="btn btn-secondary btn-sm" onclick="openEditWardUserModal('${safeId}')">✏️ सम्पादन</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteWardUser('${safeId}')">🗑️ हटाउनुहोस्</button>
+                        <button class="btn btn-secondary btn-sm" data-id="${safeId}" onclick="openEditWardUserModal(this.dataset.id)">✏️ सम्पादन</button>
+                        <button class="btn btn-danger btn-sm" data-id="${safeId}" onclick="deleteWardUser(this.dataset.id)">🗑️ हटाउनुहोस्</button>
                     </td>
                 </tr>
             `;
@@ -1721,6 +1711,8 @@
         document.getElementById('wardModalTitleDisplay').textContent = '➕ नयाँ वडा प्रयोगकर्ता थप्नुहोस्';
         document.getElementById('wardUserForm').reset();
         document.getElementById('formWardUserId').value = '';
+        document.getElementById('formWardPassword').required = true;
+        document.getElementById('formWardPassword').placeholder = 'कम्तिमा ८ अक्षरको बलियो पासवर्ड';
         openModalEl('wardUserModal');
     }
 
@@ -1731,10 +1723,24 @@
         document.getElementById('formWardUserId').value = item.id;
         document.getElementById('formWardUserNumber').value = item.wardNumber;
         document.getElementById('formWardUsername').value = item.username;
-        // Security: Never prefill password — admin must enter new password to change
+        document.getElementById('formWardPassword').required = false;
         document.getElementById('formWardPassword').value = '';
         document.getElementById('formWardPassword').placeholder = 'नयाँ पासवर्ड (खाली छोड्नुस् = पुरानै रहन्छ)';
         openModalEl('wardUserModal');
+    }
+
+    async function provisionFirebaseWardUser(email, password) {
+        try {
+            const appName = 'wardProvisioner';
+            let provApp;
+            try { provApp = firebase.app(appName); } catch (e) { provApp = firebase.initializeApp(firebaseConfig, appName); }
+            const cred = await provApp.auth().createUserWithEmailAndPassword(email, password);
+            const newUid = cred && cred.user ? cred.user.uid : '';
+            await provApp.auth().signOut();
+            return newUid;
+        } catch (err) {
+            return '';
+        }
     }
 
     async function saveWardUserForm(e) {
@@ -1742,55 +1748,73 @@
         const idVal = document.getElementById('formWardUserId').value;
         const wardNumber = document.getElementById('formWardUserNumber').value.trim();
         const username = document.getElementById('formWardUsername').value.trim().toLowerCase();
-        const password = document.getElementById('formWardPassword').value.trim();
+        const password = document.getElementById('formWardPassword').value;
         const isEditing = !!idVal;
 
         if (!wardNumber || !username) {
             showToast('त्रुटि', 'वडा नम्बर र प्रयोगकर्ता आईडी भर्नुहोस्', 'error'); return;
         }
-        // New user must have password; editing can skip (keeps old hash)
         if (!isEditing && !password) {
             showToast('त्रुटि', 'पासवर्ड भर्नुहोस्', 'error'); return;
         }
+        if (password) {
+            const weakDefaults = ['admin', 'password', '123456', '12345678', username, `wada${wardNumber}`, `ward${wardNumber}`];
+            if (password.length < 8 || weakDefaults.includes(password.toLowerCase())) {
+                showToast('त्रुटि', 'पासवर्ड कम्तिमा ८ अक्षर लामो र सजिलो अनुमान गर्न नसकिने हुनुपर्छ', 'error');
+                return;
+            }
+        }
 
-        const docId = idVal || 'ward_' + Date.now();
+        const authEmail = username.includes('@') ? username : `${username.replace(/[^a-z0-9._-]/g, '')}@gauradaha.ward.local`;
+        let docId = idVal;
+        if (!isEditing) {
+            const createdUid = await provisionFirebaseWardUser(authEmail, password);
+            docId = createdUid || ('ward_' + Date.now());
+        }
+
         const docData = {
             id: docId,
-            wardNumber: wardNumber,
+            wardNumber: String(wardNumber),
             username: username,
+            authEmail: authEmail,
+            role: 'ward_staff',
             updated_at: Date.now()
         };
+        // Scrub any legacy plaintext password field from Firestore
+        if (firebase.firestore && firebase.firestore.FieldValue && firebase.firestore.FieldValue.delete) {
+            docData.password = firebase.firestore.FieldValue.delete();
+        }
 
-        // Security: Hash password with SHA-256 before storing
         if (password) {
-            docData.passwordHash = await hashWardPassword(password);
-            // Also store legacy 'password' field for backward compatibility during migration
-            docData.password = password;
+            const derived = await hashWardPassword(password);
+            docData.passwordHash = derived.hash;
+            docData.salt = derived.salt;
+            docData.iterations = derived.iterations;
+            docData.algo = derived.algo;
         }
 
         const idx = wardUsersList.findIndex(u => u.id === docId);
         if (idx !== -1) {
-            // Preserve existing password hash if not changing
-            if (!password) {
-                docData.passwordHash = wardUsersList[idx].passwordHash;
-                docData.password = wardUsersList[idx].password;
-            }
-            wardUsersList[idx] = { ...wardUsersList[idx], ...docData };
+            const copy = { ...wardUsersList[idx], ...docData };
+            delete copy.password;
+            wardUsersList[idx] = copy;
         } else {
-            wardUsersList.push(docData);
+            const localCopy = { ...docData };
+            delete localCopy.password;
+            wardUsersList.push(localCopy);
         }
 
-        db.collection('ward_users').doc(docId).set(docData, { merge: true }).catch(err => {});
-        
+        await db.collection('ward_users').doc(docId).set(docData, { merge: true }).catch(() => {});
+
         closeModalEl('wardUserModal');
         renderWardUsersTable();
-        showToast('सफल 🎉', 'वडा प्रयोगकर्ता सफलतापूर्वक सुरक्षित भयो', 'success');
+        showToast('सफल 🎉', 'वडा प्रयोगकर्ता सुरक्षित भयो (PBKDF2-SHA512 / Firebase Auth)', 'success');
     }
 
     function deleteWardUser(id) {
         if (!confirm('के तपाईं यो वडा प्रयोगकर्ता हटाउन चाहनुहुन्छ? यो वडाको लग-इन बन्द हुनेछ!')) return;
         wardUsersList = wardUsersList.filter(u => u.id !== id);
-        db.collection('ward_users').doc(id).delete().catch(err => {});
+        db.collection('ward_users').doc(id).delete().catch(() => {});
         renderWardUsersTable();
         showToast('हटाइयो', 'वडा प्रयोगकर्ता हटाइयो', 'info');
     }
@@ -1802,22 +1826,24 @@
                 let paras = contentVal.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
                 if (paras.length === 0) paras = [contentVal];
                 contentVal = paras.map(p => {
-                    let formatted = p.replace(/\n/g, '<br>');
+                    let formatted = escapeHtml(p).replace(/\n/g, '<br>');
                     formatted = formatted.replace(/\[\.\.\.\.\.\.\.\]/g, '<span style="font-weight:bold;">.......</span>');
                     return `<div class="letter-body-para">${formatted}</div>`;
                 }).join('\n');
             }
         }
+        const rawDesc = quillEditor ? quillEditor.root.innerHTML : '';
+        const sanitizer = (window.SifarishSecurity && window.SifarishSecurity.sanitizeSafeHtml) ? window.SifarishSecurity.sanitizeSafeHtml : (x => x);
         return {
             title: document.getElementById('formTitle').value.trim(),
             category: document.getElementById('formCategory').value,
-            size: parseInt(document.getElementById('formSize').value) || 13,
+            size: parseInt(document.getElementById('formSize').value, 10) || 13,
             priority: document.getElementById('formPriority').value,
             status: document.getElementById('formStatus').value,
             icon: document.getElementById('formIcon').value,
-            content: contentVal,
+            content: sanitizer(contentVal),
             tags: currentTags,
-            description: quillEditor ? quillEditor.root.innerHTML : '',
+            description: sanitizer(rawDesc),
             image_url: currentImageUrl
         };
     }
@@ -1949,12 +1975,14 @@
                     const time = v.edited_at ? new Date(v.edited_at.toDate()).toLocaleString('ne-NP') : 'N/A';
                     const item = document.createElement('div');
                     item.className = 'version-item';
+                    const safeDocId = escapeHtml(doc.id);
+                    const safeRecId = escapeHtml(v.recommendation_id || '');
                     item.innerHTML = `
                         <div class="version-info">
-                            <div class="version-number">v${v.version_number} — ${v.title}</div>
-                            <div class="version-meta">📅 ${time} • ✏️ ${v.edited_by || 'Admin'}</div>
+                            <div class="version-number">v${escapeHtml(String(v.version_number || 1))} — ${escapeHtml(v.title || '')}</div>
+                            <div class="version-meta">📅 ${escapeHtml(time)} • ✏️ ${escapeHtml(v.edited_by || 'Admin')}</div>
                         </div>
-                        <button class="btn btn-sm btn-primary" onclick="restoreVersion('${doc.id}','${v.recommendation_id}')">♻️ पुनःस्थापित</button>
+                        <button class="btn btn-sm btn-primary" data-vid="${safeDocId}" data-rid="${safeRecId}" onclick="restoreVersion(this.dataset.vid, this.dataset.rid)">♻️ पुनःस्थापित</button>
                     `;
                     list.appendChild(item);
                 });
@@ -2151,24 +2179,25 @@
         paged.forEach((item, i) => {
             const statusClass = (item.status === 'Active' || item.status === 'Published') ? 'published' : item.status === 'Draft' ? 'draft' : 'archived';
             const statusLabel = item.status === 'Active' ? 'सक्रिय' : item.status === 'Published' ? 'प्रकाशित' : item.status === 'Draft' ? 'ड्राफ्ट' : 'सङ्ग्रहित';
-            const prioClass = (item.priority || 'medium').toLowerCase();
+            const prioClass = escapeHtml(String(item.priority || 'medium').toLowerCase());
+            const safeId = escapeHtml(item.id);
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${start + i + 1}</td>
-                <td class="td-title">${item.icon || ''} ${item.title}</td>
-                <td><span class="td-category">📂 ${item.category}</span></td>
-                <td><span class="priority-badge ${prioClass}">${item.priority || 'Medium'}</span></td>
-                <td style="font-weight:700;color:var(--accent-blue);">${item.default_font_size || 13} pt</td>
+                <td class="td-title">${escapeHtml(item.icon || '')} ${escapeHtml(item.title || '')}</td>
+                <td><span class="td-category">📂 ${escapeHtml(item.category || '')}</span></td>
+                <td><span class="priority-badge ${prioClass}">${escapeHtml(item.priority || 'Medium')}</span></td>
+                <td style="font-weight:700;color:var(--accent-blue);">${escapeHtml(String(item.default_font_size || 13))} pt</td>
                 <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
-                <td style="font-size:0.82rem;color:var(--text-muted);">${formatDate(item.updated_at)}</td>
+                <td style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(formatDate(item.updated_at))}</td>
                 <td>
                     <div class="btn-action-group" style="justify-content:center;">
-                        <button class="btn-tbl-action btn-tbl-edit" data-tooltip="सम्पादन" onclick="openEditModal('${item.id}')">✏️</button>
-                        <button class="btn-tbl-action btn-tbl-duplicate" data-tooltip="प्रतिलिपि" onclick="duplicateTemplate('${item.id}')">📋</button>
-                        <button class="btn-tbl-action btn-tbl-history" data-tooltip="इतिहास" onclick="openVersionHistory('${item.id}')">📜</button>
-                        <button class="btn-tbl-action btn-tbl-archive" data-tooltip="सङ्ग्रह" onclick="archiveTemplate('${item.id}')">📦</button>
-                        <button class="btn-tbl-action btn-tbl-delete" data-tooltip="हटाउनुहोस्" onclick="deleteTemplate('${item.id}')">🗑️</button>
+                        <button class="btn-tbl-action btn-tbl-edit" data-tooltip="सम्पादन" data-id="${safeId}" onclick="openEditModal(this.dataset.id)">✏️</button>
+                        <button class="btn-tbl-action btn-tbl-duplicate" data-tooltip="प्रतिलिपि" data-id="${safeId}" onclick="duplicateTemplate(this.dataset.id)">📋</button>
+                        <button class="btn-tbl-action btn-tbl-history" data-tooltip="इतिहास" data-id="${safeId}" onclick="openVersionHistory(this.dataset.id)">📜</button>
+                        <button class="btn-tbl-action btn-tbl-archive" data-tooltip="सङ्ग्रह" data-id="${safeId}" onclick="archiveTemplate(this.dataset.id)">📦</button>
+                        <button class="btn-tbl-action btn-tbl-delete" data-tooltip="हटाउनुहोस्" data-id="${safeId}" onclick="deleteTemplate(this.dataset.id)">🗑️</button>
                     </div>
                 </td>
             `;
@@ -2228,15 +2257,16 @@
         }
         deletedList.forEach((item, i) => {
             const tr = document.createElement('tr');
+            const safeId = escapeHtml(item.id);
             tr.innerHTML = `
                 <td>${i + 1}</td>
-                <td class="td-title">${item.title}</td>
-                <td>${item.category}</td>
-                <td style="font-size:0.85rem;color:var(--text-muted);">${formatDate(item.deleted_at)}</td>
+                <td class="td-title">${escapeHtml(item.title || '')}</td>
+                <td>${escapeHtml(item.category || '')}</td>
+                <td style="font-size:0.85rem;color:var(--text-muted);">${escapeHtml(formatDate(item.deleted_at))}</td>
                 <td>
                     <div class="btn-action-group" style="justify-content:center;">
-                        <button class="btn-tbl-action btn-tbl-restore" data-tooltip="पुनःप्राप्त" onclick="restoreDeleted('${item.id}')">♻️</button>
-                        <button class="btn-tbl-action btn-tbl-delete" data-tooltip="स्थायी हटाउनुहोस्" onclick="permanentDelete('${item.id}')">⛔</button>
+                        <button class="btn-tbl-action btn-tbl-restore" data-tooltip="पुनःप्राप्त" data-id="${safeId}" onclick="restoreDeleted(this.dataset.id)">♻️</button>
+                        <button class="btn-tbl-action btn-tbl-delete" data-tooltip="स्थायी हटाउनुहोस्" data-id="${safeId}" onclick="permanentDelete(this.dataset.id)">⛔</button>
                     </div>
                 </td>
             `;
@@ -2275,8 +2305,8 @@
         } else {
             addedEl.innerHTML = recentAdded.map(r => `
                 <div class="recent-item">
-                    <span class="recent-item-title">${r.icon || ''} ${r.title}</span>
-                    <span class="recent-item-date">${formatDate(r.created_at)}</span>
+                    <span class="recent-item-title">${escapeHtml(r.icon || '')} ${escapeHtml(r.title || '')}</span>
+                    <span class="recent-item-date">${escapeHtml(formatDate(r.created_at))}</span>
                 </div>
             `).join('');
         }
@@ -2296,8 +2326,8 @@
         } else {
             editedEl.innerHTML = recentEdited.map(r => `
                 <div class="recent-item">
-                    <span class="recent-item-title">${r.icon || ''} ${r.title}</span>
-                    <span class="recent-item-date">${formatDate(r.updated_at)}</span>
+                    <span class="recent-item-title">${escapeHtml(r.icon || '')} ${escapeHtml(r.title || '')}</span>
+                    <span class="recent-item-date">${escapeHtml(formatDate(r.updated_at))}</span>
                 </div>
             `).join('');
         }
@@ -2337,12 +2367,14 @@
             const count = templatesList.filter(t => t.category === cat.name).length;
             const div = document.createElement('div');
             div.className = 'category-item';
+            const safeCatId = escapeHtml(cat.id);
+            const safeCatName = escapeHtml(cat.name);
             div.innerHTML = `
                 <span class="category-drag-handle">⠿</span>
-                <span class="category-name">${cat.name}</span>
+                <span class="category-name">${safeCatName}</span>
                 <span class="category-count">${count} सिफारिस</span>
-                <button class="btn btn-sm btn-ghost" onclick="editCategory('${cat.id}','${cat.name}')">✏️</button>
-                <button class="btn btn-sm btn-ghost" style="color:var(--accent-red);" onclick="deleteCategory('${cat.id}','${cat.name}',${count})">🗑️</button>
+                <button class="btn btn-sm btn-ghost" data-id="${safeCatId}" data-name="${safeCatName}" onclick="editCategory(this.dataset.id, this.dataset.name)">✏️</button>
+                <button class="btn btn-sm btn-ghost" style="color:var(--accent-red);" data-id="${safeCatId}" data-name="${safeCatName}" data-count="${count}" onclick="deleteCategory(this.dataset.id, this.dataset.name, Number(this.dataset.count))">🗑️</button>
             `;
             list.appendChild(div);
         });
@@ -2350,24 +2382,30 @@
     function populateCategoryFilters() {
         const select = document.getElementById('categoryFilter');
         const formSelect = document.getElementById('formCategory');
-        // Preserve current value
         const curFilter = select.value;
         const curForm = formSelect.value;
 
-        // Update filter dropdown
         select.innerHTML = '<option value="ALL">सबै श्रेणी</option>';
         categoriesList.forEach(c => {
-            select.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+            const opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            select.appendChild(opt);
         });
         select.value = curFilter;
 
-        // Update form dropdown
         formSelect.innerHTML = '';
         categoriesList.forEach(c => {
-            formSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+            const opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            formSelect.appendChild(opt);
         });
-        if (!formSelect.querySelector(`option[value="${curForm}"]`)) {
-            formSelect.innerHTML += `<option value="${curForm}">${curForm}</option>`;
+        if (curForm && !Array.from(formSelect.options).some(o => o.value === curForm)) {
+            const opt = document.createElement('option');
+            opt.value = curForm;
+            opt.textContent = curForm;
+            formSelect.appendChild(opt);
         }
         formSelect.value = curForm;
     }
@@ -2454,14 +2492,15 @@
             return;
         }
         container.innerHTML = activityList.map(a => {
-            const iconClass = 'act-' + (a.action || 'edit');
+            const safeAct = escapeHtml(String(a.action || 'edit').replace(/[^a-z0-9_-]/gi, ''));
+            const iconClass = 'act-' + safeAct;
             const actionIcons = { create: '➕', edit: '✏️', delete: '🗑️', archive: '📦', restore: '♻️', publish: '📢', duplicate: '📋' };
             return `
                 <div class="activity-item">
                     <div class="activity-icon-wrap ${iconClass}">${actionIcons[a.action] || '📝'}</div>
                     <div class="activity-info">
-                        <div class="activity-text"><strong>${a.admin_user || 'Admin'}</strong> ले <strong>${a.recommendation_title || ''}</strong> ${a.label || a.action}</div>
-                        <div class="activity-time">${formatDateTime(a.timestamp)}</div>
+                        <div class="activity-text"><strong>${escapeHtml(a.admin_user || 'Admin')}</strong> ले <strong>${escapeHtml(a.recommendation_title || '')}</strong> ${escapeHtml(a.label || a.action || '')}</div>
+                        <div class="activity-time">${escapeHtml(formatDateTime(a.timestamp))}</div>
                     </div>
                 </div>
             `;
@@ -2478,8 +2517,8 @@
             const actionIcons = { create: '➕', edit: '✏️', delete: '🗑️', archive: '📦', restore: '♻️', publish: '📢', duplicate: '📋' };
             return `
                 <div class="recent-item">
-                    <span class="recent-item-title">${actionIcons[a.action] || '📝'} ${a.admin_user || 'Admin'} ले ${a.recommendation_title || ''} ${a.label || ''}</span>
-                    <span class="recent-item-date">${formatDateTime(a.timestamp)}</span>
+                    <span class="recent-item-title">${actionIcons[a.action] || '📝'} ${escapeHtml(a.admin_user || 'Admin')} ले ${escapeHtml(a.recommendation_title || '')} ${escapeHtml(a.label || '')}</span>
+                    <span class="recent-item-date">${escapeHtml(formatDateTime(a.timestamp))}</span>
                 </div>
             `;
         }).join('');
@@ -2644,70 +2683,77 @@
         loadCategories();
     }
 
-    // ===== Firestore Real-time Listeners =====
-    // Templates
-    db.collection('sifarish_templates').onSnapshot(snap => {
-        const remote = [];
-        snap.forEach(doc => remote.push({ id: doc.id, ...doc.data() }));
-        mergeAndRenderTemplates(remote);
-    }, err => {
+    // ===== Firestore Real-time Listeners (Started ONLY after server-verified admin authentication) =====
+    let adminListenersStarted = false;
+    function startAdminRealtimeListeners() {
+        if (adminListenersStarted) return;
+        adminListenersStarted = true;
 
-        mergeAndRenderTemplates([]);
+        db.collection('sifarish_templates').onSnapshot(snap => {
+            const remote = [];
+            snap.forEach(doc => remote.push({ id: doc.id, ...doc.data() }));
+            mergeAndRenderTemplates(remote);
+        }, () => {
+            mergeAndRenderTemplates([]);
+        });
+
+        db.collection('deleted_recommendations').onSnapshot(snap => {
+            deletedList = [];
+            snap.forEach(doc => deletedList.push({ id: doc.id, ...doc.data() }));
+            renderDeletedTable();
+            updateStats();
+        }, () => {});
+
+        db.collection('activity_logs').orderBy('timestamp', 'desc').limit(50).onSnapshot(snap => {
+            activityList = [];
+            snap.forEach(doc => activityList.push({ id: doc.id, ...doc.data() }));
+            renderActivityLog();
+            renderDashboardActivity();
+        }, () => {});
+
+        db.collection('signing_authorities').onSnapshot(snap => {
+            const remote = [];
+            snap.forEach(doc => {
+                const data = doc.data();
+                const item = { id: doc.id, ...data };
+                if (item.name === 'होमनाथ थापा' || (item.id === 'sig_9' && item.ward === '3')) {
+                    if (item.name !== 'हेमनाथ थापा') {
+                        item.name = 'हेमनाथ थापा';
+                        try {
+                            db.collection('signing_authorities').doc(doc.id).set({ name: 'हेमनाथ थापा' }, { merge: true }).catch(() => {});
+                        } catch (e) {}
+                    }
+                }
+                remote.push(item);
+            });
+            if (remote.length > 0) {
+                signaturesList = remote;
+                localStorage.setItem('custom_signing_authorities', JSON.stringify(signaturesList));
+                renderSignaturesTable();
+            } else {
+                initSignaturesList();
+            }
+        }, () => {
+            initSignaturesList();
+        });
+
+        db.collection('ward_users').onSnapshot(snap => {
+            wardUsersList = [];
+            snap.forEach(doc => {
+                const d = doc.data() || {};
+                delete d.password; // never retain plaintext passwords in client memory
+                wardUsersList.push({ id: doc.id, ...d });
+            });
+            renderWardUsersTable();
+        }, () => {});
+    }
+
+    window.addEventListener('adminVerified', () => {
+        startAdminRealtimeListeners();
+        renderAuditLogsTable();
     });
-    mergeAndRenderTemplates([]);
     window.addEventListener('storage', () => mergeAndRenderTemplates([]));
     window.addEventListener('sifarish_templates_updated', () => mergeAndRenderTemplates([]));
-
-    // Deleted recommendations
-    db.collection('deleted_recommendations').onSnapshot(snap => {
-        deletedList = [];
-        snap.forEach(doc => deletedList.push({ id: doc.id, ...doc.data() }));
-        renderDeletedTable();
-        updateStats();
-    }, err => { /* logged */ });
-
-    // Activity log - real-time
-    db.collection('activity_logs').orderBy('timestamp', 'desc').limit(50).onSnapshot(snap => {
-        activityList = [];
-        snap.forEach(doc => activityList.push({ id: doc.id, ...doc.data() }));
-        renderActivityLog();
-        renderDashboardActivity();
-    }, err => { /* logged */ });
-
-    // Signing authorities - real-time
-    db.collection('signing_authorities').onSnapshot(snap => {
-        const remote = [];
-        snap.forEach(doc => {
-            const data = doc.data();
-            const item = { id: doc.id, ...data };
-            if (item.name === 'होमनाथ थापा' || (item.id === 'sig_9' && item.ward === '3')) {
-                if (item.name !== 'हेमनाथ थापा') {
-                    item.name = 'हेमनाथ थापा';
-                    try {
-                        db.collection('signing_authorities').doc(doc.id).set({ name: 'हेमनाथ थापा' }, { merge: true }).catch(e => {});
-                    } catch(e) {}
-                }
-            }
-            remote.push(item);
-        });
-        if (remote.length > 0) {
-            signaturesList = remote;
-            localStorage.setItem('custom_signing_authorities', JSON.stringify(signaturesList));
-            renderSignaturesTable();
-        } else {
-            initSignaturesList();
-        }
-    }, err => {
-        initSignaturesList();
-    });
-    initSignaturesList();
-
-    // Ward users - real-time
-    db.collection('ward_users').onSnapshot(snap => {
-        wardUsersList = [];
-        snap.forEach(doc => wardUsersList.push({ id: doc.id, ...doc.data() }));
-        renderWardUsersTable();
-    }, err => { /* logged */ });
 
     // ===== Init =====
     function initAdminNepaliDate() {
@@ -2766,12 +2812,6 @@
     if (new URLSearchParams(window.location.search).get('action') === 'create') {
         setTimeout(() => { openCreateModal(); }, 350);
     }
-
-    // Mock helpers for automated testing
-    if (new URLSearchParams(window.location.search).get('mockPrompt') === 'true') {
-        window.prompt = function(msg, def) { return 'नयाँ घरबाटो प्रमाणित'; };
-        window.confirm = function(msg) { return true; };
-    }
     
     // ══════════════════════════════════════════════════════
     // 🏢 MULTI-WARD SUPER ADMIN ENGINE & CENTRAL CONTROLS 🏢
@@ -2827,13 +2867,13 @@
                         <span style="font-size:1.6rem;">🏛️</span>
                         <div>
                             <strong style="font-size:1rem; color:#2d3748;">वडा नं. ${wNep} कार्यालय</strong>
-                            <div style="font-size:0.8rem; color:#718096;">${prof.officeAddress || 'गौरादह, झापा'}</div>
+                            <div style="font-size:0.8rem; color:#718096;">${escapeHtml(prof.officeAddress || 'गौरादह, झापा')}</div>
                         </div>
                     </div>
                     <div style="font-size:0.82rem; color:#4a5568; line-height:1.5; margin-bottom:10px;">
-                        <div><strong>अध्यक्ष:</strong> ${prof.chairperson || 'उल्लेख छैन'}</div>
-                        <div><strong>सचिव:</strong> ${prof.secretary || 'उल्लेख छैन'}</div>
-                        <div><strong>इमेल:</strong> ${prof.email || '-'}</div>
+                        <div><strong>अध्यक्ष:</strong> ${escapeHtml(prof.chairperson || 'उल्लेख छैन')}</div>
+                        <div><strong>सचिव:</strong> ${escapeHtml(prof.secretary || 'उल्लेख छैन')}</div>
+                        <div><strong>इमेल:</strong> ${escapeHtml(prof.email || '-')}</div>
                     </div>
                     <div style="display:flex; gap:6px; margin-top:8px;">
                         <button class="btn btn-secondary btn-sm" style="flex:1; font-size:0.78rem; padding:5px 8px;" onclick="openWardEditorModal(${i})">⚙️ विवरण</button>
@@ -2867,17 +2907,17 @@
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
                         <div>
                             <h4 style="margin:0; font-size:1.05rem; color:#1a365d; font-weight:700;">वडा नं. ${wNep}</h4>
-                            <span style="font-size:0.8rem; color:#718096;">${prof.officeAddress || 'गौरादह, झापा'}</span>
+                            <span style="font-size:0.8rem; color:#718096;">${escapeHtml(prof.officeAddress || 'गौरादह, झापा')}</span>
                         </div>
                         <span style="background:${i === 1 ? '#c6f6d5' : '#edf2f7'}; color:${i === 1 ? '#22543d' : '#4a5568'}; font-size:0.72rem; padding:3px 8px; border-radius:8px; font-weight:600;">
                             ${i === 1 ? 'जग्गा वर्गीकरण सहित' : 'सामान्य वडा'}
                         </span>
                     </div>
                     <div style="font-size:0.85rem; color:#2d3748; line-height:1.6; margin-bottom:12px;">
-                        <div><strong>अध्यक्ष:</strong> ${prof.chairperson || '-'}</div>
-                        <div><strong>सचिव:</strong> ${prof.secretary || '-'}</div>
-                        <div><strong>सम्पर्क:</strong> ${prof.phone || '-'}</div>
-                        <div><strong>इमेल:</strong> <span style="font-family:monospace; font-size:0.8rem;">${prof.email || '-'}</span></div>
+                        <div><strong>अध्यक्ष:</strong> ${escapeHtml(prof.chairperson || '-')}</div>
+                        <div><strong>सचिव:</strong> ${escapeHtml(prof.secretary || '-')}</div>
+                        <div><strong>सम्पर्क:</strong> ${escapeHtml(prof.phone || '-')}</div>
+                        <div><strong>इमेल:</strong> <span style="font-family:monospace; font-size:0.8rem;">${escapeHtml(prof.email || '-')}</span></div>
                         <div><strong>साविक क्षेत्र:</strong> ${(prof.formerVDCs || []).length} वटा दर्ज</div>
                     </div>
                     <div style="display:flex; gap:6px;">
@@ -2901,12 +2941,16 @@
         document.getElementById('editWardEmail').value = prof.email || `ward${wardNum}.gauradaha@gmail.com`;
         document.getElementById('editWardChair').value = prof.chairperson || '';
         document.getElementById('editWardSecretary').value = prof.secretary || '';
-        document.getElementById('editWardLetterheadUrl').value = prof.letterheadBannerUrl || '';
+        const rawBanner = prof.letterheadBannerUrl || '';
+        const safeBanner = (window.SifarishSecurity && window.SifarishSecurity.sanitizeSafeUrl)
+            ? window.SifarishSecurity.sanitizeSafeUrl(rawBanner, { allowDataImage: true })
+            : '';
+        document.getElementById('editWardLetterheadUrl').value = safeBanner;
 
         const previewBox = document.getElementById('bannerPreviewBox');
         const previewImg = document.getElementById('bannerPreviewImg');
-        if (prof.letterheadBannerUrl) {
-            previewImg.src = prof.letterheadBannerUrl;
+        if (safeBanner) {
+            previewImg.src = safeBanner;
             previewBox.style.display = 'block';
         } else {
             previewBox.style.display = 'none';
@@ -2943,7 +2987,9 @@
             email: document.getElementById('editWardEmail').value.trim(),
             chairperson: document.getElementById('editWardChair').value.trim(),
             secretary: document.getElementById('editWardSecretary').value.trim(),
-            letterheadBannerUrl: document.getElementById('editWardLetterheadUrl').value.trim(),
+            letterheadBannerUrl: (window.SifarishSecurity && window.SifarishSecurity.sanitizeSafeUrl)
+                ? window.SifarishSecurity.sanitizeSafeUrl(document.getElementById('editWardLetterheadUrl').value.trim(), { allowDataImage: true })
+                : '',
             updatedAt: Date.now()
         };
 
@@ -2983,7 +3029,7 @@
                 vdcTbody.innerHTML = vdcs.map((v, idx) => `
                     <tr>
                         <td>${toNepaliDigit(idx + 1)}</td>
-                        <td><strong>${v}</strong></td>
+                        <td><strong>${escapeHtml(v)}</strong></td>
                         <td>
                             <button class="btn btn-danger btn-sm" onclick="deleteFormerVDC(${idx})">हटाउनुहोस्</button>
                         </td>
@@ -3001,7 +3047,7 @@
                 toleTbody.innerHTML = toles.map((t, idx) => `
                     <tr>
                         <td>${toNepaliDigit(idx + 1)}</td>
-                        <td><strong>${t}</strong></td>
+                        <td><strong>${escapeHtml(t)}</strong></td>
                         <td>
                             <button class="btn btn-danger btn-sm" onclick="deleteTole(${idx})">हटाउनुहोस्</button>
                         </td>
@@ -3121,20 +3167,19 @@
 
             tbody.innerHTML = logs.map(l => {
                 const dt = l.timestamp ? new Date(l.timestamp).toLocaleString('ne-NP') : '-';
-                const actionBadge = l.action ? `<span style="background:#e2e8f0; color:#2d3748; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.75rem;">${l.action}</span>` : '-';
+                const actionBadge = l.action ? `<span style="background:#e2e8f0; color:#2d3748; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.75rem;">${escapeHtml(l.action)}</span>` : '-';
                 const wardDisplay = l.ward_id ? `वडा नं. ${toNepaliDigit(l.ward_id)}` : 'केन्द्रीय';
                 return `
                     <tr>
-                        <td style="font-size:0.8rem; color:#4a5568;">${dt}</td>
-                        <td><span style="font-weight:700; color:#2b6cb0;">${wardDisplay}</span></td>
-                        <td><strong>${l.user || 'system'}</strong></td>
+                        <td style="font-size:0.8rem; color:#4a5568;">${escapeHtml(dt)}</td>
+                        <td><span style="font-weight:700; color:#2b6cb0;">${escapeHtml(wardDisplay)}</span></td>
+                        <td><strong>${escapeHtml(l.user || 'system')}</strong></td>
                         <td>${actionBadge}</td>
-                        <td style="font-size:0.82rem; color:#4a5568;">${JSON.stringify(l.details || {})}</td>
+                        <td style="font-size:0.82rem; color:#4a5568;">${escapeHtml(JSON.stringify(l.details || {}))}</td>
                     </tr>
                 `;
             }).join('');
         } catch(err) {
-            console.warn('Audit logs load warning:', err);
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:#e53e3e;">अडिट लगहरू लोड गर्न सकिएन।</td></tr>';
         }
     };
@@ -3143,12 +3188,11 @@
         renderAuditLogsTable();
     };
 
-    // Auto-init Multi-Ward on Admin Load
+    // Auto-init Multi-Ward on Admin Load (non-Firestore local UI only until adminVerified fires)
     window.addEventListener('DOMContentLoaded', () => {
         renderDashboardWardMatrix();
         renderWardManagementCards();
         renderLocalAreaTables('1');
-        renderAuditLogsTable();
     });
 
 </script>

@@ -164,6 +164,8 @@
 </head>
 
 <body>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="auth.js?v=2.3"></script>
 
     <div class="input-panel">
@@ -409,15 +411,10 @@
         </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
     <script src="font-settings.js?v=2.1"></script>
     <script src="sifarish-save-service.js?v=1.0"></script>
@@ -428,15 +425,8 @@
             window.location.href = 'login.html';
         }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
-        const app = firebase.initializeApp(firebaseConfig);
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
+        const app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(firebaseConfig);
         const db  = firebase.firestore();
 
         let memberCount = 0;
@@ -447,11 +437,29 @@
             const row = document.createElement('div');
             row.className = 'member-row';
             row.id = `memberRow_${memberCount}`;
-            row.innerHTML = `
-                <input type="text" id="inRole_${memberCount}" value="${roleVal}" placeholder="पद (उदा: उपाध्यक्ष/सह-सचिव/सदस्य)" oninput="updateDoc()" style="width:140px; font-weight:600; color:#2b6cb0;">
-                <input type="text" id="inMember_${memberCount}" value="${nameVal}" placeholder="नाम" oninput="updateDoc()" style="flex:1;">
-                <button type="button" class="btn-remove-member" onclick="removeMemberInput(${memberCount})">✕</button>
-            `;
+            const roleInp = document.createElement('input');
+            roleInp.type = 'text';
+            roleInp.id = `inRole_${memberCount}`;
+            roleInp.value = roleVal;
+            roleInp.placeholder = 'पद (उदा: उपाध्यक्ष/सह-सचिव/सदस्य)';
+            roleInp.style.cssText = 'width:140px; font-weight:600; color:#2b6cb0;';
+            roleInp.addEventListener('input', updateDoc);
+            const nameInp = document.createElement('input');
+            nameInp.type = 'text';
+            nameInp.id = `inMember_${memberCount}`;
+            nameInp.value = nameVal;
+            nameInp.placeholder = 'नाम';
+            nameInp.style.cssText = 'flex:1;';
+            nameInp.addEventListener('input', updateDoc);
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-remove-member';
+            delBtn.textContent = '✕';
+            const idxCopy = memberCount;
+            delBtn.addEventListener('click', () => removeMemberInput(idxCopy));
+            row.appendChild(roleInp);
+            row.appendChild(nameInp);
+            row.appendChild(delBtn);
             container.appendChild(row);
             updateDoc();
         }
@@ -782,16 +790,17 @@
                 }
             }
 
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
             let tapasilHtml = `
                 <div class="tapsil-title" style="margin-top: 8px; text-align: left;">तपसिल:</div>
                 <ul class="tapsil-list" style="list-style-type: disc; margin-left: 24px; margin-top: 4px; line-height: 1.4;">
-                    <li>अध्यक्ष: <span style="font-weight:bold;">${pChair || '....................'}</span></li>
-                    <li>सचिव: <span style="font-weight:bold;">${pSec || '....................'}</span></li>
-                    <li>कोषाध्यक्ष: <span style="font-weight:bold;">${pTreas || '....................'}</span></li>
+                    <li>अध्यक्ष: <span style="font-weight:bold;">${esc(pChair || '....................')}</span></li>
+                    <li>सचिव: <span style="font-weight:bold;">${esc(pSec || '....................')}</span></li>
+                    <li>कोषाध्यक्ष: <span style="font-weight:bold;">${esc(pTreas || '....................')}</span></li>
             `;
 
             otherMembers.forEach(mem => {
-                tapasilHtml += `<li>${mem.role}: <span style="font-weight:bold;">${mem.name}</span></li>`;
+                tapasilHtml += `<li>${esc(mem.role)}: <span style="font-weight:bold;">${esc(mem.name)}</span></li>`;
             });
 
             tapasilHtml += `</ul>`;
@@ -802,7 +811,7 @@
             const bodyTextEl = document.getElementById('bodyText');
             bodyTextEl.innerHTML = `
                 <div class="letter-body-para">
-                    उपरोक्त विषयमा झापा जिल्ला गौरादह नगरपालिका वडा नं.${wardNep} को चालू आर्थिक वर्ष ${fiscalYearStr} को ${budgetTypeStr} अन्तर्गत <strong>“${projectNameStr}”</strong> शीर्षकमा विनियोजन भएको रकम रू.<strong>${budgetAmtStr}</strong> (अक्षरेपी ${budgetWordsStr}) बाट योजना कार्यान्वयन गर्नको लागि गठित <strong>${committeeNameStr}</strong>सँग तहाँ कार्यालयको नियमानुसार योजना सम्झौता गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
+                    उपरोक्त विषयमा झापा जिल्ला गौरादह नगरपालिका वडा नं.${esc(wardNep)} को चालू आर्थिक वर्ष ${esc(fiscalYearStr)} को ${esc(budgetTypeStr)} अन्तर्गत <strong>“${esc(projectNameStr)}”</strong> शीर्षकमा विनियोजन भएको रकम रू.<strong>${esc(budgetAmtStr)}</strong> (अक्षरेपी ${esc(budgetWordsStr)}) बाट योजना कार्यान्वयन गर्नको लागि गठित <strong>${esc(committeeNameStr)}</strong>सँग तहाँ कार्यालयको नियमानुसार योजना सम्झौता गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
                 </div>
                 ${tapasilHtml}
             `;

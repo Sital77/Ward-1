@@ -75,12 +75,26 @@
             return `yojana___${cleanPName}___${normalizeNepaliText(ay)}___${ward}`;
         }
 
+        // 1.5 Birth / Sutkeri Poshan Bhatta (allows multiple children per mother without false-positive duplicate blocks)
+        if (normCol === 'poshanBhattaRecords') {
+            const regDigits = toEnglishDigits(data.birthRegNo || '').replace(/[^0-9a-zA-Z]/g, '').trim();
+            if (regDigits) {
+                return `poshan_reg___${regDigits}`;
+            }
+            const childClean = normalizeNoSpace(data.childName || '');
+            const dobDigits = toEnglishDigits(data.birthDateBS || '').replace(/[^0-9]/g, '').trim();
+            const momClean = normalizeNoSpace(data.motherName || data.applicantName || '');
+            if (childClean && (dobDigits || momClean)) {
+                return `poshan_child___${childClean}___${dobDigits}___${momClean}`;
+            }
+        }
+
         // 2. Citizen / Personal (व्यक्तिगत) Collections or Category
         const personalCols = [
             'citizen', 'surakshyaSanrakshakTestRecords', 'surakshyaBhattaRecords', 'bankRecords',
             'apangataRecords', 'panRecords', 'abibahitRecords', 'bibahaRecords',
             'nabalakRecords', 'pariwarikRecords', 'aamdaniPramanitRecords', 'abhilekhRecords',
-            'chhatrabrittiRecords',
+            'chhatrabrittiRecords', 'poshanBhattaRecords',
             'test_citizenRecords'
         ];
         if (personalCols.includes(normCol)) {
@@ -268,7 +282,10 @@
             animation: sifarishToastFadeIn 0.25s ease-out;
             max-width: 450px;
         `;
-        toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${message}</span>`;
+        const safeMsg = (window.SifarishSecurity && typeof window.SifarishSecurity.escapeHtml === 'function')
+            ? window.SifarishSecurity.escapeHtml(message)
+            : String(message ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch]));
+        toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${safeMsg}</span>`;
         document.body.appendChild(toast);
 
         setTimeout(() => {
@@ -299,9 +316,24 @@
 
         // Rapid click & in-flight guard
         const identityKey = buildRecordIdentityKey(collectionName, data) || collectionName;
+        if (window.SifarishSecurity && !window.SifarishSecurity.checkActionRateLimit('firestore_save', 15, 60000)) {
+            if (!isSilent && typeof showToast === 'function') {
+                showToast("धेरै छिटो अनुरोध पठाइयो - कृपया केही क्षण पछि पुनः प्रयास गर्नुहोस्।", "warning");
+            }
+            return { blocked: true, action: 'rate_limited' };
+        }
         if (isSaveInProgress || inFlightRequests.has(identityKey)) {
-            console.warn("[SifarishSaveService] Save already in progress, blocking concurrent save request.");
+            if (window.APP_DEBUG) console.warn("[SifarishSaveService] Save already in progress, blocking concurrent save request.");
             return { blocked: true, action: 'locked' };
+        }
+
+        const sanitizedData = (window.SifarishSecurity && typeof window.SifarishSecurity.sanitizePayload === 'function')
+            ? window.SifarishSecurity.sanitizePayload(data)
+            : data;
+        // Replace keys on payload safely in place so callers observe sanitized fields
+        if (sanitizedData && sanitizedData !== data) {
+            Object.keys(data).forEach(k => delete data[k]);
+            Object.assign(data, sanitizedData);
         }
 
         isSaveInProgress = true;
@@ -331,17 +363,27 @@
             let savedId = editId;
             let wasUpdated = false;
 
-            const activeWard = localStorage.getItem('sifarish_ward') || '1';
+            const activeWard = (window.MultiWard && typeof window.MultiWard.getActiveWard === 'function')
+                ? window.MultiWard.getActiveWard()
+                : (localStorage.getItem('sifarish_ward') || '1');
             const activeMuni = localStorage.getItem('sifarish_municipality') || 'gauradaha';
             const activeUser = localStorage.getItem('sifarish_user') || 'wada1';
+            const isSuper = (window.MultiWard && typeof window.MultiWard.isSuperAdmin === 'function')
+                ? window.MultiWard.isSuperAdmin()
+                : (typeof window.isAdminSession === 'function' && window.isAdminSession());
 
             if (editId) {
                 // Update existing record
                 wasUpdated = true;
                 data.lastUpdatedAt = timestampNow;
                 data.lastUpdatedBy = activeUser;
-                if (!data.ward_id) data.ward_id = parseInt(activeWard, 10);
-                if (!data.createdWard) data.createdWard = String(activeWard);
+                if (!isSuper) {
+                    data.ward_id = parseInt(activeWard, 10);
+                    data.createdWard = String(activeWard);
+                } else {
+                    if (!data.ward_id) data.ward_id = parseInt(activeWard, 10);
+                    if (!data.createdWard) data.createdWard = String(activeWard);
+                }
                 if (!data.municipality_id) data.municipality_id = activeMuni;
 
                 await db.collection(collectionName).doc(editId).set(data, { merge: true });
@@ -353,9 +395,9 @@
                 // Create brand new record with strict ward context
                 data.timestamp = timestampNow;
                 data.createdAt = timestampNow;
-                data.createdBy = data.createdBy || activeUser;
-                data.createdWard = data.createdWard || String(activeWard);
-                data.ward_id = data.ward_id || parseInt(activeWard, 10);
+                data.createdBy = activeUser;
+                data.createdWard = isSuper ? (data.createdWard || String(activeWard)) : String(activeWard);
+                data.ward_id = isSuper ? (data.ward_id || parseInt(activeWard, 10)) : parseInt(activeWard, 10);
                 data.municipality_id = data.municipality_id || activeMuni;
 
                 const docRef = await db.collection(collectionName).add(data);

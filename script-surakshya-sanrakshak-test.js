@@ -5,16 +5,9 @@
 //  Sequential Counter starting at 100, 3-Page Document Generation
 // ══════════════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -1215,7 +1208,7 @@ async function printAndSaveSystem() {
             }, 'citizen');
             if (found && found.id) {
                 recordId = found.id;
-                console.log("Matched existing guardian record for update:", recordId);
+                if (window.APP_DEBUG) console.log("Matched existing guardian record for update:", recordId);
             }
         }
 
@@ -1477,23 +1470,25 @@ function renderDatabaseTable() {
         return;
     }
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
     pagedRecords.forEach((rec, idx) => {
         const tr = document.createElement('tr');
         const serialNo = startIdx + idx + 1;
         const recNo = rec.recommendationNo ? `नं. ${toNepaliDigit(rec.recommendationNo)}` : '-';
+        const safeId = esc(rec.id);
 
         tr.innerHTML = `
-            <td style="font-weight: 700; text-align: center; color: #2b6cb0;">${recNo}</td>
-            <td><strong>${rec.beneficiaryName || '-'}</strong></td>
-            <td><code style="background:#edf2f7; padding:2px 4px; border-radius:3px;">${rec.accountNo || '-'}</code></td>
-            <td>${rec.guardianName || '-'} <span style="color:#718096; font-size:0.85rem;">(${rec.relation || '-'})</span></td>
-            <td><small>${rec.quarter || '-'}<br>${rec.miti || '-'}</small></td>
+            <td style="font-weight: 700; text-align: center; color: #2b6cb0;">${esc(recNo)}</td>
+            <td><strong>${esc(rec.beneficiaryName || '-')}</strong></td>
+            <td><code style="background:#edf2f7; padding:2px 4px; border-radius:3px;">${esc(rec.accountNo || '-')}</code></td>
+            <td>${esc(rec.guardianName || '-')} <span style="color:#718096; font-size:0.85rem;">(${esc(rec.relation || '-')})</span></td>
+            <td><small>${esc(rec.quarter || '-')}<br>${esc(rec.miti || '-')}</small></td>
             <td style="text-align: center; white-space: nowrap;">
-                <button type="button" onclick="loadRecordForEdit('${rec.id}')"
+                <button type="button" data-id="${safeId}" onclick="loadRecordForEdit(this.dataset.id)"
                     style="padding: 4px 8px; background: #ebf8ff; color: #2b6cb0; border: 1px solid #90cdf4; border-radius: 4px; font-weight: 700; cursor: pointer; margin-right: 4px;" title="सम्पादन गर्नुहोस्">
                     ✏️ खोल्नुहोस्
                 </button>
-                <button type="button" onclick="softDeleteRecord('${rec.id}', '${encodeURIComponent(rec.beneficiaryName || '')}')"
+                <button type="button" data-id="${safeId}" data-name="${esc(rec.beneficiaryName || '')}" onclick="softDeleteRecord(this.dataset.id, encodeURIComponent(this.dataset.name))"
                     style="padding: 4px 8px; background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; border-radius: 4px; font-weight: 700; cursor: pointer;" title="रद्दीको टोकरीमा सार्नुहोस्">
                     🗑️
                 </button>
@@ -1874,14 +1869,15 @@ function executeBeneficiarySearch(rawQ, seq) {
         const accText = item.accountNo ? `खाता नं: ${item.accountNo}` : '';
         const typeText = item.allowanceType ? `प्रकार: ${item.allowanceType}` : '';
 
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
         div.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
-                <span style="font-weight: 600; font-size: 0.9rem; color: #2d3748; overflow-wrap: anywhere; word-break: break-word;">${item.name || '-'}</span>
-                <span style="font-size: 0.78rem; color: #4a5568; white-space: nowrap; font-variant-numeric: tabular-nums; background: #f7fafc; padding: 2px 7px; border: 1px solid #e2e8f0; border-radius: 4px;">${cardText}</span>
+                <span style="font-weight: 600; font-size: 0.9rem; color: #2d3748; overflow-wrap: anywhere; word-break: break-word;">${esc(item.name || '-')}</span>
+                <span style="font-size: 0.78rem; color: #4a5568; white-space: nowrap; font-variant-numeric: tabular-nums; background: #f7fafc; padding: 2px 7px; border: 1px solid #e2e8f0; border-radius: 4px;">${esc(cardText)}</span>
             </div>
             <div style="font-size: 0.78rem; color: #718096; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 10px;">
-                ${accText ? `<span><span style="font-family: monospace; color: #4a5568;">${accText}</span></span>` : ''}
-                ${typeText ? `<span>${typeText}</span>` : ''}
+                ${accText ? `<span><span style="font-family: monospace; color: #4a5568;">${esc(accText)}</span></span>` : ''}
+                ${typeText ? `<span>${esc(typeText)}</span>` : ''}
             </div>
         `;
         dropdown.appendChild(div);
@@ -1952,15 +1948,16 @@ function checkExistingBeneficiaryRecommendation(item) {
             const miti = match.miti ? toNepaliDigit(match.miti) : '-';
             const gName = match.guardianName || '-';
 
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
             metaEl.innerHTML = `
                 <div style="margin-bottom: 2px;">
-                    <strong>लाभग्राही:</strong> ${bName} &nbsp;|&nbsp; 
-                    <strong>परिचयपत्र नं:</strong> ${cNo}
+                    <strong>लाभग्राही:</strong> ${esc(bName)} &nbsp;|&nbsp; 
+                    <strong>परिचयपत्र नं:</strong> ${esc(cNo)}
                 </div>
                 <div>
-                    <strong>सिफारिस नं:</strong> ${recNo} &nbsp;|&nbsp; 
-                    <strong>सिफारिस मिति:</strong> ${miti} &nbsp;|&nbsp; 
-                    <strong>संरक्षक:</strong> ${gName}
+                    <strong>सिफारिस नं:</strong> ${esc(recNo)} &nbsp;|&nbsp; 
+                    <strong>सिफारिस मिति:</strong> ${esc(miti)} &nbsp;|&nbsp; 
+                    <strong>संरक्षक:</strong> ${esc(gName)}
                 </div>
             `;
         }

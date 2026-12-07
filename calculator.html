@@ -98,7 +98,14 @@
             kittaList.forEach((sqm, index) => {
                 let div = document.createElement("div");
                 div.className = "kitta-item";
-                div.innerHTML = `<span>कित्ता ${index + 1}: ${sqm} m²</span> <button class="btn-remove" onclick="removeKitta(${index})">हटाउनुस्</button>`;
+                const span = document.createElement("span");
+                span.textContent = `कित्ता ${index + 1}: ${Number(sqm) || 0} m²`;
+                const btn = document.createElement("button");
+                btn.className = "btn-remove";
+                btn.textContent = "हटाउनुस्";
+                btn.addEventListener("click", () => removeKitta(index));
+                div.appendChild(span);
+                div.appendChild(btn);
                 container.appendChild(div);
             });
         }

@@ -12,16 +12,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <!-- logo-file-sital.pdf lazily loaded on print click to accelerate startup -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js"
+        integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL"
+        crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js"
+        integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84"
+        crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js"
+        integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5"
+        crossorigin="anonymous"></script>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="backup-manager.js"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
     <style>
         * {
@@ -216,7 +219,7 @@
             background: #f8fafc;
             border-radius: 8px;
             flex-shrink: 0;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
         }
 
         .q-text {
@@ -535,12 +538,15 @@
                 grid-template-columns: 1fr;
                 gap: 14px;
             }
+
             .mega-dashboard {
                 padding: 20px 15px;
             }
+
             .wada-title {
                 font-size: 22pt;
             }
+
             .muni-title {
                 font-size: 18pt;
             }
@@ -745,7 +751,7 @@
             border-radius: 30px;
             font-size: 0.95rem;
             font-weight: 600;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -754,7 +760,7 @@
             pointer-events: none;
             transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
             backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.15);
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
         .portal-toast.show {
@@ -1143,27 +1149,34 @@
             .portal-grid {
                 grid-template-columns: 1fr 1fr;
             }
+
             .portal-grid-wide {
                 grid-template-columns: 1fr 1fr !important;
             }
+
             .mega-dashboard {
                 padding: 30px 20px;
             }
+
             .top-bar-buttons {
                 position: static;
                 display: flex;
                 justify-content: flex-end;
                 margin-bottom: 15px;
             }
+
             .muni-header {
                 margin-bottom: 25px;
             }
+
             .modal-content {
                 padding: 25px 20px;
             }
+
             .modal-large {
                 width: 95vw;
             }
+
             .sifarish-btn-grid {
                 grid-template-columns: 1fr 1fr;
                 gap: 14px;
@@ -1174,33 +1187,41 @@
             body {
                 padding: 8px;
             }
+
             .mega-dashboard {
                 padding: 20px 14px;
                 border-radius: 16px;
             }
+
             .portal-grid,
             .sifarish-btn-grid,
             .portal-grid-wide {
                 grid-template-columns: 1fr !important;
                 gap: 14px;
             }
+
             .muni-title {
                 font-size: 18pt;
             }
+
             .wada-title {
                 font-size: 22pt;
             }
+
             .sub-title {
                 font-size: 12pt;
             }
+
             .gov-logo {
                 width: 80px;
                 height: 80px;
             }
+
             .muni-header {
                 margin-bottom: 20px;
                 padding-bottom: 18px;
             }
+
             .top-bar-buttons {
                 position: static;
                 display: flex;
@@ -1209,6 +1230,7 @@
                 margin-bottom: 12px;
                 flex-wrap: wrap;
             }
+
             #themeToggle,
             #adminBtn,
             #logoutBtn,
@@ -1216,26 +1238,33 @@
                 padding: 6px 12px;
                 font-size: 0.85rem;
             }
+
             .card-icon {
                 font-size: 2.6rem;
             }
+
             .card-title {
                 font-size: 1.15rem;
             }
+
             .card-desc {
                 font-size: 0.85rem;
             }
+
             .portal-card {
                 padding: 20px 12px;
             }
+
             .modal-content {
                 max-width: 98vw;
                 padding: 20px 15px;
                 border-radius: 14px;
             }
+
             .modal-title {
                 font-size: 1.3rem;
             }
+
             .modal-close {
                 width: 34px;
                 height: 34px;
@@ -1243,29 +1272,36 @@
                 top: 14px;
                 font-size: 1.2rem;
             }
+
             /* Sifarish login modal responsive */
             .sif-login-wrap {
                 flex-direction: column;
                 min-height: auto;
             }
+
             .sif-login-left {
                 width: 100%;
                 padding: 24px 16px;
             }
+
             .sif-login-right {
                 width: 100%;
                 padding: 24px 20px;
             }
+
             .sif-login-right h3 {
                 font-size: 14pt;
             }
+
             .sifarish-link-card {
                 padding: 20px;
                 font-size: 1.1rem;
             }
+
             .sifarish-link-card .emoji {
                 font-size: 2.4rem;
             }
+
             .system-footer {
                 margin-top: 24px;
                 font-size: 0.85rem;
@@ -1276,19 +1312,24 @@
             .mega-dashboard {
                 padding: 14px 10px;
             }
+
             .muni-title {
                 font-size: 16pt;
             }
+
             .wada-title {
                 font-size: 20pt;
             }
+
             .gov-logo {
                 width: 65px;
                 height: 65px;
             }
+
             .card-icon {
                 font-size: 2.2rem;
             }
+
             .card-title {
                 font-size: 1.05rem;
             }
@@ -1301,13 +1342,14 @@
     <div class="mega-dashboard">
         <div class="top-bar-buttons">
             <button id="themeToggle">🌙 अँध्यारो मोड</button>
-            
+
             <div class="quick-menu-container">
-                <button id="quickMenuToggle" class="btn-quick-menu" onclick="toggleQuickMenu(event)" title="थप सेवा तथा विकल्पहरू">
+                <button id="quickMenuToggle" class="btn-quick-menu" onclick="toggleQuickMenu(event)"
+                    title="थप सेवा तथा विकल्पहरू">
                     <span>⚡ द्रुत सेवाहरू</span>
                     <span class="dropdown-arrow">▼</span>
                 </button>
-                
+
                 <div id="quickMenuDropdown" class="quick-menu-dropdown">
                     <a href="recycle-bin.html" id="quickMenuRecycleBin" class="quick-menu-item" style="display: none;">
                         <span class="q-icon">🗑️</span>
@@ -1322,7 +1364,8 @@
                     </div>
 
                     <a href="nibedan/%E0%A4%98%E0%A4%9F%E0%A4%A8%E0%A4%BE%20%E0%A4%A6%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A4%BE%20%E0%A4%A8%E0%A4%BE%E0%A4%AE%20%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8B%E0%A4%A7%E0%A4%A8.pdf"
-                       target="_blank" rel="noopener noreferrer" class="quick-menu-item" title="घटना दर्ता नाम संशोधन निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
+                        target="_blank" rel="noopener noreferrer" class="quick-menu-item"
+                        title="घटना दर्ता नाम संशोधन निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
                         <span class="q-icon">📝</span>
                         <div class="q-text">
                             <strong>घटना दर्ता नाम संशोधन निवेदन</strong>
@@ -1331,7 +1374,8 @@
                     </a>
 
                     <a href="nibedan/%E0%A4%9c%E0%A4%A8%E0%A5%8D%E0%A4%AE%20%E0%A4%A4%E0%A4%A5%E0%A4%BE%20%E0%A4%AE%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A5%81%20%E0%A4%A6%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A4%BE.pdf"
-                       target="_blank" rel="noopener noreferrer" class="quick-menu-item" title="जन्म तथा मृत्यु दर्ता निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
+                        target="_blank" rel="noopener noreferrer" class="quick-menu-item"
+                        title="जन्म तथा मृत्यु दर्ता निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
                         <span class="q-icon">📜</span>
                         <div class="q-text">
                             <strong>जन्म तथा मृत्यु दर्ता निवेदन</strong>
@@ -1340,7 +1384,8 @@
                     </a>
 
                     <a href="nibedan/%E0%A4%9c%E0%A4%A8%E0%A5%8D%E0%A4%AE%20%E0%A4%A6%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A4%BE%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A4%BF%E0%A4%B2%E0%A4%BF%E0%A4%AA%E0%A4%BF%20%E0%A4%AB%E0%A4%BE%E0%A4%B0%E0%A4%AE.pdf"
-                       target="_blank" rel="noopener noreferrer" class="quick-menu-item" title="जन्म दर्ता प्रतिलिपि फारम (PDF नयाँ ट्याबमा खोल्नुहोस्)">
+                        target="_blank" rel="noopener noreferrer" class="quick-menu-item"
+                        title="जन्म दर्ता प्रतिलिपि फारम (PDF नयाँ ट्याबमा खोल्नुहोस्)">
                         <span class="q-icon">📑</span>
                         <div class="q-text">
                             <strong>जन्म दर्ता प्रतिलिपि फारम</strong>
@@ -1349,7 +1394,8 @@
                     </a>
 
                     <a href="nibedan/%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%B5%E0%A4%A8%E0%A5%8D%E0%A4%A7%20%E0%A4%B5%E0%A4%BF%E0%A4%9A%E0%A5%8D%E0%A4%9B%E0%A5%87%E0%A4%A6%20%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A8.pdf"
-                       target="_blank" rel="noopener noreferrer" class="quick-menu-item" title="विवाह सम्बन्ध विच्छेद निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
+                        target="_blank" rel="noopener noreferrer" class="quick-menu-item"
+                        title="विवाह सम्बन्ध विच्छेद निवेदन (PDF नयाँ ट्याबमा खोल्नुहोस्)">
                         <span class="q-icon">📋</span>
                         <div class="q-text">
                             <strong>विवाह सम्बन्ध विच्छेद निवेदन</strong>
@@ -1359,14 +1405,16 @@
 
                     <div class="quick-menu-divider"></div>
 
-                    <button id="quickPrintLogoBtn" onclick="printLogoFile()" class="quick-menu-item" title="लेटरहेड लोगो फाइल तत्काल प्रिन्ट गर्नुहोस्">
+                    <button id="quickPrintLogoBtn" onclick="printLogoFile()" class="quick-menu-item"
+                        title="लेटरहेड लोगो फाइल तत्काल प्रिन्ट गर्नुहोस्">
                         <span class="q-icon">🖨️</span>
                         <div class="q-text">
                             <strong>लोगो छाप्नुहोस्</strong>
                             <small>लेटरहेड लोगो फाइल</small>
                         </div>
                     </button>
-                    <button id="logoutBtn" style="display: none;" onclick="sifarishLogout()" class="quick-menu-item q-logout">
+                    <button id="logoutBtn" style="display: none;" onclick="sifarishLogout()"
+                        class="quick-menu-item q-logout">
                         <span class="q-icon">🚪</span>
                         <div class="q-text">
                             <strong>लग-आउट</strong>
@@ -1378,8 +1426,7 @@
         </div>
 
         <div class="muni-header">
-            <img class="gov-logo" src="assets/emblem_of_nepal.svg"
-                alt="नेपालको निशान छाप">
+            <img class="gov-logo" src="assets/emblem_of_nepal.svg" alt="नेपालको निशान छाप">
             <div class="muni-title">गौरादह नगरपालिका</div>
             <div class="wada-title">वडा कार्यालयको</div>
             <div class="sub-title">डिजिटल सेवा तथा सिफारिस व्यवस्थापन पोर्टल</div>
@@ -1487,15 +1534,20 @@
     <div class="modal-overlay" id="modal-nissa-khoji">
         <div class="modal-content modal-large">
             <button class="modal-close" onclick="closeModal('modal-nissa-khoji')">×</button>
-            <h2 class="modal-title" style="color: #0d9488; border-bottom-color:#5eead4;">🔎 निस्सा खोजी — भूमिहीन सुकुम्बासी / दलित / अव्यवस्थित बसोबासी</h2>
+            <h2 class="modal-title" style="color: #0d9488; border-bottom-color:#5eead4;">🔎 निस्सा खोजी — भूमिहीन
+                सुकुम्बासी / दलित / अव्यवस्थित बसोबासी</h2>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
                 <div style="flex:1; min-width:220px;">
-                    <label style="font-weight:600; font-size:0.95rem; color:#2d3748; margin-bottom:4px; display:block;">📝 नाम लेख्नुहोस्:</label>
-                    <input type="text" id="nissaNameInput" class="input-field" placeholder="जस्तै: विनिता मुर्मु" oninput="searchNissa()" style="font-size:1rem;">
+                    <label
+                        style="font-weight:600; font-size:0.95rem; color:#2d3748; margin-bottom:4px; display:block;">📝
+                        नाम लेख्नुहोस्:</label>
+                    <input type="text" id="nissaNameInput" class="input-field" placeholder="जस्तै: विनिता मुर्मु"
+                        oninput="searchNissa()" style="font-size:1rem;">
                 </div>
                 <div style="min-width:180px; display:flex; align-items:flex-end;">
-                    <select id="nissaCategoryFilter" class="input-field" onchange="searchNissa()" style="font-size:0.95rem; height:46px;">
+                    <select id="nissaCategoryFilter" class="input-field" onchange="searchNissa()"
+                        style="font-size:0.95rem; height:46px;">
                         <option value="all">📋 सबै श्रेणी</option>
                         <option value="BS">🟢 भूमिहीन सुकुम्बासी (BS)</option>
                         <option value="BD">🔵 भूमिहीन दलित (BD)</option>
@@ -1505,19 +1557,30 @@
             </div>
 
             <div id="nissaStats" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-                <div style="background:linear-gradient(135deg,#d1fae5,#a7f3d0); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#065f46;">🟢 BS: <span id="nissaCountBS">0</span></div>
-                <div style="background:linear-gradient(135deg,#dbeafe,#bfdbfe); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#1e40af;">🔵 BD: <span id="nissaCountBD">0</span></div>
-                <div style="background:linear-gradient(135deg,#ffedd5,#fed7aa); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#9a3412;">🟠 AB: <span id="nissaCountAB">0</span></div>
-                <div style="background:linear-gradient(135deg,#f3f4f6,#e5e7eb); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#374151;">📊 जम्मा: <span id="nissaCountTotal">0</span></div>
+                <div
+                    style="background:linear-gradient(135deg,#d1fae5,#a7f3d0); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#065f46;">
+                    🟢 BS: <span id="nissaCountBS">0</span></div>
+                <div
+                    style="background:linear-gradient(135deg,#dbeafe,#bfdbfe); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#1e40af;">
+                    🔵 BD: <span id="nissaCountBD">0</span></div>
+                <div
+                    style="background:linear-gradient(135deg,#ffedd5,#fed7aa); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#9a3412;">
+                    🟠 AB: <span id="nissaCountAB">0</span></div>
+                <div
+                    style="background:linear-gradient(135deg,#f3f4f6,#e5e7eb); padding:8px 16px; border-radius:10px; font-size:0.88rem; font-weight:600; color:#374151;">
+                    📊 जम्मा: <span id="nissaCountTotal">0</span></div>
             </div>
 
-            <div id="nissaResultInfo" style="margin-bottom:8px; font-size:0.9rem; color:#718096; font-weight:600; display:none;"></div>
+            <div id="nissaResultInfo"
+                style="margin-bottom:8px; font-size:0.9rem; color:#718096; font-weight:600; display:none;"></div>
 
-            <div id="nissaResults" style="max-height:52vh; overflow-y:auto; border:2px solid #e2e8f0; border-radius:12px; padding:0;">
+            <div id="nissaResults"
+                style="max-height:52vh; overflow-y:auto; border:2px solid #e2e8f0; border-radius:12px; padding:0;">
                 <div style="text-align:center; padding:40px 20px; color:#a0aec0;">
                     <div style="font-size:3rem; margin-bottom:10px;">🔍</div>
                     <div style="font-size:1.05rem; font-weight:600;">नाम लेखेर खोज्नुहोस्</div>
-                    <div style="font-size:0.85rem; margin-top:4px;">माथिको बक्समा नाम टाइप गर्नुहोस् — मिल्दो जुल्दो विवरण देखिनेछ</div>
+                    <div style="font-size:0.85rem; margin-top:4px;">माथिको बक्समा नाम टाइप गर्नुहोस् — मिल्दो जुल्दो
+                        विवरण देखिनेछ</div>
                 </div>
             </div>
         </div>
@@ -1526,21 +1589,31 @@
     <div class="modal-overlay" id="modal-act">
         <div class="modal-content modal-large">
             <button class="modal-close" onclick="closeModal('modal-act')">×</button>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #fbd38d; padding-bottom:10px; margin-bottom:14px; padding-right:45px;">
-                <h2 style="color: #dd6b20; margin:0; font-size:1.35rem; font-weight:800;">📜 गौरादह नगरपालिका आर्थिक ऐन तथा दररेट</h2>
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #fbd38d; padding-bottom:10px; margin-bottom:14px; padding-right:45px;">
+                <h2 style="color: #dd6b20; margin:0; font-size:1.35rem; font-weight:800;">📜 गौरादह नगरपालिका आर्थिक ऐन
+                    तथा दररेट</h2>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" onclick="printActDocument()" style="background:#2b6cb0; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:0.88rem; cursor:pointer;">🖨️ प्रिन्ट गर्नुहोस्</button>
-                    <a href="aarthik-ain.html" target="_blank" style="background:#dd6b20; color:#fff; text-decoration:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:0.88rem; display:inline-flex; align-items:center; gap:4px;">पूर्ण पृष्ठमा खोल्नुहोस् ↗</a>
+                    <button type="button" onclick="printActDocument()"
+                        style="background:#2b6cb0; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:0.88rem; cursor:pointer;">🖨️
+                        प्रिन्ट गर्नुहोस्</button>
+                    <a href="aarthik-ain.html" target="_blank" rel="noopener noreferrer"
+                        style="background:#dd6b20; color:#fff; text-decoration:none; padding:6px 14px; border-radius:6px; font-weight:700; font-size:0.88rem; display:inline-flex; align-items:center; gap:4px;">पूर्ण
+                        पृष्ठमा खोल्नुहोस् ↗</a>
                 </div>
             </div>
-            <div style="width: 100%; height: 72vh; border: 2px solid #e2e8f0; border-radius: 12px; overflow:hidden; position:relative; background:#fff;">
-                <iframe id="actIframe" data-src="aarthik-ain.html" width="100%" height="100%" style="border:none;" title="गौरादह नगरपालिका आर्थिक ऐन" onerror="handleActIframeError()"></iframe>
+            <div
+                style="width: 100%; height: 72vh; border: 2px solid #e2e8f0; border-radius: 12px; overflow:hidden; position:relative; background:#fff;">
+                <iframe id="actIframe" data-src="aarthik-ain.html" width="100%" height="100%" style="border:none;"
+                    title="गौरादह नगरपालिका आर्थिक ऐन" onerror="handleActIframeError()"></iframe>
                 <div id="actIframeError" style="display:none; padding:40px 20px; text-align:center; color:#c53030;">
                     <div style="font-size:2.5rem; margin-bottom:8px;">⚠️</div>
                     <h3>आर्थिक ऐन फाइल लोड हुन सकेन</h3>
                     <p style="margin-top:8px; color:#718096;">कृपया सिधै खोल्न तलको बटन प्रयोग गर्नुहोस्:</p>
                     <div style="margin-top:14px;">
-                        <a href="aarthik-ain.html" target="_blank" style="background:#dd6b20; color:#fff; text-decoration:none; padding:8px 18px; border-radius:6px; font-weight:700; display:inline-block;">आर्थिक ऐन सिधै खोल्नुहोस् ↗</a>
+                        <a href="aarthik-ain.html" target="_blank" rel="noopener noreferrer"
+                            style="background:#dd6b20; color:#fff; text-decoration:none; padding:8px 18px; border-radius:6px; font-weight:700; display:inline-block;">आर्थिक
+                            ऐन सिधै खोल्नुहोस् ↗</a>
                     </div>
                 </div>
             </div>
@@ -1554,15 +1627,21 @@
             <div class="input-group">
                 <label>नक्सा सिट नं. (वैकल्पिक):</label>
                 <div class="input-clear-wrapper">
-                    <input type="text" id="mapSheetInput" class="input-field" placeholder="जस्तै: 1790138" oninput="toggleInputClear('mapSheetInput')" onkeydown="if(event.key==='Enter') findClassification()">
-                    <button type="button" id="clearMapSheetBtn" class="btn-input-clear" onclick="clearSearchInput('mapSheetInput')" title="हटाउनुहोस्" style="display: none;">×</button>
+                    <input type="text" id="mapSheetInput" class="input-field" placeholder="जस्तै: 1790138"
+                        oninput="toggleInputClear('mapSheetInput')"
+                        onkeydown="if(event.key==='Enter') findClassification()">
+                    <button type="button" id="clearMapSheetBtn" class="btn-input-clear"
+                        onclick="clearSearchInput('mapSheetInput')" title="हटाउनुहोस्" style="display: none;">×</button>
                 </div>
             </div>
             <div class="input-group">
                 <label>कित्ता नम्बर:</label>
                 <div class="input-clear-wrapper">
-                    <input type="text" id="kittaInput" class="input-field" placeholder="जस्तै: 1586" oninput="toggleInputClear('kittaInput')" onkeydown="if(event.key==='Enter') findClassification()">
-                    <button type="button" id="clearKittaBtn" class="btn-input-clear" onclick="clearSearchInput('kittaInput')" title="हटाउनुहोस्" style="display: none;">×</button>
+                    <input type="text" id="kittaInput" class="input-field" placeholder="जस्तै: 1586"
+                        oninput="toggleInputClear('kittaInput')"
+                        onkeydown="if(event.key==='Enter') findClassification()">
+                    <button type="button" id="clearKittaBtn" class="btn-input-clear"
+                        onclick="clearSearchInput('kittaInput')" title="हटाउनुहोस्" style="display: none;">×</button>
                 </div>
             </div>
             <button class="btn-action" style="--theme-color: #3182ce;"
@@ -1575,31 +1654,42 @@
     <div class="modal-overlay" id="modal-sifarish">
         <div class="modal-content modal-large">
             <button class="modal-close" onclick="closeModal('modal-sifarish')">×</button>
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:2px solid #fed7d7; padding-bottom:12px; margin-bottom:16px; padding-right: 50px;">
+            <div
+                style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:2px solid #fed7d7; padding-bottom:12px; margin-bottom:16px; padding-right: 50px;">
                 <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; flex:1;">
                     <button onclick="sifarishLogout()"
-                        style="background:linear-gradient(135deg,#c53030,#9b2c2c);color:#fff;border:none;padding:7px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;">🚪 लग-आउट</button>
+                        style="background:linear-gradient(135deg,#c53030,#9b2c2c);color:#fff;border:none;padding:7px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;">🚪
+                        लग-आउट</button>
                     <button id="modalAdminBtn" onclick="openAdminPanel()"
-                        style="display:none; background:linear-gradient(135deg,#3182ce,#2b6cb0);color:#fff;border:none;padding:7px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;">⚙️ प्रशासक व्यवस्थापन</button>
-                    <h2 style="color:#e51a23; font-size:1.45rem; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">🗂️ सिफारिस प्रणाली भित्र स्वागत छ</h2>
+                        style="display:none; background:linear-gradient(135deg,#3182ce,#2b6cb0);color:#fff;border:none;padding:7px 14px;font-size:0.88rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;">⚙️
+                        प्रशासक व्यवस्थापन</button>
+                    <h2
+                        style="color:#e51a23; font-size:1.45rem; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
+                        🗂️ सिफारिस प्रणाली भित्र स्वागत छ</h2>
                 </div>
                 <!-- 🔍 Live Recommendation Search Box 🔍 -->
                 <div style="position:relative; width:260px; min-width:190px;">
-                    <input type="text" id="sifarishSearchInput" placeholder="सिफारिस खोज्नुहोस्..." 
+                    <input type="text" id="sifarishSearchInput" placeholder="सिफारिस खोज्नुहोस्..."
                         oninput="filterSifarishCards(this.value)"
                         style="width:100%; padding:8px 12px 8px 34px; border:1.5px solid #feb2b2; border-radius:20px; font-size:0.92rem; font-family:inherit; outline:none; transition:all 0.2s; background:#fff;"
                         onfocus="this.style.borderColor='#e51a23'; this.style.boxShadow='0 0 0 3px rgba(229,26,35,0.15)'"
                         onblur="this.style.borderColor='#feb2b2'; this.style.boxShadow='none'">
-                    <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.95rem; color:#e51a23; pointer-events:none;">🔍</span>
+                    <span
+                        style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.95rem; color:#e51a23; pointer-events:none;">🔍</span>
                 </div>
             </div>
 
             <!-- 📂 Recommendation Category Tabs 📂 -->
-            <div class="sifarish-category-tabs" id="sifarishCategoryTabs" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
-                <button type="button" class="cat-tab-btn active" data-cat="ALL" onclick="filterSifarishCategory('ALL')">🌐 सबै सिफारिसहरू</button>
-                <button type="button" class="cat-tab-btn" data-cat="जग्गा सम्बन्धि" onclick="filterSifarishCategory('जग्गा सम्बन्धि')">🏞️ जग्गा सम्बन्धि</button>
-                <button type="button" class="cat-tab-btn" data-cat="व्यक्तिगत प्रमाणित" onclick="filterSifarishCategory('व्यक्तिगत प्रमाणित')">👤 व्यक्तिगत प्रमाणित</button>
-                <button type="button" class="cat-tab-btn" data-cat="कार्यालय/प्रशासन" onclick="filterSifarishCategory('कार्यालय/प्रशासन')">🏛️ कार्यालय/प्रशासन</button>
+            <div class="sifarish-category-tabs" id="sifarishCategoryTabs"
+                style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                <button type="button" class="cat-tab-btn active" data-cat="ALL"
+                    onclick="filterSifarishCategory('ALL')">🌐 सबै सिफारिसहरू</button>
+                <button type="button" class="cat-tab-btn" data-cat="जग्गा सम्बन्धि"
+                    onclick="filterSifarishCategory('जग्गा सम्बन्धि')">🏞️ जग्गा सम्बन्धि</button>
+                <button type="button" class="cat-tab-btn" data-cat="व्यक्तिगत प्रमाणित"
+                    onclick="filterSifarishCategory('व्यक्तिगत प्रमाणित')">👤 व्यक्तिगत प्रमाणित</button>
+                <button type="button" class="cat-tab-btn" data-cat="कार्यालय/प्रशासन"
+                    onclick="filterSifarishCategory('कार्यालय/प्रशासन')">🏛️ कार्यालय/प्रशासन</button>
             </div>
 
             <div class="sifarish-btn-grid" id="sifarishGridContainer">
@@ -1787,7 +1877,7 @@
                     noResultsEl.style.cssText = 'text-align: center; padding: 30px 15px; color: #e53e3e; font-weight: bold; font-size: 1.05rem; grid-column: span 2; width: 100%;';
                     container.appendChild(noResultsEl);
                 }
-                noResultsEl.innerText = q 
+                noResultsEl.innerText = q
                     ? `🔍 "${query}" सँग मिल्दो कुनै सिफारिस भेटिएन ।`
                     : `यस श्रेणीमा कुनै सिफारिस उपलब्ध छैन।`;
                 noResultsEl.style.display = 'block';
@@ -1796,8 +1886,31 @@
             }
         }
 
+        function isPortalSessionValid() {
+            try {
+                if (localStorage.getItem('sifarish_auth') !== 'true') return false;
+                const s = JSON.parse(localStorage.getItem('sifarish_session') || 'null');
+                if (!s || !s.token || !s.expiresAt || Date.now() > s.expiresAt) return false;
+                return !!(localStorage.getItem('sifarish_user') || '').trim();
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function isPortalAdminSession() {
+            if (!isPortalSessionValid()) return false;
+            const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
+            if (/^wada[1-9]$|^ward[1-9]$/.test(user)) return false;
+            try {
+                const s = JSON.parse(localStorage.getItem('sifarish_session') || '{}');
+                return s.isAdmin === true && s.role === 'super_admin' && localStorage.getItem('sifarish_admin') === 'true' && localStorage.getItem('sifarish_role') === 'super_admin';
+            } catch (e) {
+                return false;
+            }
+        }
+
         function openSifarish() {
-            if (localStorage.getItem('sifarish_auth') === 'true') {
+            if (isPortalSessionValid()) {
                 const searchInp = document.getElementById('sifarishSearchInput');
                 if (searchInp) {
                     searchInp.value = '';
@@ -1811,24 +1924,22 @@
         }
 
         function openSifarishLink(url) {
-            if (localStorage.getItem('sifarish_auth') === 'true') {
-                window.location.href = url;
+            if (isPortalSessionValid()) {
+                const safeUrl = (window.SifarishSecurity && window.SifarishSecurity.getSafeRedirect) ? window.SifarishSecurity.getSafeRedirect(url, 'index.html') : url;
+                window.location.href = safeUrl;
             } else {
                 localStorage.setItem('sifarish_redirect', url);
                 window.location.href = 'login.html';
             }
         }
 
-        // SHA-256 hash utility for secure password comparison
-        async function hashPasswordIndex(password) {
-            if (!window.crypto || !window.crypto.subtle) {
-                return 'FALLBACK_' + btoa(password);
-            }
-            const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        function resolvePortalAuthEmail(rawUsername) {
+            const clean = String(rawUsername || '').trim().toLowerCase();
+            if (clean.includes('@')) return clean;
+            if (clean === 'sital') return 'adhikarishrital@gmail.com';
+            const wm = clean.match(/^(?:wada|ward)([1-9])$/);
+            if (wm) return `wada${wm[1]}@gauradaha.ward.local`;
+            return `${clean.replace(/[^a-z0-9._-]/g, '')}@gauradaha.ward.local`;
         }
 
         async function doSifLogin() {
@@ -1837,84 +1948,94 @@
             const errEl = document.getElementById('sifErr');
             const btn = document.getElementById('sifLoginBtn');
             const username = (userInp ? userInp.value : '').trim();
-            const password = (passInp ? passInp.value : '').trim();
+            const password = passInp ? passInp.value : '';
             if (errEl) errEl.style.display = 'none';
 
-            if (!username || !password) {
-                if (errEl) { errEl.style.display = 'flex'; errEl.innerHTML = '<span>⚠️</span><span>कृपया आईडी र पासवर्ड लेख्नुहोस् !</span>'; }
+            const lockSec = window.SifarishSecurity ? window.SifarishSecurity.checkLoginRateLimit('index_modal') : 0;
+            if (lockSec > 0) {
+                if (errEl) {
+                    errEl.style.display = 'flex';
+                    errEl.textContent = `⚠️ धेरै पटक गलत प्रयास! ${lockSec} सेकेन्ड पछि पुनः प्रयास गर्नुहोस्।`;
+                }
+                return;
+            }
+
+            if (!username || !password || username.length > 128 || password.length > 128) {
+                if (errEl) {
+                    errEl.style.display = 'flex';
+                    errEl.innerHTML = '<span>⚠️</span><span>कृपया आईडी र पासवर्ड लेख्नुहोस् !</span>';
+                }
                 return;
             }
 
             if (btn) { btn.disabled = true; btn.textContent = 'प्रमाणित गर्दैछ...'; }
 
-            const cleanUser = username.toLowerCase();
+            const authEmail = resolvePortalAuthEmail(username);
 
             try {
-                // Establish authenticated Firebase session safely without hardcoded credentials
+                await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                const cred = await firebase.auth().signInWithEmailAndPassword(authEmail, password);
+                const user = cred.user;
+                if (!user || user.isAnonymous) throw new Error('invalid-credential');
+
+                const dbRef = firebase.firestore();
+                const tokenResult = await user.getIdTokenResult();
+                const claims = (tokenResult && tokenResult.claims) || {};
+                const verifiedEmail = String(user.email || '').toLowerCase();
+
+                let wardDoc = null;
                 try {
-                    await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-                    await firebase.auth().signInAnonymously();
-                } catch(e) {}
-
-                const passwordHash = await hashPasswordIndex(password);
-
-                const secureHashes = {
-                    'wada1': { hash: '670ab6a549de1aed9c41556bfcdedede93bd80fdf393309113478991e84d0104', ward: '1', admin: false },
-                    'wada3': { hash: 'fcc2c4db1543d2dd9ba7ba80df38e7d579a5169cb9fa1be2437ae6806a8ab370', ward: '3', admin: false },
-                    'admin': { hash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', ward: '1', admin: true }
-                };
+                    const uSnap = await dbRef.collection('ward_users').doc(user.uid).get();
+                    if (uSnap.exists) wardDoc = uSnap.data();
+                } catch (e) { }
 
                 let isAdmin = false;
+                let role = 'ward_staff';
                 let finalWard = '1';
-                let isValidUser = false;
+                let canonicalUser = username;
 
-                // 1. First check secure SHA-256 hashes
-                if (secureHashes[cleanUser] && secureHashes[cleanUser].hash === passwordHash) {
-                    finalWard = secureHashes[cleanUser].ward;
-                    isAdmin = secureHashes[cleanUser].admin;
-                    isValidUser = true;
+                if (claims.admin === true || claims.role === 'super_admin' || (verifiedEmail === 'adhikarishrital@gmail.com' && user.emailVerified) || (wardDoc && wardDoc.role === 'super_admin')) {
+                    isAdmin = true;
+                    role = 'super_admin';
+                    finalWard = '1';
+                    canonicalUser = (wardDoc && wardDoc.username) || 'Sital';
+                } else if (wardDoc) {
+                    role = (wardDoc.role === 'ward_admin') ? 'ward_admin' : 'ward_staff';
+                    finalWard = String(wardDoc.wardNumber || '1');
+                    canonicalUser = String(wardDoc.username || username);
+                } else {
+                    throw new Error('unprovisioned-account');
                 }
 
-                // 2. If not matched in defaultHashes, query Firestore safely
-                if (!isValidUser) {
-                    try {
-                        const db = firebase.firestore();
-                        const wardQuery = await db.collection('ward_users')
-                            .where('username', '==', cleanUser)
-                            .limit(1)
-                            .get();
-
-                        if (!wardQuery.empty) {
-                            const wardDoc = wardQuery.docs[0].data();
-                            const storedPass = wardDoc.passwordHash || wardDoc.password || '';
-                            if (storedPass === passwordHash || storedPass === password) {
-                                finalWard = String(wardDoc.wardNumber || '1');
-                                isAdmin = wardDoc.isAdmin === true;
-                                isValidUser = true;
-                            }
-                        }
-                    } catch(fsErr) {
-                        console.warn('Firestore user lookup error:', fsErr);
-                    }
+                const wm = canonicalUser.toLowerCase().match(/^(?:wada|ward)([1-9])$/);
+                if (wm && role !== 'super_admin') {
+                    finalWard = wm[1];
+                    isAdmin = false;
+                    role = 'ward_staff';
                 }
 
-                if (!isValidUser) {
-                    throw new Error('invalid-credential');
-                }
+                if (window.SifarishSecurity) window.SifarishSecurity.resetLoginRateLimit('index_modal');
+
+                const tokenBytes = new Uint8Array(16);
+                window.crypto.getRandomValues(tokenBytes);
+                const tokenId = 'sif_' + Array.from(tokenBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+
+                const session = {
+                    token: tokenId,
+                    createdAt: Date.now(),
+                    expiresAt: Date.now() + (168 * 60 * 60 * 1000),
+                    isAdmin: isAdmin,
+                    role: role,
+                    uid: user.uid,
+                    ward: finalWard,
+                    rememberMe: true
+                };
 
                 localStorage.setItem('sifarish_auth', 'true');
                 localStorage.setItem('sifarish_admin', isAdmin ? 'true' : 'false');
+                localStorage.setItem('sifarish_role', role);
                 localStorage.setItem('sifarish_ward', finalWard);
-                localStorage.setItem('sifarish_user', username);
-
-                // Create permanent session token (365 days)
-                const session = {
-                    token: 'sif_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8),
-                    createdAt: Date.now(),
-                    expiresAt: Date.now() + (8760 * 60 * 60 * 1000), // 365 days
-                    isAdmin: isAdmin,
-                    rememberMe: true
-                };
+                localStorage.setItem('sifarish_user', canonicalUser);
                 localStorage.setItem('sifarish_session', JSON.stringify(session));
 
                 if (btn) btn.textContent = '✅ सफल';
@@ -1927,19 +2048,25 @@
                 }, 400);
             } catch (err) {
                 if (firebase.auth().currentUser) {
-                    firebase.auth().signOut().catch(()=>{});
+                    firebase.auth().signOut().catch(() => { });
                 }
+                const remLock = window.SifarishSecurity ? window.SifarishSecurity.recordLoginFailure('index_modal') : 0;
                 if (btn) { btn.disabled = false; btn.textContent = 'लग-इन'; }
-                if (errEl) { errEl.style.display = 'flex'; errEl.innerHTML = '<span>⚠️</span><span>आईडी वा पासवर्ड गलत छ!</span>'; }
+                if (errEl) {
+                    errEl.style.display = 'flex';
+                    const msg = remLock > 0 ? `धेरै पटक गलत प्रयास! ${remLock} सेकेन्ड पछि प्रयास गर्नुहोस्।` : 'आईडी वा पासवर्ड गलत छ!';
+                    errEl.textContent = '⚠️ ' + msg;
+                }
             }
         }
 
         function sifarishLogout() {
             if (typeof firebase !== 'undefined' && firebase.auth) {
-                try { firebase.auth().signOut(); } catch (e) {}
+                try { firebase.auth().signOut(); } catch (e) { }
             }
             localStorage.removeItem('sifarish_auth');
             localStorage.removeItem('sifarish_admin');
+            localStorage.removeItem('sifarish_role');
             localStorage.removeItem('sifarish_session');
             localStorage.removeItem('sifarish_ward');
             localStorage.removeItem('sifarish_redirect');
@@ -2025,15 +2152,16 @@
                     else if (mapSheetInput) return itemMapSheet === mapSheetInput;
                     return false;
                 });
+                const esc = (window.SifarishSecurity && window.SifarishSecurity.escapeHtml) ? window.SifarishSecurity.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c])));
                 if (results.length > 0) {
                     let html = `<div style="color:#3182ce; font-weight:700; margin-bottom:8px;">${results.length} नतिजा भेटियो:</div><ul style="padding-left: 20px;">`;
                     results.forEach(res => {
-                        html += `<li style="margin-bottom:8px;"><strong>कित्ता नं:</strong> ${res.H} | <strong>सिट नं:</strong> ${res.G} | <strong>साविक:</strong> ${res.F}<br><span style="color:#e51a23; font-weight:700;">👉 भु-उपयोग: ${res.I}</span></li>`;
+                        html += `<li style="margin-bottom:8px;"><strong>कित्ता नं:</strong> ${esc(res.H)} | <strong>सिट नं:</strong> ${esc(res.G)} | <strong>साविक:</strong> ${esc(res.F)}<br><span style="color:#e51a23; font-weight:700;">👉 भु-उपयोग: ${esc(res.I)}</span></li>`;
                     });
                     html += "</ul>";
                     resultDiv.innerHTML = html;
                 } else {
-                    resultDiv.innerHTML = `<span style="color:#e53e3e;">❌ कित्ता नं. ${rawKitta || ''} को विवरण भेटिएन।</span>`;
+                    resultDiv.innerHTML = `<span style="color:#e53e3e;">❌ कित्ता नं. ${esc(rawKitta || '')} को विवरण भेटिएन।</span>`;
                 }
             } catch (error) {
                 resultDiv.innerHTML = `<span style="color:#e53e3e;">🚫 डाटा लोड गर्न त्रुटि भयो (convertcsv.json छैन)।</span>`;
@@ -2049,9 +2177,7 @@
         function loadNissaData() {
             if (nissaLoaded) return Promise.resolve(nissaData);
             if (nissaLoadPromise) return nissaLoadPromise;
-            const isAuth = localStorage.getItem('sifarish_auth') === 'true';
-            if (!isAuth) {
-                console.warn('Unauthorized nissa access attempt blocked.');
+            if (!isPortalSessionValid()) {
                 return Promise.resolve(null);
             }
             nissaLoadPromise = (async () => {
@@ -2067,38 +2193,30 @@
                 }
 
                 try {
+                    const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+                    if (!user || user.isAnonymous) {
+                        throw new Error('auth-required');
+                    }
                     nissaData = { BS: [], BD: [], AB: [] };
-                    let pageToken = '';
-                    let totalFetched = 0;
-
-                    do {
-                        let url = 'https://firestore.googleapis.com/v1/projects/gauradaha-ward1/databases/(default)/documents/nissa_records?pageSize=300';
-                        if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
-                        const resp = await fetch(url);
-                        if (!resp.ok) throw new Error(`Firestore HTTP ${resp.status}`);
-                        const resData = await resp.json();
-                        const docs = resData.documents || [];
-                        docs.forEach(doc => {
-                            const f = doc.fields || {};
-                            const getVal = (v) => v ? (v.stringValue || v.integerValue || '') : '';
-                            const cat = getVal(f.category) || 'BS';
-                            if (nissaData[cat]) {
-                                nissaData[cat].push({
-                                    category: cat,
-                                    sn: getVal(f.sn),
-                                    form_no: getVal(f.form_no),
-                                    reg_no: getVal(f.reg_no),
-                                    name: getVal(f.name),
-                                    cit_no: getVal(f.cit_no),
-                                    parcel_code: getVal(f.parcel_code),
-                                    area: getVal(f.area),
-                                    remarks: getVal(f.remarks)
-                                });
-                            }
-                        });
-                        totalFetched += docs.length;
-                        pageToken = resData.nextPageToken || '';
-                    } while (pageToken);
+                    const snap = await db.collection('nissa_records').get();
+                    snap.forEach(doc => {
+                        const f = doc.data() || {};
+                        const cat = f.category || 'BS';
+                        if (nissaData[cat]) {
+                            nissaData[cat].push({
+                                category: cat,
+                                sn: f.sn || '',
+                                form_no: f.form_no || '',
+                                reg_no: f.reg_no || '',
+                                name: f.name || '',
+                                cit_no: f.cit_no || '',
+                                parcel_code: f.parcel_code || '',
+                                area: f.area || '',
+                                remarks: f.remarks || ''
+                            });
+                        }
+                    });
+                    const totalFetched = snap.size;
 
                     window.__nissaSnapSize = totalFetched;
                     window.nissaData = nissaData;
@@ -2124,12 +2242,10 @@
                 } catch (err) {
                     isNissaLoading = false;
                     nissaLoadPromise = null;
-                    window.__lastNissaError = err.toString();
-                    console.error("Nissa loading error:", err);
                     if (resultsDiv) {
                         resultsDiv.innerHTML = `
                             <div style="text-align:center; padding:30px; color:#e53e3e;">
-                                ⚠️ निस्सा रेकर्ड लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।
+                                ⚠️ निस्सा रेकर्ड लोड गर्न सकिएन। कृपया आधिकारिक लग-इन जाँच गरी पुनः प्रयास गर्नुहोस्।
                             </div>`;
                     }
                     throw err;
@@ -2141,10 +2257,9 @@
 
         // Override openModal to guard nissa modal with authentication
         const originalOpenModal = openModal;
-        openModal = function(id) {
+        openModal = function (id) {
             if (id === 'modal-nissa-khoji') {
-                const isAuth = localStorage.getItem('sifarish_auth') === 'true';
-                if (!isAuth) {
+                if (!isPortalSessionValid()) {
                     alert('⚠️ पहुँच निषेध: निस्सा खोजी (सुकुम्बासी, दलित तथा अव्यवस्थित बसोबासीको व्यक्तिगत विवरण) हेर्न वडा कर्मचारीको आधिकारिक लग-इन अनिवार्य छ। कृपया पहिले लग-इन गर्नुहोस्।');
                     localStorage.setItem('sifarish_redirect', 'index.html');
                     window.location.href = 'login.html';
@@ -2156,7 +2271,7 @@
         };
 
         async function searchNissa() {
-            if (localStorage.getItem('sifarish_auth') !== 'true') {
+            if (!isPortalSessionValid()) {
                 const infoDiv = document.getElementById('nissaResultInfo');
                 if (infoDiv) {
                     infoDiv.style.display = 'block';
@@ -2169,7 +2284,9 @@
                 await loadNissaData();
             }
 
-            const query = document.getElementById('nissaNameInput').value.trim().toLowerCase();
+            const esc = (window.SifarishSecurity && window.SifarishSecurity.escapeHtml) ? window.SifarishSecurity.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c])));
+            const rawInput = document.getElementById('nissaNameInput').value;
+            const query = rawInput.trim().toLowerCase();
             const category = document.getElementById('nissaCategoryFilter').value;
             const resultsDiv = document.getElementById('nissaResults');
             const infoDiv = document.getElementById('nissaResultInfo');
@@ -2185,13 +2302,11 @@
                 return;
             }
 
-            // Combine data based on category filter
             let allData = [];
             if (category === 'all' || category === 'BS') allData = allData.concat(nissaData.BS);
             if (category === 'all' || category === 'BD') allData = allData.concat(nissaData.BD);
             if (category === 'all' || category === 'AB') allData = allData.concat(nissaData.AB);
 
-            // Search by name - fuzzy matching
             const queryWords = query.split(/\s+/).filter(w => w.length > 0);
             const results = allData.filter(item => {
                 const name = (item.name || '').toLowerCase();
@@ -2200,7 +2315,7 @@
 
             infoDiv.style.display = 'block';
             if (results.length === 0) {
-                infoDiv.innerHTML = `<span style="color:#e53e3e;">❌ "${document.getElementById('nissaNameInput').value}" नामको विवरण भेटिएन।</span>`;
+                infoDiv.innerHTML = `<span style="color:#e53e3e;">❌ "${esc(rawInput)}" नामको विवरण भेटिएन।</span>`;
                 resultsDiv.innerHTML = `
                     <div style="text-align:center; padding:40px 20px; color:#e53e3e;">
                         <div style="font-size:3rem; margin-bottom:10px;">😔</div>
@@ -2214,7 +2329,6 @@
 
             const categoryColors = { BS: '#059669', BD: '#2563eb', AB: '#ea580c' };
             const categoryBgColors = { BS: '#ecfdf5', BD: '#eff6ff', AB: '#fff7ed' };
-            const categoryLabels = { BS: 'भूमिहीन सुकुम्बासी', BD: 'भूमिहीन दलित', AB: 'अव्यवस्थित बसोबासी' };
             const categoryBorderColors = { BS: '#a7f3d0', BD: '#bfdbfe', AB: '#fed7aa' };
 
             let html = '<table style="width:100%; border-collapse:collapse; font-size:0.88rem;">';
@@ -2229,25 +2343,28 @@
             </tr></thead><tbody>`;
 
             results.forEach((item, idx) => {
-                const bgColor = idx % 2 === 0 ? categoryBgColors[item.category] : '#ffffff';
-                const catColor = categoryColors[item.category];
-                const borderColor = categoryBorderColors[item.category];
+                const bgColor = idx % 2 === 0 ? (categoryBgColors[item.category] || '#ffffff') : '#ffffff';
+                const catColor = categoryColors[item.category] || '#4a5568';
+                const borderColor = categoryBorderColors[item.category] || '#e2e8f0';
 
-                // Highlight matching text
-                let displayName = item.name;
+                // Escape HTML first before applying safe <mark> highlight
+                let displayName = esc(item.name);
                 queryWords.forEach(word => {
-                    const regex = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-                    displayName = displayName.replace(regex, '<mark style="background:#fef08a; padding:0 2px; border-radius:2px;">$1</mark>');
+                    const safeWord = esc(word);
+                    if (safeWord) {
+                        const regex = new RegExp('(' + safeWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        displayName = displayName.replace(regex, '<mark style="background:#fef08a; padding:0 2px; border-radius:2px;">$1</mark>');
+                    }
                 });
 
                 html += `<tr style="background:${bgColor}; border-bottom:1px solid ${borderColor}; transition:background 0.2s;" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='${bgColor}'">
-                    <td style="padding:10px 8px; text-align:center; font-weight:600; color:#4a5568;">${item.sn}</td>
-                    <td style="padding:10px 8px;"><span style="background:${catColor}; color:#fff; padding:3px 10px; border-radius:20px; font-size:0.78rem; font-weight:700;">${item.category}</span></td>
+                    <td style="padding:10px 8px; text-align:center; font-weight:600; color:#4a5568;">${esc(item.sn)}</td>
+                    <td style="padding:10px 8px;"><span style="background:${catColor}; color:#fff; padding:3px 10px; border-radius:20px; font-size:0.78rem; font-weight:700;">${esc(item.category)}</span></td>
                     <td style="padding:10px 8px; font-weight:600; color:#1a202c;">${displayName}</td>
-                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${item.reg_no}</td>
-                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${item.cit_no}</td>
-                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${item.parcel_code || '—'}</td>
-                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${item.area || '—'}</td>
+                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${esc(item.reg_no)}</td>
+                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${esc(item.cit_no)}</td>
+                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${esc(item.parcel_code || '—')}</td>
+                    <td style="padding:10px 8px; color:#4a5568; font-size:0.82rem;">${esc(item.area || '—')}</td>
                 </tr>`;
             });
 
@@ -2256,50 +2373,38 @@
         }
 
         // Firebase Initialization and Listener
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
 
-        // Show/hide top bar buttons initially on load (Admin button only visible for admin users, NOT wada1)
+        // Show/hide top bar buttons initially on load (Admin routes strictly hidden for non-admins)
         function updateTopBarButtons() {
-            const isAuth = localStorage.getItem('sifarish_auth') === 'true';
-            const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
-            const isAdmin = user !== 'wada1' && user !== 'wada3' && localStorage.getItem('sifarish_admin') === 'true';
+            const isAuth = isPortalSessionValid();
+            const isAdmin = isPortalAdminSession();
             const logoutBtn = document.getElementById('logoutBtn');
             if (logoutBtn) logoutBtn.style.display = isAuth ? 'flex' : 'none';
             const modalAdminBtn = document.getElementById('modalAdminBtn');
             if (modalAdminBtn) {
-                modalAdminBtn.style.display = (isAuth && isAdmin) ? 'inline-block' : 'none';
+                modalAdminBtn.style.display = isAdmin ? 'inline-block' : 'none';
             }
             const binLink = document.getElementById('quickMenuRecycleBin');
             if (binLink) {
-                binLink.style.display = (isAuth && isAdmin) ? 'flex' : 'none';
+                binLink.style.display = isAdmin ? 'flex' : 'none';
             }
         }
         updateTopBarButtons();
 
-        // Redirect helper for the admin panel button
         function openAdminPanel() {
-            const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
-            const isAdmin = user !== 'wada1' && user !== 'wada3' && localStorage.getItem('sifarish_admin') === 'true';
-            if (localStorage.getItem('sifarish_auth') === 'true' && isAdmin) {
+            if (isPortalAdminSession()) {
                 window.location.href = 'admin.html';
             } else {
                 alert('⚠️ प्रशासक व्यवस्थापन पृष्ठमा प्रवेश गर्न प्रशासक अनुमति आवश्यक छ।');
-                if (localStorage.getItem('sifarish_auth') === 'true') {
-                    return;
+                if (!isPortalSessionValid()) {
+                    window.location.href = 'login.html';
                 }
-                window.location.href = 'login.html';
             }
         }
 
@@ -2327,7 +2432,8 @@
             'yojana-samjhauta': 'योजना सम्झौता सिफारिस',
             'yojana-tippani': 'वडा स्तरीय योजना टिप्पणी-आदेश',
             'nabalak-parichayapatra': 'नाबालक परिचय पत्र सिफारिस',
-            'chhatrabritti-sifarish': 'छात्रवृत्ति सिफारिस'
+            'chhatrabritti-sifarish': 'छात्रवृत्ति सिफारिस',
+            'poshan-bhatta-sifarish': 'पोषण भत्ता सिफारिस'
         };
 
         // Automatic Background Seeding of all missing templates
@@ -2357,7 +2463,8 @@
                 'yojana-samjhauta': 'कार्यालय/प्रशासन',
                 'yojana-tippani': 'कार्यालय/प्रशासन',
                 'nabalak-parichayapatra': 'व्यक्तिगत प्रमाणित',
-                'chhatrabritti-sifarish': 'व्यक्तिगत प्रमाणित'
+                'chhatrabritti-sifarish': 'व्यक्तिगत प्रमाणित',
+                'poshan-bhatta-sifarish': 'व्यक्तिगत प्रमाणित'
             };
 
             try {
@@ -2408,7 +2515,7 @@
             'suchana-tans', 'ghar-kayam', 'pan-sifarish', 'abibahit-pramanit',
             'bibaha-pramanit', 'apangata-sifarish', 'abhilekh-pramanit',
             'surakshya-sanrakshak-test', 'bank-sifarish', 'yojana-bank-sifarish',
-            'yojana-samjhauta', 'nabalak-parichayapatra'
+            'yojana-samjhauta', 'nabalak-parichayapatra', 'chhatrabritti-sifarish', 'poshan-bhatta-sifarish'
         ];
 
         db.collection('sifarish_templates').get().then(snapshot => {
@@ -2422,7 +2529,7 @@
                     (doc.id && doc.id.startsWith('bihe-')) || (data.title && (data.title.includes('बिहे नगरेको') || data.title.includes('विवाह नगरेको'))) ||
                     (doc.id === 'swasthya-sahayata-sifarish');
                 if (isObsoleteMarriageDoc) {
-                    db.collection('sifarish_templates').doc(doc.id).delete().catch(() => {});
+                    db.collection('sifarish_templates').doc(doc.id).delete().catch(() => { });
                     return;
                 }
 
@@ -2430,7 +2537,7 @@
                 if (nepaliTitleMap[doc.id] && data.title !== nepaliTitleMap[doc.id]) {
                     db.collection('sifarish_templates').doc(doc.id).update({
                         title: nepaliTitleMap[doc.id]
-                    }).catch(() => {});
+                    }).catch(() => { });
                 }
                 if (data && data.template_content) {
                     const tc = data.template_content;
@@ -2504,7 +2611,8 @@
             'yojana-bank-sifarish': '🏦',
             'yojana-samjhauta': '🤝',
             'yojana-tippani': '📑',
-            'chhatrabritti-sifarish': '🎓'
+            'chhatrabritti-sifarish': '🎓',
+            'poshan-bhatta-sifarish': '🍼'
         };
         const borderMap = {
             'suchana-tans': '#d6bcfa',
@@ -2526,7 +2634,8 @@
             'yojana-bank-sifarish': '#9ae6b4',
             'yojana-samjhauta': '#feebc8',
             'yojana-tippani': '#cbd5e0',
-            'chhatrabritti-sifarish': '#90cdf4'
+            'chhatrabritti-sifarish': '#90cdf4',
+            'poshan-bhatta-sifarish': '#fbb6ce'
         };
         const categoryEmojis = {
             'जग्गा सम्बन्धि': '🗺️',
@@ -2558,7 +2667,8 @@
             { id: 'yojana-bank-sifarish', title: 'योजनाको बैंक खाता सिफारिस', category: 'कार्यालय/प्रशासन', status: 'Active' },
             { id: 'yojana-samjhauta', title: 'योजना सम्झौता सिफारिस', category: 'कार्यालय/प्रशासन', status: 'Active' },
             { id: 'yojana-tippani', title: 'वडा स्तरीय योजना टिप्पणी-आदेश', category: 'कार्यालय/प्रशासन', status: 'Active' },
-            { id: 'chhatrabritti-sifarish', title: 'छात्रवृत्ति सिफारिस', category: 'व्यक्तिगत प्रमाणित', status: 'Active' }
+            { id: 'chhatrabritti-sifarish', title: 'छात्रवृत्ति सिफारिस', category: 'व्यक्तिगत प्रमाणित', status: 'Active' },
+            { id: 'poshan-bhatta-sifarish', title: 'पोषण भत्ता सिफारिस', category: 'व्यक्तिगत प्रमाणित', status: 'Active' }
         ];
 
         function renderSifarishGrid(remoteList) {
@@ -2585,7 +2695,7 @@
             });
 
             // Sort list
-            const order = ['gharbato', 'charkilla', 'bato-pramanit', 'bargikaran-sifarish', 'jaggadhani-pratilipi', 'jaggadhani-patra', 'lalpurja-samsodhan', 'aamdani-pramanit', 'pariwarik-bibaran', 'suchana-tans', 'ghar-kayam', 'pan-sifarish', 'abibahit-pramanit', 'bibaha-pramanit', 'apangata-sifarish', 'abhilekh-pramanit', 'surakshya-sanrakshak-test', 'bank-sifarish', 'yojana-bank-sifarish', 'yojana-samjhauta', 'yojana-tippani', 'nabalak-parichayapatra', 'chhatrabritti-sifarish'];
+            const order = ['gharbato', 'charkilla', 'bato-pramanit', 'bargikaran-sifarish', 'jaggadhani-pratilipi', 'jaggadhani-patra', 'lalpurja-samsodhan', 'aamdani-pramanit', 'pariwarik-bibaran', 'suchana-tans', 'ghar-kayam', 'pan-sifarish', 'abibahit-pramanit', 'bibaha-pramanit', 'apangata-sifarish', 'abhilekh-pramanit', 'surakshya-sanrakshak-test', 'bank-sifarish', 'yojana-bank-sifarish', 'yojana-samjhauta', 'yojana-tippani', 'nabalak-parichayapatra', 'chhatrabritti-sifarish', 'poshan-bhatta-sifarish'];
             templates.sort((a, b) => {
                 const idxA = order.indexOf(a.id);
                 const idxB = order.indexOf(b.id);
@@ -2602,9 +2712,9 @@
                     const displayName = nepaliTitleMap[t.id] || (t.title && !/^[a-zA-Z0-9_\-\s]+$/.test(t.title) ? t.title : (nepaliTitleMap[t.id] || t.title));
                     const emoji = emojiMap[t.id] || categoryEmojis[t.category] || '📄';
                     const borderColor = borderMap[t.id] || '#e2e8f0';
-                    const builtIn = ['gharbato', 'charkilla', 'bato-pramanit', 'bargikaran-sifarish', 'jaggadhani-pratilipi', 'jaggadhani-patra', 'lalpurja-samsodhan', 'aamdani-pramanit', 'pariwarik-bibaran', 'suchana-tans', 'ghar-kayam', 'pan-sifarish', 'abibahit-pramanit', 'bibaha-pramanit', 'apangata-sifarish', 'abhilekh-pramanit', 'surakshya-sanrakshak-test', 'bank-sifarish', 'yojana-bank-sifarish', 'yojana-samjhauta', 'yojana-tippani', 'nabalak-parichayapatra', 'chhatrabritti-sifarish'];
+                    const builtIn = ['gharbato', 'charkilla', 'bato-pramanit', 'bargikaran-sifarish', 'jaggadhani-pratilipi', 'jaggadhani-patra', 'lalpurja-samsodhan', 'aamdani-pramanit', 'pariwarik-bibaran', 'suchana-tans', 'ghar-kayam', 'pan-sifarish', 'abibahit-pramanit', 'bibaha-pramanit', 'apangata-sifarish', 'abhilekh-pramanit', 'surakshya-sanrakshak-test', 'bank-sifarish', 'yojana-bank-sifarish', 'yojana-samjhauta', 'yojana-tippani', 'nabalak-parichayapatra', 'chhatrabritti-sifarish', 'poshan-bhatta-sifarish'];
                     let targetUrl = builtIn.includes(t.id) ? `${t.id}.html` : `dynamic-sifarish.html?id=${t.id}`;
-                    if (t.id === 'bank-sifarish' || t.id === 'yojana-bank-sifarish' || t.id === 'yojana-samjhauta' || t.id === 'yojana-tippani' || t.id === 'surakshya-sanrakshak-test' || t.id === 'chhatrabritti-sifarish' || t.id === 'lalpurja-samsodhan') {
+                    if (t.id === 'bank-sifarish' || t.id === 'yojana-bank-sifarish' || t.id === 'yojana-samjhauta' || t.id === 'yojana-tippani' || t.id === 'surakshya-sanrakshak-test' || t.id === 'chhatrabritti-sifarish' || t.id === 'lalpurja-samsodhan' || t.id === 'poshan-bhatta-sifarish') {
                         targetUrl += "?v=" + new Date().getTime();
                     }
 
@@ -2615,15 +2725,14 @@
                     card.style.borderColor = borderColor;
                     card.href = 'javascript:void(0)';
                     card.onclick = () => openSifarishLink(targetUrl);
-                    card.innerHTML = `<span class="emoji">${emoji}</span> ${displayName}`;
+                    const esc = (window.SifarishSecurity && window.SifarishSecurity.escapeHtml) ? window.SifarishSecurity.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c])));
+                    card.innerHTML = `<span class="emoji">${esc(emoji)}</span> ${esc(displayName)}`;
                     container.appendChild(card);
                 });
             }
 
-            // Show admin quick add button ONLY if actual admin logged in
-            const curUser = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
-            const isActualAdmin = curUser !== 'wada1' && curUser !== 'wada3' && localStorage.getItem('sifarish_admin') === 'true';
-            if (localStorage.getItem('sifarish_auth') === 'true' && isActualAdmin) {
+            // Show admin quick add button ONLY if verified super admin
+            if (isPortalAdminSession()) {
                 const addCard = document.createElement('a');
                 addCard.className = 'sifarish-link-card';
                 addCard.setAttribute('data-category', 'कार्यालय/प्रशासन');
@@ -2662,10 +2771,10 @@
                     iframe.contentWindow.focus();
                     iframe.contentWindow.print();
                 } catch (e) {
-                    window.open('aarthik-ain.html', '_blank');
+                    window.open('aarthik-ain.html', '_blank', 'noopener,noreferrer');
                 }
             } else {
-                window.open('aarthik-ain.html', '_blank');
+                window.open('aarthik-ain.html', '_blank', 'noopener,noreferrer');
             }
         }
 
@@ -2679,13 +2788,13 @@
             try {
                 const nepaliMonths = ["बैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कार्तिक", "मंसिर", "पुष", "माघ", "फागुन", "चैत"];
                 const nepaliDays = ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहिबार", "शुक्रबार", "शनिबार"];
-                
+
                 // Use Asia/Kathmandu time zone explicitly
                 let today;
                 try {
                     const kDateStr = new Date().toLocaleString("en-US", { timeZone: "Asia/Kathmandu" });
                     today = new Date(kDateStr);
-                } catch(tzErr) {
+                } catch (tzErr) {
                     const now = new Date();
                     const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
                     today = new Date(utc + (5.75 * 3600000));
@@ -2718,7 +2827,7 @@
                             bsD = bsDate.bsDay || bsD;
                             converted = true;
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 // If not converted yet, retry once script loads
@@ -2779,14 +2888,14 @@
                     el.innerText = `गौरादह नगरपालिका वडा नं. ${nepWard} • डिजिटल प्रणाली • विकासकर्ता: शीतल अधिकारी`;
                 });
                 document.title = `गौरादह नगरपालिका वडा नं. ${nepWard} - डिजिटल सेवा तथा सिफारिस व्यवस्थापन पोर्टल`;
-            } catch (e) {}
+            } catch (e) { }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             initPortalNepaliDate();
             updateDashboardWardDisplay();
 
-            if (window.location.search.includes('open=sifarish') && localStorage.getItem('sifarish_auth') === 'true') {
+            if (window.location.search.includes('open=sifarish') && typeof window.isPortalSessionValid === 'function' && window.isPortalSessionValid()) {
                 openModal('modal-sifarish');
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
@@ -2841,7 +2950,7 @@
                     targetIframe.contentWindow.focus();
                     targetIframe.contentWindow.print();
                 } catch (e) {
-                    window.open(pdfUrl, '_blank');
+                    window.open(pdfUrl, '_blank', 'noopener,noreferrer');
                 }
             };
 
@@ -2863,7 +2972,7 @@
                         setTimeout(() => doPrint(newIframe), 80);
                     };
                 } else {
-                    window.open(pdfUrl, '_blank');
+                    window.open(pdfUrl, '_blank', 'noopener,noreferrer');
                 }
             }
         }
@@ -2877,22 +2986,15 @@
                 toast.className = 'portal-toast';
                 document.body.appendChild(toast);
             }
-            toast.innerHTML = `<span style="font-size:1.15rem;">${icon || 'ℹ️'}</span> <span>${message}</span>`;
+            const esc = (window.SifarishSecurity && window.SifarishSecurity.escapeHtml) ? window.SifarishSecurity.escapeHtml : (s => String(s ?? ''));
+            toast.innerHTML = `<span style="font-size:1.15rem;">${esc(icon || 'ℹ️')}</span> <span>${esc(message)}</span>`;
             toast.classList.add('show');
             clearTimeout(window._portalToastTimer);
             window._portalToastTimer = setTimeout(() => {
                 toast.classList.remove('show');
             }, 2500);
         }
-
-        // Anti-debugging source code protection
-        function protectSourceCode() {
-            // Safe inspection enabled: devtools and right-click allowed
-        }
-        try { protectSourceCode(); } catch (e) { }
     </script>
 </body>
 
 </html>
-
-

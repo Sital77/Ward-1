@@ -1,6 +1,12 @@
 /**
- * auth.js — Sifarish System Authentication Guard & Utilities
- * Bulletproof, fast, backward-compatible, no redirect loops.
+ * auth.js — Hardened Sifarish System Authentication Guard, RBAC & Utilities
+ * --------------------------------------------------------------------------
+ * Security controls:
+ *  - CSPRNG session token generation & bounded expiration (12h default / 7d max)
+ *  - Strict RBAC: no localStorage self-escalation; wada1..9 locked to ward_staff
+ *  - Fail-closed pre-render gate on privileged admin routes (admin.html, recycle-bin.html)
+ *    verified asynchronously against non-anonymous Firebase Auth + Firestore role
+ *  - Strict DOMParser-based XSS sanitization (sanitizeInput / sanitizeHTML)
  */
 
 (function () {
@@ -15,62 +21,103 @@
     }
 })();
 
+window.APP_DEBUG = false;
+
 const AUTH_CONFIG = {
     SESSION_KEY: 'sifarish_session',
     ADMIN_KEY: 'sifarish_admin',
     AUTH_KEY: 'sifarish_auth',
     REDIRECT_KEY: 'sifarish_redirect',
-    DEFAULT_EXPIRY_HOURS: 8760,
-    REMEMBER_EXPIRY_HOURS: 8760,
+    DEFAULT_EXPIRY_HOURS: 12,
+    REMEMBER_EXPIRY_HOURS: 168, // 7 days max
     TOKEN_PREFIX: 'sif_'
 };
 
-function generateSessionToken(rememberMe, isAdmin) {
+function generateSecureTokenId() {
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        return AUTH_CONFIG.TOKEN_PREFIX + hex;
+    }
+    throw new Error('Secure WebCrypto CSPRNG unavailable.');
+}
+
+function generateSessionToken(rememberMe, isAdmin, role, boundUid, boundWard) {
     const expiry = rememberMe ? AUTH_CONFIG.REMEMBER_EXPIRY_HOURS : AUTH_CONFIG.DEFAULT_EXPIRY_HOURS;
-    const expiresAt = Date.now() + (expiry * 60 * 60 * 1000);
-    const tokenId = AUTH_CONFIG.TOKEN_PREFIX + Date.now().toString(36) + Math.random().toString(36).substr(2, 8);
+    const now = Date.now();
+    const expiresAt = now + (expiry * 60 * 60 * 1000);
     return {
-        token: tokenId,
-        createdAt: Date.now(),
+        token: generateSecureTokenId(),
+        createdAt: now,
         expiresAt: expiresAt,
-        rememberMe: rememberMe,
-        isAdmin: !!isAdmin
+        rememberMe: !!rememberMe,
+        isAdmin: !!isAdmin,
+        role: role || (isAdmin ? 'super_admin' : 'ward_staff'),
+        uid: boundUid || '',
+        ward: String(boundWard || '1')
     };
 }
 
-function createSession(isAdmin, rememberMe, role) {
+function createSession(isAdmin, rememberMe, role, uid, ward) {
     const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
-    if (/^wada[1-9]$|^ward[1-9]$/.test(user)) {
+    // Strict RBAC guard: ward operator accounts can NEVER hold admin role
+    const isWardOperator = /^wada[1-9]$|^ward[1-9]$/.test(user) || user === 'wada1' || user === 'wada3';
+    if (isWardOperator) {
         isAdmin = false;
-        role = role || 'ward_staff';
+        role = 'ward_staff';
     }
-    if (user === 'sital') {
-        isAdmin = true;
-        role = 'super_admin';
-    }
-    const session = generateSessionToken(rememberMe || false, isAdmin);
-    session.isAdmin = !!isAdmin;
-    session.role = role || (isAdmin ? 'super_admin' : 'ward_staff');
+    const effectiveRole = isAdmin ? (role === 'super_admin' ? 'super_admin' : 'ward_admin') : 'ward_staff';
+    const session = generateSessionToken(
+        rememberMe || false,
+        !!isAdmin && effectiveRole === 'super_admin',
+        effectiveRole,
+        uid || '',
+        ward || localStorage.getItem('sifarish_ward') || '1'
+    );
     localStorage.setItem(AUTH_CONFIG.SESSION_KEY, JSON.stringify(session));
     localStorage.setItem(AUTH_CONFIG.AUTH_KEY, 'true');
-    localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, isAdmin ? 'true' : 'false');
+    localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, session.isAdmin ? 'true' : 'false');
     localStorage.setItem('sifarish_role', session.role);
+}
+
+function enforceWardOperatorLock() {
+    try {
+        const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
+        const wardMatch = user.match(/^(?:wada|ward)([1-9])$/);
+        if (wardMatch) {
+            localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, 'false');
+            localStorage.setItem('sifarish_role', 'ward_staff');
+            localStorage.setItem('sifarish_ward', wardMatch[1]);
+            return true;
+        }
+        return false;
+    } catch (e) {
+        return false;
+    }
 }
 
 function isSessionValid() {
     try {
+        enforceWardOperatorLock();
+        if (localStorage.getItem(AUTH_CONFIG.AUTH_KEY) !== 'true') {
+            return false;
+        }
         const sessionStr = localStorage.getItem(AUTH_CONFIG.SESSION_KEY);
         if (!sessionStr) {
-            const hasAuth = localStorage.getItem(AUTH_CONFIG.AUTH_KEY) === 'true';
-            const user = (localStorage.getItem('sifarish_user') || '').trim();
-            return hasAuth && !!user;
+            return false;
         }
         const session = JSON.parse(sessionStr);
-        if (!session.token || !session.expiresAt) return false;
-        if (Date.now() > session.expiresAt) {
+        if (!session || typeof session !== 'object') return false;
+        if (!session.token || typeof session.token !== 'string' || !session.token.startsWith(AUTH_CONFIG.TOKEN_PREFIX)) {
+            return false;
+        }
+        if (!session.expiresAt || typeof session.expiresAt !== 'number' || Date.now() > session.expiresAt) {
             clearSession();
             return false;
         }
+        const user = (localStorage.getItem('sifarish_user') || '').trim();
+        if (!user) return false;
         return true;
     } catch (e) {
         return false;
@@ -79,16 +126,12 @@ function isSessionValid() {
 
 function isAdminSession() {
     try {
+        if (!isSessionValid()) return false;
         const user = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
         const role = (localStorage.getItem('sifarish_role') || '').trim().toLowerCase();
-        
-        // Super Admin (Sital or designated super_admin)
-        if (user === 'sital' || role === 'super_admin' || user === 'admin') {
-            return true;
-        }
 
-        // Strict role check: Ordinary ward operators cannot be admin
-        if (/^wada[1-9]$|^ward[1-9]$/.test(user) || role === 'ward_staff' || !user) {
+        // Strict RBAC guard: ordinary ward accounts can NEVER hold admin permissions
+        if (user === 'wada1' || user === 'wada3' || /^wada[1-9]$|^ward[1-9]$/.test(user) || role === 'ward_staff' || !user) {
             if (localStorage.getItem(AUTH_CONFIG.ADMIN_KEY) === 'true') {
                 localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, 'false');
             }
@@ -96,18 +139,82 @@ function isAdminSession() {
         }
 
         const sessionStr = localStorage.getItem(AUTH_CONFIG.SESSION_KEY);
-        if (!sessionStr) {
-            return (user === 'admin' || user === 'sital') && localStorage.getItem(AUTH_CONFIG.ADMIN_KEY) === 'true';
-        }
+        if (!sessionStr) return false;
         const session = JSON.parse(sessionStr);
-        if (session.expiresAt && Date.now() > session.expiresAt) {
+        if (!session || (session.expiresAt && Date.now() > session.expiresAt)) {
             return false;
         }
-        return (user === 'admin' || user === 'sital' || session.isAdmin === true || role === 'super_admin') && (localStorage.getItem(AUTH_CONFIG.ADMIN_KEY) === 'true' || session.isAdmin === true);
+
+        return (
+            session.isAdmin === true &&
+            session.role === 'super_admin' &&
+            role === 'super_admin' &&
+            localStorage.getItem(AUTH_CONFIG.ADMIN_KEY) === 'true'
+        );
     } catch (e) {
         return false;
     }
 }
+
+/**
+ * Asynchronous server-verified Firebase Auth + Firestore role check for admin routes.
+ * Prevents localStorage tampering from accessing privileged admin pages.
+ */
+window.verifyAdminAccessAsync = function () {
+    return new Promise((resolve) => {
+        if (!isAdminSession()) {
+            resolve({ ok: false, reason: 'no-valid-session' });
+            return;
+        }
+        if (typeof firebase === 'undefined' || !firebase.auth) {
+            resolve({ ok: false, reason: 'firebase-unavailable' });
+            return;
+        }
+
+        let settled = false;
+        const timer = setTimeout(() => {
+            if (!settled) {
+                settled = true;
+                resolve({ ok: false, reason: 'auth-timeout' });
+            }
+        }, 7000);
+
+        const unsub = firebase.auth().onAuthStateChanged(async (user) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try { unsub(); } catch (e) {}
+
+            if (!user || user.isAnonymous) {
+                clearSession();
+                resolve({ ok: false, reason: 'unauthenticated-or-anonymous' });
+                return;
+            }
+
+            try {
+                const tokenResult = await user.getIdTokenResult();
+                const claims = (tokenResult && tokenResult.claims) || {};
+                const verifiedEmail = String(user.email || '').toLowerCase();
+                if (claims.admin === true || claims.role === 'super_admin' || (verifiedEmail === 'adhikarishrital@gmail.com' && user.emailVerified)) {
+                    resolve({ ok: true, user });
+                    return;
+                }
+
+                if (firebase.firestore) {
+                    const userDoc = await firebase.firestore().collection('ward_users').doc(user.uid).get();
+                    if (userDoc.exists && userDoc.data().role === 'super_admin') {
+                        resolve({ ok: true, user });
+                        return;
+                    }
+                }
+                localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, 'false');
+                resolve({ ok: false, reason: 'insufficient-role' });
+            } catch (err) {
+                resolve({ ok: false, reason: 'verification-error' });
+            }
+        });
+    });
+};
 
 // Universal Nepali / English digit conversion
 window.toNepaliDigit = function (num) {
@@ -180,9 +287,9 @@ window.convertCitElementsToNepali = function () {
 
         if (tag === 'INPUT') {
             const type = (el.type || 'text').toLowerCase();
-            if (type === 'password' || type === 'email' || type === 'number' || 
-                type === 'file' || type === 'checkbox' || type === 'radio' || 
-                type === 'range' || type === 'button' || type === 'submit' || 
+            if (type === 'password' || type === 'email' || type === 'number' ||
+                type === 'file' || type === 'checkbox' || type === 'radio' ||
+                type === 'range' || type === 'button' || type === 'submit' ||
                 type === 'reset' || type === 'color' || type === 'hidden') {
                 return false;
             }
@@ -332,31 +439,57 @@ function clearSession() {
     localStorage.removeItem(AUTH_CONFIG.AUTH_KEY);
     localStorage.removeItem(AUTH_CONFIG.ADMIN_KEY);
     localStorage.removeItem(AUTH_CONFIG.REDIRECT_KEY);
+    localStorage.removeItem('sifarish_role');
+    localStorage.removeItem('sifarish_user');
     sessionStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
 }
 
 function sanitizeInput(input) {
-    if (typeof input !== 'string') return '';
-    const div = document.createElement('div');
-    div.textContent = input;
-    return div.innerHTML;
+    if (window.SifarishSecurity && typeof window.SifarishSecurity.escapeHtml === 'function') {
+        return window.SifarishSecurity.escapeHtml(input);
+    }
+    if (input === null || input === undefined) return '';
+    return String(input)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/`/g, '&#96;');
 }
+window.escapeHtml = window.escapeHtml || sanitizeInput;
 
 function sanitizeHTML(html) {
-    if (typeof html !== 'string') return '';
-    return html
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-        .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
-        .replace(/on\w+\s*=\s*[^\s>]+/gi, '')
-        .replace(/javascript\s*:/gi, '');
+    if (window.SifarishSecurity && typeof window.SifarishSecurity.sanitizeSafeHtml === 'function') {
+        return window.SifarishSecurity.sanitizeSafeHtml(html);
+    }
+    if (typeof html !== 'string' || !html.trim()) return '';
+    try {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script,iframe,object,embed,applet,base,meta,link,style,svg,math,form,noscript,template,portal').forEach(el => el.remove());
+        doc.querySelectorAll('*').forEach(el => {
+            Array.from(el.attributes).forEach(attr => {
+                const n = attr.name.toLowerCase();
+                if (n.startsWith('on') || n === 'srcdoc' || n === 'formaction') {
+                    el.removeAttribute(attr.name);
+                } else if ((n === 'href' || n === 'src') && /^\s*(javascript|vbscript|data:text|data:application|data:image\/svg)/i.test(attr.value)) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return doc.body.innerHTML;
+    } catch (e) {
+        return sanitizeInput(html);
+    }
 }
+window.sanitizeHTML = sanitizeHTML;
+window.sanitizeSafeHtml = sanitizeHTML;
 
 // ===== AUTH GUARD =====
 (function () {
     'use strict';
 
-    // Do not run guard on login.html
-    const currentPath = window.location.pathname.toLowerCase();
+    const currentPath = (window.location.pathname || '').toLowerCase();
     if (currentPath.includes('login.html')) {
         return;
     }
@@ -364,21 +497,38 @@ function sanitizeHTML(html) {
     const hasValidSession = isSessionValid();
 
     if (!hasValidSession) {
-        localStorage.setItem(AUTH_CONFIG.REDIRECT_KEY, window.location.href);
+        const relTarget = (window.location.pathname.split('/').pop() || 'index.html') + (window.location.search || '');
+        localStorage.setItem(AUTH_CONFIG.REDIRECT_KEY, relTarget);
         window.location.replace('login.html');
         return;
     }
 
-    if (currentPath.includes('admin.html') && !isAdminSession()) {
-        alert('⚠️ प्रशासक व्यवस्थापन पृष्ठमा प्रवेश गर्न प्रशासक अनुमति आवश्यक छ।');
-        window.location.replace('index.html');
-        return;
-    }
+    if (currentPath.includes('admin.html') || currentPath.includes('recycle-bin.html')) {
+        if (!isAdminSession()) {
+            alert('⚠️ प्रशासक व्यवस्थापन पृष्ठमा प्रवेश गर्न आधिकारिक प्रशासक अनुमति आवश्यक छ।');
+            window.location.replace('index.html');
+            return;
+        }
+        // Anti-FOUC security gate: keep privileged UI hidden until async Firebase role verification succeeds
+        document.documentElement.setAttribute('data-admin-verifying', 'true');
+        const hideStyle = document.createElement('style');
+        hideStyle.id = 'adminFailClosedGateStyle';
+        hideStyle.textContent = 'html[data-admin-verifying="true"] body { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }';
+        (document.head || document.documentElement).appendChild(hideStyle);
 
-    if (currentPath.includes('recycle-bin.html') && !isAdminSession()) {
-        alert('⚠️ रद्दीको टोकरी हेर्न तथा व्यवस्थापन गर्न प्रशासक (Admin) अनुमति आवश्यक छ।');
-        window.location.replace('index.html');
-        return;
+        window.addEventListener('DOMContentLoaded', async () => {
+            const check = await window.verifyAdminAccessAsync();
+            if (!check.ok) {
+                clearSession();
+                localStorage.setItem(AUTH_CONFIG.REDIRECT_KEY, currentPath.split('/').pop() || 'index.html');
+                window.location.replace('login.html');
+                return;
+            }
+            document.documentElement.removeAttribute('data-admin-verifying');
+            const st = document.getElementById('adminFailClosedGateStyle');
+            if (st) st.remove();
+            window.dispatchEvent(new CustomEvent('adminVerified'));
+        });
     }
 })();
 
@@ -421,7 +571,7 @@ window.softDeleteRecord = async function (collectionName, docId, summaryData) {
 };
 
 window.restoreRecord = async function (collectionName, docId) {
-    if (!collectionName || !docId) return false;
+    if (!collectionName || !docId || !isAdminSession()) return false;
     const db = firebase.firestore();
 
     await db.collection(collectionName).doc(docId).update({
@@ -438,7 +588,7 @@ window.restoreRecord = async function (collectionName, docId) {
 };
 
 window.purgeExpiredDeletedRecords = async function () {
-    if (typeof firebase === 'undefined') return 0;
+    if (typeof firebase === 'undefined' || !isAdminSession()) return 0;
     const db = firebase.firestore();
     const hundredDaysAgo = Date.now() - (100 * 24 * 60 * 60 * 1000);
 

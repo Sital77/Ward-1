@@ -3,16 +3,9 @@
 //  नाबालक परिचय पत्र सिफारिस — Firebase Firestore Logic & UI Handlers
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -109,10 +102,18 @@ function handlePhotoUpload(event) {
     reader.onload = function (e) {
         currentUploadedPhotoData = e.target.result;
 
+        const safePhoto = (window.SifarishSecurity && typeof window.SifarishSecurity.sanitizeSafeUrl === 'function')
+            ? window.SifarishSecurity.sanitizeSafeUrl(currentUploadedPhotoData, { allowDataImage: true })
+            : currentUploadedPhotoData;
+
         // Update input side preview
         const container = document.getElementById('photoPreviewContainer');
-        if (container) {
-            container.innerHTML = `<img src="${currentUploadedPhotoData}" alt="Uploaded Photo">`;
+        if (container && safePhoto) {
+            container.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = safePhoto;
+            img.alt = 'Uploaded Photo';
+            container.appendChild(img);
         }
 
         // Update remove button
@@ -121,8 +122,13 @@ function handlePhotoUpload(event) {
 
         // Update print preview side
         const printBox = document.getElementById('lblPhotoBox');
-        if (printBox) {
-            printBox.innerHTML = `<img src="${currentUploadedPhotoData}" alt="Photo" style="max-width:100%; max-height:100%; object-fit:cover;">`;
+        if (printBox && safePhoto) {
+            printBox.innerHTML = '';
+            const pImg = document.createElement('img');
+            pImg.src = safePhoto;
+            pImg.alt = 'Photo';
+            pImg.style.cssText = 'max-width:100%; max-height:100%; object-fit:cover;';
+            printBox.appendChild(pImg);
         }
     };
     reader.readAsDataURL(file);
@@ -660,19 +666,20 @@ function updateDoc() {
     setFill('lblSubmitMiti_P1', miti ? toNepaliDigit(miti) : '');
     setFill('lblSifarishMiti', miti ? toNepaliDigit(miti) : '');
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
     const recOfficeSel = document.getElementById('inReceiverOffice').value;
     if (recOfficeSel === 'CUSTOM') {
         const custRec = document.getElementById('inCustomReceiver').value.trim() || 'इलाका प्रशासन कार्यालय, गौरीगञ्ज ।';
-        if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = `श्री प्रमुख जिल्ला अधिकारीज्यू,<br>${custRec}`;
+        if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = `श्री प्रमुख जिल्ला अधिकारीज्यू,<br>${esc(custRec)}`;
         if (document.getElementById('inCustomReceiver')) document.getElementById('inCustomReceiver').style.display = 'block';
     } else {
         const parts = recOfficeSel.split(',');
         if (parts.length >= 2) {
             const line1 = parts[0].trim();
             const line2 = parts.slice(1).join(',').trim();
-            if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = `${line1},<br>${line2}`;
+            if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = `${esc(line1)},<br>${esc(line2)}`;
         } else {
-            if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').innerHTML = recOfficeSel;
+            if (document.getElementById('lblReceiverOffice')) document.getElementById('lblReceiverOffice').textContent = recOfficeSel;
         }
         if (document.getElementById('inCustomReceiver')) document.getElementById('inCustomReceiver').style.display = 'none';
     }
@@ -834,18 +841,20 @@ function renderDatabaseTable() {
         return;
     }
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
     filtered.forEach((r, idx) => {
         const tr = document.createElement('tr');
         const fullName = [r.nameFirstNP, r.nameMidNP, r.nameLastNP].filter(Boolean).join(' ') || r.nameNP || '-';
         const father = r.fatherNP || '-';
+        const safeId = esc(r.id);
         tr.innerHTML = `
             <td style="text-align:center;">${toNepaliDigit(idx + 1)}</td>
-            <td style="font-weight:600; color:#2b6cb0;">${fullName}</td>
-            <td>${r.birthRegNo || '-'}</td>
-            <td>${father}</td>
+            <td style="font-weight:600; color:#2b6cb0;">${esc(fullName)}</td>
+            <td>${esc(r.birthRegNo || '-')}</td>
+            <td>${esc(father)}</td>
             <td style="text-align:center;">
-                <button onclick="populateFormForEdit('${r.id}')" style="background:#3182ce; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">✏️ खोल्नुहोस्</button>
-                <button onclick="deleteFromDB('${r.id}')" style="background:#e53e3e; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left: 4px;">🗑️ हटाउनुहोस्</button>
+                <button data-id="${safeId}" onclick="populateFormForEdit(this.dataset.id)" style="background:#3182ce; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">✏️ खोल्नुहोस्</button>
+                <button data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)" style="background:#e53e3e; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left: 4px;">🗑️ हटाउनुहोस्</button>
             </td>
         `;
         tbody.appendChild(tr);
@@ -934,11 +943,27 @@ function populateFormForEdit(recordId) {
     const previewCont = document.getElementById('photoPreviewContainer');
     const removeBtn = document.getElementById('btnRemovePhoto');
     const printPhotoBox = document.getElementById('lblPhotoBox');
-    if (r.photoData) {
-        currentUploadedPhotoData = r.photoData;
-        if (previewCont) previewCont.innerHTML = `<img src="${currentUploadedPhotoData}" alt="Uploaded Photo">`;
+    const safeSavedPhoto = (r.photoData && window.SifarishSecurity && typeof window.SifarishSecurity.sanitizeSafeUrl === 'function')
+        ? window.SifarishSecurity.sanitizeSafeUrl(r.photoData, { allowDataImage: true })
+        : '';
+    if (safeSavedPhoto) {
+        currentUploadedPhotoData = safeSavedPhoto;
+        if (previewCont) {
+            previewCont.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = safeSavedPhoto;
+            img.alt = 'Uploaded Photo';
+            previewCont.appendChild(img);
+        }
         if (removeBtn) removeBtn.style.display = 'inline-block';
-        if (printPhotoBox) printPhotoBox.innerHTML = `<img src="${currentUploadedPhotoData}" alt="Photo" style="max-width:100%; max-height:100%; object-fit:cover;">`;
+        if (printPhotoBox) {
+            printPhotoBox.innerHTML = '';
+            const pImg = document.createElement('img');
+            pImg.src = safeSavedPhoto;
+            pImg.alt = 'Photo';
+            pImg.style.cssText = 'max-width:100%; max-height:100%; object-fit:cover;';
+            printPhotoBox.appendChild(pImg);
+        }
     } else {
         currentUploadedPhotoData = null;
         if (printPhotoBox) printPhotoBox.innerHTML = 'निवेदकको दुवै कान देखिने पासपोर्ट साइजको फोटो';

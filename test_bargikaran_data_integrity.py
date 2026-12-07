@@ -64,11 +64,11 @@ def test_bargikaran_module():
     # -------------------------------------------------------------------------
     print("Checking Group 2: Stable Record Identity & Wrong-Person Fix...")
 
-    # 2.1: renderDatabaseTable must pass stable string ID, not array index
-    if "loadRecordForEdit('${rec.id}')" not in js_content:
-        errors.append("Group 2: renderDatabaseTable does not pass '${rec.id}' to loadRecordForEdit!")
-    if "deleteRecord('${rec.id}')" not in js_content:
-        errors.append("Group 2: renderDatabaseTable does not pass '${rec.id}' to deleteRecord!")
+    # 2.1: renderDatabaseTable must pass stable string ID (via safe data-id/dataset), not array index
+    if 'data-id="${safeId}" onclick="loadRecordForEdit(this.dataset.id)"' not in js_content and "loadRecordForEdit('${rec.id}')" not in js_content:
+        errors.append("Group 2: renderDatabaseTable does not safely pass rec.id to loadRecordForEdit!")
+    if 'data-id="${safeId}" onclick="deleteRecord(this.dataset.id)"' not in js_content and "deleteRecord('${rec.id}')" not in js_content:
+        errors.append("Group 2: renderDatabaseTable does not safely pass rec.id to deleteRecord!")
 
     # 2.2: loadRecordForEdit must look up by recordId string
     if "window.loadRecordForEdit = function (recordId)" not in js_content:

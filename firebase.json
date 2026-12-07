@@ -1,5 +1,26 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.py",
+      "**/*.ps1",
+      "**/*.patch",
+      "**/*.rules",
+      "**/*.xls*",
+      "**/*.csv",
+      "**/*.md",
+      "Excel data/**",
+      "scratch/**",
+      "google_drive_script.js"
+    ]
   }
 }

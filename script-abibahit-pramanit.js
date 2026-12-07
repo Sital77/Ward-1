@@ -3,17 +3,10 @@
 //  अविवाहित प्रमाणित सिफारिस — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-const db  = firebase.firestore();
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
+const db = firebase.firestore();
 
 let globalDatabase = [];
 window.globalDatabase = globalDatabase;
@@ -29,12 +22,12 @@ window.globalDatabase = globalDatabase;
         window.globalDatabase = globalDatabase;
         renderDatabaseTable();
     });
-}).catch(() => {});
+}).catch(() => { });
 
 
 // ── Helpers ─────────────────────────────────────────
 function toNepaliDigit(num) {
-    const nd = ['०','१','२','३','४','५','६','७','८','९'];
+    const nd = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
     return num.toString().split('').map(d => nd[d] || d).join('');
 }
 
@@ -104,16 +97,16 @@ function toggleModal(show) {
 
 // ── Live Preview Updater ──────────────────────────────
 function updateDoc() {
-    const ay      = getSelectedAY();
-    const chalani = document.getElementById('inChalani').value     || '';
-    const miti    = document.getElementById('inMiti').value         || '';
-    const ns      = document.getElementById('inNepalSamvat').value  || '';
-    const name    = document.getElementById('inName').value         || '';
+    const ay = getSelectedAY();
+    const chalani = document.getElementById('inChalani').value || '';
+    const miti = document.getElementById('inMiti').value || '';
+    const ns = document.getElementById('inNepalSamvat').value || '';
+    const name = document.getElementById('inName').value || '';
 
     // Letterhead
-    document.getElementById('lblAY').innerText          = ay;
-    document.getElementById('lblChalani').innerText     = chalani;
-    document.getElementById('lblMiti').innerText        = miti;
+    document.getElementById('lblAY').innerText = ay;
+    document.getElementById('lblChalani').innerText = chalani;
+    document.getElementById('lblMiti').innerText = miti;
     document.getElementById('lblNepalSamvat').innerText = (window.NepalSambat && window.NepalSambat.formatPrint) ? window.NepalSambat.formatPrint(ns, miti) : ns;
 
     // Receiver
@@ -281,38 +274,38 @@ async function printAndSaveSystem() {
     }
 
     const obj = {
-        ay:              getSelectedAY(),
-        chalani:         document.getElementById('inChalani').value.trim()      || '-',
-        miti:            document.getElementById('inMiti').value.trim()          || '-',
-        ns:              document.getElementById('inNepalSamvat').value.trim()   || '-',
-        recRadio:        recRadioVal,
-        customReceiver:  document.getElementById('inCustomReceiver').value.trim()|| '',
+        ay: getSelectedAY(),
+        chalani: document.getElementById('inChalani').value.trim() || '-',
+        miti: document.getElementById('inMiti').value.trim() || '-',
+        ns: document.getElementById('inNepalSamvat').value.trim() || '-',
+        recRadio: recRadioVal,
+        customReceiver: document.getElementById('inCustomReceiver').value.trim() || '',
         hasGrandparents: document.getElementById('chkGrandparents') ? document.getElementById('chkGrandparents').checked : false,
         grandfatherName: document.getElementById('inGrandfatherName') ? document.getElementById('inGrandfatherName').value.trim() : '',
         grandmotherName: document.getElementById('inGrandmotherName') ? document.getElementById('inGrandmotherName').value.trim() : '',
-        hasParents:      document.getElementById('chkParents') ? document.getElementById('chkParents').checked : false,
-        fatherName:      document.getElementById('inFatherName') ? document.getElementById('inFatherName').value.trim() : '',
-        motherName:      document.getElementById('inMotherName') ? document.getElementById('inMotherName').value.trim() : '',
-        gender:          genderVal,
-        name:            name,
-        hasCit:          document.getElementById('chkCitizenship').checked,
-        citNo:           document.getElementById('inCitNo').value.trim()        || '',
-        citDate:         document.getElementById('inCitDate').value.trim()      || '',
-        citDistrict:     document.getElementById('inCitDistrict').value.trim()  || '',
-        submitMiti:      document.getElementById('inSubmitMiti').value.trim()    || '-',
-        certMitiRadio:   certMitiRadioVal,
-        customCertMiti:  document.getElementById('inCustomCertifiedMiti').value.trim() || '',
-        subject:         "अविवाहित प्रमाणित सिफारिस",
-        signAuth:        document.getElementById('inSignAuthority').value,
-        customSignName:  document.getElementById('inCustomSignName').value.trim(),
+        hasParents: document.getElementById('chkParents') ? document.getElementById('chkParents').checked : false,
+        fatherName: document.getElementById('inFatherName') ? document.getElementById('inFatherName').value.trim() : '',
+        motherName: document.getElementById('inMotherName') ? document.getElementById('inMotherName').value.trim() : '',
+        gender: genderVal,
+        name: name,
+        hasCit: document.getElementById('chkCitizenship').checked,
+        citNo: document.getElementById('inCitNo').value.trim() || '',
+        citDate: document.getElementById('inCitDate').value.trim() || '',
+        citDistrict: document.getElementById('inCitDistrict').value.trim() || '',
+        submitMiti: document.getElementById('inSubmitMiti').value.trim() || '-',
+        certMitiRadio: certMitiRadioVal,
+        customCertMiti: document.getElementById('inCustomCertifiedMiti').value.trim() || '',
+        subject: "अविवाहित प्रमाणित सिफारिस",
+        signAuth: document.getElementById('inSignAuthority').value,
+        customSignName: document.getElementById('inCustomSignName').value.trim(),
         customSignTitle: document.getElementById('inCustomSignTitle').value.trim(),
-        sigMargin:       document.getElementById('inSigMargin').value,
-        createdBy:           localStorage.getItem('sifarish_user') || 'wada1',
-        createdWard:         localStorage.getItem('sifarish_ward') || '1',
+        sigMargin: document.getElementById('inSigMargin').value,
+        createdBy: localStorage.getItem('sifarish_user') || 'wada1',
+        createdWard: localStorage.getItem('sifarish_ward') || '1',
         hasNepalSambatTithi: true,
-        nsFeatureVersion:    1,
-        nsRolloutCommit:     (window.NepalSambat && window.NepalSambat.CONFIG) ? window.NepalSambat.CONFIG.rolloutCommit : 'd2ba29cef12ba2cfdd7cb211861af69f57880811',
-        timestamp:           Date.now()
+        nsFeatureVersion: 1,
+        nsRolloutCommit: (window.NepalSambat && window.NepalSambat.CONFIG) ? window.NepalSambat.CONFIG.rolloutCommit : 'd2ba29cef12ba2cfdd7cb211861af69f57880811',
+        timestamp: Date.now()
     };
 
     const btn = document.querySelector('.btn-print');
@@ -358,7 +351,7 @@ function formatTimestamp(ts) {
 
 // ── Render Database Table ─────────────────────────────
 function renderDatabaseTable() {
-    const tbody  = document.getElementById('dbTableBody');
+    const tbody = document.getElementById('dbTableBody');
     const search = document.getElementById('searchField').value.trim().toLowerCase();
     const searchEn = (window.toEnglishDigit || (x => x))(search);
     const searchNe = (window.toNepaliDigit || (x => x))(search);
@@ -380,19 +373,21 @@ function renderDatabaseTable() {
             if (!matchName && !matchCit && !matchChalani) return;
         }
         counter++;
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         tbody.insertAdjacentHTML('beforeend', `
             <tr>
                 <td><b>${toNepaliDigit(counter)}</b></td>
-                <td><b>${rec.name || '-'}</b></td>
-                <td><span style="color:#e51a23; font-weight:bold;">${rec.subject || 'अविवाहित प्रमाणित'}</span></td>
+                <td><b>${esc(rec.name || '-')}</b></td>
+                <td><span style="color:#e51a23; font-weight:bold;">${esc(rec.subject || 'अविवाहित प्रमाणित')}</span></td>
                 <td>
-                    ${rec.miti || '-'}
-                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : ''}
+                    ${esc(rec.miti || '-')}
+                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : ''}
                 </td>
                 <td>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')">📝</button>
-                        <button class="btn-action btn-del-db"  onclick="deleteFromDB('${rec.id}')">❌</button>
+                        <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)">📝</button>
+                        <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)">❌</button>
                     </div>
                 </td>
             </tr>
@@ -416,10 +411,10 @@ function editFromDB(id) {
     const radios = document.querySelectorAll('input[name="ayRadio"]');
     radios.forEach(r => { r.checked = (r.value === rec.ay); });
 
-    document.getElementById('inChalani').value      = rec.chalani === '-' ? '' : (rec.chalani || '');
-    document.getElementById('inMiti').value         = rec.miti || '';
-    document.getElementById('inNepalSamvat').value  = rec.ns || '';
-    document.getElementById('inName').value         = rec.name || '';
+    document.getElementById('inChalani').value = rec.chalani === '-' ? '' : (rec.chalani || '');
+    document.getElementById('inMiti').value = rec.miti || '';
+    document.getElementById('inNepalSamvat').value = rec.ns || '';
+    document.getElementById('inName').value = rec.name || '';
 
     // Receiver
     const recRadios = document.getElementsByName('recRadio');
@@ -455,8 +450,8 @@ function editFromDB(id) {
     const chkCitizenship = document.getElementById('chkCitizenship');
     chkCitizenship.checked = rec.hasCit || false;
     toggleCitizenshipSection();
-    document.getElementById('inCitNo').value       = rec.citNo || '';
-    document.getElementById('inCitDate').value     = rec.citDate || '';
+    document.getElementById('inCitNo').value = rec.citNo || '';
+    document.getElementById('inCitDate').value = rec.citDate || '';
     document.getElementById('inCitDistrict').value = rec.citDistrict || '';
 
     // Dates
@@ -474,7 +469,7 @@ function editFromDB(id) {
     document.getElementById('inSignAuthority').value = rec.signAuth || 'नगेन्द्र भण्डारी|वडा अध्यक्ष';
     if (rec.signAuth === 'CUSTOM') {
         document.getElementById('customSignBox').style.display = 'grid';
-        document.getElementById('inCustomSignName').value  = rec.customSignName  || '';
+        document.getElementById('inCustomSignName').value = rec.customSignName || '';
         document.getElementById('inCustomSignTitle').value = rec.customSignTitle || '';
     } else {
         document.getElementById('customSignBox').style.display = 'none';
@@ -531,7 +526,7 @@ function initializeFiscalYear(bsYear, bsMonth) {
 function initializeAutomaticDate() {
     try {
         let nepaliBSDateStr = '';
-        let bsYearVal  = 2083;
+        let bsYearVal = 2083;
         let bsMonthVal = 2;
 
         const converter = window["@sbmdkl/nepali-date-converter"];
@@ -541,30 +536,30 @@ function initializeAutomaticDate() {
         }
         if (converter && typeof converter.adToBs === 'function') {
             const today = new Date();
-            const yyyy  = today.getFullYear();
-            const mm    = String(today.getMonth() + 1).padStart(2, '0');
-            const dd    = String(today.getDate()).padStart(2, '0');
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
             const bsDate = converter.adToBs(`${yyyy}-${mm}-${dd}`);
 
             let bsDayVal = 1;
             if (typeof bsDate === 'string') {
                 const parts = bsDate.split(/[-/]/);
-                bsYearVal  = parseInt(parts[0], 10);
+                bsYearVal = parseInt(parts[0], 10);
                 bsMonthVal = parseInt(parts[1], 10);
-                bsDayVal   = parseInt(parts[2], 10);
+                bsDayVal = parseInt(parts[2], 10);
             } else if (bsDate && typeof bsDate === 'object') {
-                bsYearVal  = bsDate.bsYear  || bsDate.year  || 2083;
+                bsYearVal = bsDate.bsYear || bsDate.year || 2083;
                 bsMonthVal = bsDate.bsMonth || bsDate.month || 2;
-                bsDayVal   = bsDate.bsDay   || bsDate.day   || 1;
+                bsDayVal = bsDate.bsDay || bsDate.day || 1;
             }
             const bsM = String(bsMonthVal).padStart(2, '0');
             const bsD = String(bsDayVal).padStart(2, '0');
             nepaliBSDateStr = toNepaliDigit(`${bsYearVal}/${bsM}/${bsD}`);
         } else {
             const today = new Date();
-            const adYear  = today.getFullYear();
+            const adYear = today.getFullYear();
             const adMonth = today.getMonth() + 1;
-            const adDay   = today.getDate();
+            const adDay = today.getDate();
             let bsY = adYear + 57;
             let bsM = 1;
             if (adMonth === 1) { bsM = adDay >= 15 ? 10 : 9; bsY = adYear + 56; }
@@ -579,7 +574,7 @@ function initializeAutomaticDate() {
             else if (adMonth === 10) { bsM = adDay >= 18 ? 7 : 6; }
             else if (adMonth === 11) { bsM = adDay >= 17 ? 8 : 7; }
             else if (adMonth === 12) { bsM = adDay >= 16 ? 9 : 8; }
-            bsYearVal  = bsY;
+            bsYearVal = bsY;
             bsMonthVal = bsM;
             let bsD = adDay >= 16 ? adDay - 15 : adDay + 16;
             if (bsD > 32) bsD = 30;
@@ -590,7 +585,7 @@ function initializeAutomaticDate() {
 
         initializeFiscalYear(bsYearVal, bsMonthVal);
 
-        const today  = new Date();
+        const today = new Date();
         const nsYear = getNepalSambatYear(today);
 
         const inMiti = document.getElementById('inMiti');
@@ -648,7 +643,7 @@ window.onload = function () {
     updateDoc();
 };
 
-window.addEventListener('templateInjected', function() {
+window.addEventListener('templateInjected', function () {
     initializeAutomaticDate();
 });
 

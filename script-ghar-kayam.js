@@ -3,18 +3,9 @@
 //  घर कायम सिफारिस — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db  = firebase.firestore();
 
 let globalDatabase = [];
@@ -208,19 +199,20 @@ function updateDoc() {
     if (rows.length === 0) {
         tbody.innerHTML = `<tr><td>१.</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
     } else {
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
         rows.forEach((row, idx) => {
             const wadaCell = row.sabikWada || row.halWada
-                ? `साविक ${row.sabikWada || '...'}<br>हाल ${row.halWada || '...'}`
+                ? `साविक ${esc(row.sabikWada || '...')}<br>हाल ${esc(row.halWada || '...')}`
                 : '';
             tbody.insertAdjacentHTML('beforeend', `
                 <tr>
                     <td>${toNepaliDigit(idx + 1)}.</td>
                     <td style="text-align:left;">${wadaCell}</td>
-                    <td>${row.kitta || ''}</td>
-                    <td>${row.sit || ''}</td>
-                    <td>${row.area || ''}</td>
-                    <td style="text-align:left;">${row.gharType || ''}</td>
-                    <td>${row.totalArea || ''}</td>
+                    <td>${esc(row.kitta || '')}</td>
+                    <td>${esc(row.sit || '')}</td>
+                    <td>${esc(row.area || '')}</td>
+                    <td style="text-align:left;">${esc(row.gharType || '')}</td>
+                    <td>${esc(row.totalArea || '')}</td>
                 </tr>
             `);
         });
@@ -347,19 +339,21 @@ function renderDatabaseTable() {
             if (!targetText.includes(search) && !targetNep.includes(searchNep) && !targetEng.includes(searchEng)) return;
         }
         counter++;
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         tbody.insertAdjacentHTML('beforeend', `
             <tr>
                 <td><b>${toNepaliDigit(counter)}</b></td>
-                <td><b>${rec.name || '-'}</b></td>
-                <td><span style="color:#2b6cb0; font-weight:bold;">${rec.subject || 'घर कायम सिफारिस'}</span></td>
+                <td><b>${esc(rec.name || '-')}</b></td>
+                <td><span style="color:#2b6cb0; font-weight:bold;">${esc(rec.subject || 'घर कायम सिफारिस')}</span></td>
                 <td>
-                    ${rec.miti || '-'}
-                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : ''}
+                    ${esc(rec.miti || '-')}
+                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : ''}
                 </td>
                 <td>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')">📝</button>
-                        <button class="btn-action btn-del-db"  onclick="deleteFromDB('${rec.id}')">❌</button>
+                        <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)">📝</button>
+                        <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)">❌</button>
                     </div>
                 </td>
             </tr>

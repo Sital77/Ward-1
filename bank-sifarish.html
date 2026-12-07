@@ -395,6 +395,8 @@
 </head>
 
 <body>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="auth.js?v=2.3"></script>
 
     <!-- ══════════════ INPUT PANEL ══════════════ -->
@@ -893,15 +895,10 @@
         </div><!-- /a4-page -->
     </div><!-- /preview-panel -->
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
     <script src="font-settings.js?v=2.1"></script>
     
@@ -909,16 +906,9 @@
         // ══════════════════════════════════════════════════════
         //  Firebase Firestore Configuration & Initialization
         // ══════════════════════════════════════════════════════
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-        const app = firebase.initializeApp(firebaseConfig);
+        const app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(firebaseConfig);
         const db  = firebase.firestore();
 
         let globalDatabase = [];
@@ -2135,12 +2125,13 @@
                 const citDate = document.getElementById('inApplicantCitDate').value.trim();
                 const citDist = document.getElementById('inCitDistrict').value.trim();
 
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
                 let citInfoStr = "";
                 if (citNo || citDate || citDist) {
                     const citParts = [];
-                    if (citNo) citParts.push(`ना.प्र.नं: ${citNo}`);
-                    if (citDate) citParts.push(`जारी मिति: ${citDate}`);
-                    if (citDist) citParts.push(`जारी जिल्ला: ${citDist}`);
+                    if (citNo) citParts.push(`ना.प्र.नं: ${esc(citNo)}`);
+                    if (citDate) citParts.push(`जारी मिति: ${esc(citDate)}`);
+                    if (citDist) citParts.push(`जारी जिल्ला: ${esc(citDist)}`);
                     citInfoStr = ` (${citParts.join(', ')})`;
                 }
 
@@ -2179,7 +2170,7 @@
                 const deceasedCitNo = getDisplayCitNo(document.getElementById('inDeceasedCitNo').value);
 
                 bodyTextEl.innerHTML = `
-                    प्रस्तुत विषयमा जिल्ला ${appDist} ${appPalika} वडा नं.${appWada} मा बसोबास गर्ने <span style="font-weight:bold;">${applicantName}</span>${citInfoStr}ले दिनुभएको माग निवेदन अनुसार निजको <span style="font-weight:bold;">${relation}</span> <span style="font-weight:bold;">${deceasedName}</span>को मिति: <span style="font-weight:bold;">${deathDate}</span> गते मृत्यु भएको हुँदा निजको ${recName} ${recOffice}मा रहेको सामाजिक सुरक्षा ही.नं. <span style="font-weight:bold;">${deceasedAccNo}</span> खातामा रहेको मौजुदा रकम निजको नजिकको हकदार <span style="font-weight:bold;">${heirRelation}</span> <span style="font-weight:bold;">${applicantName}</span>${citInfoStr}लाई निकासा गरी उक्त बैंक खाता बन्द गरिदिन बैंकलाई आवश्यक सिफारिस गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
+                    प्रस्तुत विषयमा जिल्ला ${esc(appDist)} ${esc(appPalika)} वडा नं.${esc(appWada)} मा बसोबास गर्ने <span style="font-weight:bold;">${esc(applicantName)}</span>${citInfoStr}ले दिनुभएको माग निवेदन अनुसार निजको <span style="font-weight:bold;">${esc(relation)}</span> <span style="font-weight:bold;">${esc(deceasedName)}</span>को मिति: <span style="font-weight:bold;">${esc(deathDate)}</span> गते मृत्यु भएको हुँदा निजको ${esc(recName)} ${esc(recOffice)}मा रहेको सामाजिक सुरक्षा ही.नं. <span style="font-weight:bold;">${esc(deceasedAccNo)}</span> खातामा रहेको मौजुदा रकम निजको नजिकको हकदार <span style="font-weight:bold;">${esc(heirRelation)}</span> <span style="font-weight:bold;">${esc(applicantName)}</span>${citInfoStr}लाई निकासा गरी उक्त बैंक खाता बन्द गरिदिन बैंकलाई आवश्यक सिफारिस गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
                 `;
 
                 document.getElementById('tapasilHeaderBlock').innerText = "मृतक तथा हकदारको विवरण :";
@@ -2187,27 +2178,27 @@
                     <div class="detail-line">
                         <span class="detail-label">मृतकको नाम, थर</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${deceasedName}</b></span>
+                        <span class="detail-val"><b>${esc(deceasedName)}</b></span>
                     </div>
                     <div class="detail-line">
                         <span class="detail-label">व्यक्तिगत परिचय पत्र नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${deceasedNid}</b></span>
+                        <span class="detail-val"><b>${esc(deceasedNid)}</b></span>
                     </div>
                     <div class="detail-line">
                         <span class="detail-label">नागरिकता नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${deceasedCitNo}</b></span>
+                        <span class="detail-val"><b>${esc(deceasedCitNo)}</b></span>
                     </div>
                     <div class="detail-line">
                         <span class="detail-label">बन्द गरिने बैंक खाता नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${deceasedAccNo}</b></span>
+                        <span class="detail-val"><b>${esc(deceasedAccNo)}</b></span>
                     </div>
                     <div class="detail-line">
                         <span class="detail-label">नजिकको हकदार</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${applicantName} (${heirRelation})</b></span>
+                        <span class="detail-val"><b>${esc(applicantName)} (${esc(heirRelation)})</b></span>
                     </div>
                 `;
 
@@ -2222,11 +2213,12 @@
                 const citNo = getDisplayCitNo(document.getElementById('inCitNo').value, '');
                 const citDist = document.getElementById('inCitDistrict').value.trim();
 
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
                 let citInfoStr = "";
                 if (citNo || citDist) {
                     const citParts = [];
-                    if (citNo) citParts.push(`ना.प्र.नं.${citNo}`);
-                    if (citDist) citParts.push(`जारी जिल्ला: ${citDist}`);
+                    if (citNo) citParts.push(`ना.प्र.नं.${esc(citNo)}`);
+                    if (citDist) citParts.push(`जारी जिल्ला: ${esc(citDist)}`);
                     citInfoStr = ` (${citParts.join(', ')})`;
                 }
 
@@ -2258,7 +2250,7 @@
                 const childBeneficiaryId = (document.getElementById('inChildBeneficiaryId') || {}).value ? document.getElementById('inChildBeneficiaryId').value.trim() : '';
 
                 bodyTextEl.innerHTML = `
-                    प्रस्तुत विषयमा जिल्ला ${appDist} ${appPalika} वडा नं.${appWada} मा बसोबास गर्ने <span style="font-weight:bold;">${applicantName}</span>${citInfoStr}ले दिनुभएको माग निवेदन अनुसार निजको <span style="font-weight:bold;">${childRelation}</span> <span style="font-weight:bold;">${childName}</span>ले <span style="font-weight:bold;">${targetGroup}</span> अन्तर्गत सामाजिक सुरक्षा भत्ता प्राप्त गरिरहनुभएको र हाल निजको सामाजिक सुरक्षा अन्तर्गत ${targetGroup}ले प्राप्त गर्ने भत्ताको उमेर सीमा पूरा भएको हुँदा निजको ${recName} ${recOffice}मा रहेको सामाजिक सुरक्षा ही.नं.<span style="font-weight:bold;">${childAccNo}</span> खातामा रहेको मौजुदा रकम निजको नजिकको हकदार <span style="font-weight:bold;">${guardianRel}</span> <span style="font-weight:bold;">${applicantName}</span>${citInfoStr}लाई निकासा गरी उक्त बैंक खाता बन्द गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
+                    प्रस्तुत विषयमा जिल्ला ${esc(appDist)} ${esc(appPalika)} वडा नं.${esc(appWada)} मा बसोबास गर्ने <span style="font-weight:bold;">${esc(applicantName)}</span>${citInfoStr}ले दिनुभएको माग निवेदन अनुसार निजको <span style="font-weight:bold;">${esc(childRelation)}</span> <span style="font-weight:bold;">${esc(childName)}</span>ले <span style="font-weight:bold;">${esc(targetGroup)}</span> अन्तर्गत सामाजिक सुरक्षा भत्ता प्राप्त गरिरहनुभएको र हाल निजको सामाजिक सुरक्षा अन्तर्गत ${esc(targetGroup)}ले प्राप्त गर्ने भत्ताको उमेर सीमा पूरा भएको हुँदा निजको ${esc(recName)} ${esc(recOffice)}मा रहेको सामाजिक सुरक्षा ही.नं.<span style="font-weight:bold;">${esc(childAccNo)}</span> खातामा रहेको मौजुदा रकम निजको नजिकको हकदार <span style="font-weight:bold;">${esc(guardianRel)}</span> <span style="font-weight:bold;">${esc(applicantName)}</span>${citInfoStr}लाई निकासा गरी उक्त बैंक खाता बन्द गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
                 `;
 
                 document.getElementById('tapasilHeaderBlock').innerText = "लाभग्राहीको विवरण :";
@@ -2266,13 +2258,13 @@
                     <div class="detail-line">
                         <span class="detail-label">लाभग्राही (बालबालिका) को नाम</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${childName}</b></span>
+                        <span class="detail-val"><b>${esc(childName)}</b></span>
                     </div>
                     ${childBeneficiaryId ? `
                     <div class="detail-line">
                         <span class="detail-label">व्यक्तिगत परिचय पत्र नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val"><b>${childBeneficiaryId}</b></span>
+                        <span class="detail-val"><b>${esc(childBeneficiaryId)}</b></span>
                     </div>` : ''}
                     <div class="detail-line">
                         <span class="detail-label">बन्द गरिने बैंक खाता नं.</span>
@@ -2310,12 +2302,13 @@
                 const fiscalYear = getFiscalYear();
                 const trimester  = getSelectedTrimester();
 
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
                 bodyTextEl.innerHTML = `
-                    प्रस्तुत विषयमा जिल्ला ${appDist} ${appPalika} वडा नं.${appWada} मा बसोबास गर्ने
-                    <span id="lblName" style="font-weight:bold;">${name}</span>को
-                    लक्षित समूह <span id="lblTargetGroup" style="font-weight:bold;">${targetGroupPossessive}</span>
-                    आ.व. <span id="lblFiscalYear" style="font-weight:bold;">${fiscalYear ? fiscalYear : '.................'}</span> को
-                    <span id="lblTrimester" style="font-weight:bold;">${trimester ? trimester : '..................'}</span>बाट सामाजिक सुरक्षा भत्ता प्राप्त गर्न योग्य हुनुभएको हुँदा निजले सामाजिक सुरक्षा भत्ता बापतको रकम प्राप्त गर्न बैँक खाता खोल्न आवश्यक रहेको हुँदा तहाँ कार्यालयको नियमानुसार बैँक खाता खोलिदिनुहुन सिफारिसका साथ अनुरोध छ ।
+                    प्रस्तुत विषयमा जिल्ला ${esc(appDist)} ${esc(appPalika)} वडा नं.${esc(appWada)} मा बसोबास गर्ने
+                    <span id="lblName" style="font-weight:bold;">${esc(name)}</span>को
+                    लक्षित समूह <span id="lblTargetGroup" style="font-weight:bold;">${esc(targetGroupPossessive)}</span>
+                    आ.व. <span id="lblFiscalYear" style="font-weight:bold;">${esc(fiscalYear ? fiscalYear : '.................')}</span> को
+                    <span id="lblTrimester" style="font-weight:bold;">${esc(trimester ? trimester : '..................')}</span>बाट सामाजिक सुरक्षा भत्ता प्राप्त गर्न योग्य हुनुभएको हुँदा निजले सामाजिक सुरक्षा भत्ता बापतको रकम प्राप्त गर्न बैँक खाता खोल्न आवश्यक रहेको हुँदा तहाँ कार्यालयको नियमानुसार बैँक खाता खोलिदिनुहुन सिफारिसका साथ अनुरोध छ ।
                 `;
 
                 const chkChildEl = document.getElementById('chkIsChild');
@@ -2359,45 +2352,45 @@
                     <div class="detail-line" id="rowTapasilName">
                         <span class="detail-label">लाभग्राहीको नाम, थर</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilName">${name}</span>
+                        <span class="detail-val" id="lblTapasilName">${esc(name)}</span>
                     </div>
                     <div class="detail-line" id="rowTapasilAddress">
                         <span class="detail-label">ठेगाना</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val">${appPalika} वडा नं. ${appWada}, ${appDist}</span>
+                        <span class="detail-val">${esc(appPalika)} वडा नं. ${esc(appWada)}, ${esc(appDist)}</span>
                     </div>
                     <div class="detail-line" id="rowTapasilGroup">
                         <span class="detail-label">लक्षित समूह</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilGroup">${targetGroup}</span>
+                        <span class="detail-val" id="lblTapasilGroup">${esc(targetGroup)}</span>
                     </div>
                     <div class="detail-line" id="rowTapasilCitNo">
                         <span class="detail-label" id="lblTapasilCitLabel">${isChild ? "जन्म दर्ता नं." : "नागरिकता नं."}</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilCitNo">${citString ? citString : '..................'}</span>
+                        <span class="detail-val" id="lblTapasilCitNo">${esc(citString ? citString : '..................')}</span>
                     </div>
                     ${nid.trim() ? `
                     <div class="detail-line" id="rowTapasilNid">
                         <span class="detail-label">राष्ट्रिय परिचयपत्र नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilNid">${nid.trim()}</span>
+                        <span class="detail-val" id="lblTapasilNid">${esc(nid.trim())}</span>
                     </div>` : ''}
                     ${cardNo.trim() ? `
                     <div class="detail-line" id="rowTapasilCardNo">
                         <span class="detail-label">सामाजिक सुरक्षा परिचयपत्र नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilCardNo">${cardNo.trim()}</span>
+                        <span class="detail-val" id="lblTapasilCardNo">${esc(cardNo.trim())}</span>
                     </div>` : ''}
                     ${isChild ? `
                     <div class="detail-line" id="rowTapasilGuardianName">
                         <span class="detail-label" id="lblTapasilGuardianNameLabel">संरक्षकको नाम, थर</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilGuardianName">${guardianNameDisplay ? guardianNameDisplay : '..................'}</span>
+                        <span class="detail-val" id="lblTapasilGuardianName">${esc(guardianNameDisplay ? guardianNameDisplay : '..................')}</span>
                     </div>
                     <div class="detail-line" id="rowTapasilGuardianCitNo">
                         <span class="detail-label" id="lblTapasilGuardianCitLabel">संरक्षकको ना.प्र.नं.</span>
                         <span class="detail-sep">:</span>
-                        <span class="detail-val" id="lblTapasilGuardianCitNo">${guardianCitString ? guardianCitString : '..................'}</span>
+                        <span class="detail-val" id="lblTapasilGuardianCitNo">${esc(guardianCitString ? guardianCitString : '..................')}</span>
                     </div>` : ''}
                 `;
             }
@@ -2614,27 +2607,29 @@
                 counter++;
                 const isDeceased   = rec.sifarishMode === 'CLOSE_ACCOUNT_DECEASED';
                 const isChildClose = rec.sifarishMode === 'CLOSE_ACCOUNT_CHILD';
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
                 let desc = '';
                 if (isDeceased) {
-                    desc = `<span style="color:#e53e3e; font-weight:bold;">⚰️ खाता बन्द (${rec.deceasedName || 'मृतक'})</span>`;
+                    desc = `<span style="color:#e53e3e; font-weight:bold;">⚰️ खाता बन्द (${esc(rec.deceasedName || 'मृतक')})</span>`;
                 } else if (isChildClose) {
-                    desc = `<span style="color:#dd6b20; font-weight:bold;">👶 बालबालिका खाता बन्द (${rec.childBeneficiaryName || 'लाभग्राही'})</span>`;
+                    desc = `<span style="color:#dd6b20; font-weight:bold;">👶 बालबालिका खाता बन्द (${esc(rec.childBeneficiaryName || 'लाभग्राही')})</span>`;
                 } else if (rec.isChild) {
-                    desc = `<span style="color:#319795; font-weight:bold;">👶 बालबालिका (${rec.guardianName ? 'संरक्षक: ' + rec.guardianName : (rec.targetGroup || 'सा.सु.')})</span>`;
+                    desc = `<span style="color:#319795; font-weight:bold;">👶 बालबालिका (${rec.guardianName ? 'संरक्षक: ' + esc(rec.guardianName) : esc(rec.targetGroup || 'सा.सु.')})</span>`;
                 } else {
-                    desc = `<span style="color:#2b6cb0; font-weight:bold;">🏦 खाता खोल्ने (${rec.targetGroup || 'सा.सु.'})</span>`;
+                    desc = `<span style="color:#2b6cb0; font-weight:bold;">🏦 खाता खोल्ने (${esc(rec.targetGroup || 'सा.सु.')})</span>`;
                 }
 
+                const safeId = esc(rec.id);
                 tbody.insertAdjacentHTML('beforeend', `
                     <tr>
                         <td><b>${toNepaliDigit(counter)}</b></td>
-                        <td><b>${rec.name || '-'}</b></td>
+                        <td><b>${esc(rec.name || '-')}</b></td>
                         <td>${desc}</td>
-                        <td>${rec.miti || '-'}</td>
+                        <td>${esc(rec.miti || '-')}</td>
                         <td>
                             <div style="display:flex; gap:4px;">
-                                <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0;">📝</button>
-                                <button class="btn-action btn-del-db"  onclick="deleteFromDB('${rec.id}')" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0; background: #e53e3e;">❌</button>
+                                <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0;">📝</button>
+                                <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0; background: #e53e3e;">❌</button>
                             </div>
                         </td>
                     </tr>

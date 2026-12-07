@@ -17,10 +17,31 @@ import time
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-EXCEL_DIR = "excel data"
+EXCEL_DIR = os.environ.get("BENEFICIARY_EXCEL_DIR", "Excel data")
 COLLECTION_NAME = "socialSecurityBeneficiaries"
-FIREBASE_API_KEY = "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4"
-FIREBASE_PROJECT_ID = "gauradaha-ward1"
+
+
+def load_local_env(env_path=".env"):
+    """Load key=value pairs from a local .env file without overwriting existing env vars."""
+    if not os.path.exists(env_path):
+        return
+    with open(env_path, "r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+
+
+load_local_env()
+FIREBASE_API_KEY = os.environ.get("FIREBASE_API_KEY", "").strip()
+FIREBASE_PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
+FIREBASE_ADMIN_EMAIL = os.environ.get("FIREBASE_ADMIN_EMAIL", "").strip()
+FIREBASE_ADMIN_PASSWORD = os.environ.get("FIREBASE_ADMIN_PASSWORD", "").strip()
 
 def locate_excel_file():
     if not os.path.exists(EXCEL_DIR):
@@ -117,10 +138,19 @@ def parse_excel_records(filepath):
     return stats, records
 
 def get_auth_token():
-    url = f"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={FIREBASE_API_KEY}"
+    if not all([FIREBASE_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_ADMIN_EMAIL, FIREBASE_ADMIN_PASSWORD]):
+        raise RuntimeError(
+            "Missing environment configuration. Set FIREBASE_API_KEY, FIREBASE_PROJECT_ID, "
+            "FIREBASE_ADMIN_EMAIL, and FIREBASE_ADMIN_PASSWORD in .env or environment variables."
+        )
+    url = f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={FIREBASE_API_KEY}"
     req = urllib.request.Request(
         url,
-        data=json.dumps({"returnSecureToken": True}).encode('utf-8'),
+        data=json.dumps({
+            "email": FIREBASE_ADMIN_EMAIL,
+            "password": FIREBASE_ADMIN_PASSWORD,
+            "returnSecureToken": True
+        }).encode('utf-8'),
         headers={'Content-Type': 'application/json'}
     )
     with urllib.request.urlopen(req) as resp:

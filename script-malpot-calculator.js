@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
             initCategoryDropdown();
         })
         .catch(err => {
-            console.log("Using default fallback rates data:", err);
+            if (window.APP_DEBUG) console.log("Using default fallback rates data:", err);
             initCategoryDropdown();
         });
 
@@ -511,17 +511,18 @@ function renderKittaTable() {
         grandDhur += kitta.totalDhur;
         grandSqm += parseFloat(kitta.totalSqm);
 
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><strong>${toNepaliDigit(idx + 1)}</strong></td>
             <td><strong>वडा ${toNepaliDigit(kitta.ward)}</strong></td>
             <td>
-                <div style="font-weight:700; font-size:0.92rem;">${kitta.categoryName}</div>
-                <div style="font-size:0.82rem; color:var(--text-muted);">${kitta.subCatId} (${kitta.subCatDesc})</div>
+                <div style="font-weight:700; font-size:0.92rem;">${esc(kitta.categoryName)}</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">${esc(kitta.subCatId)} (${esc(kitta.subCatDesc)})</div>
             </td>
             <td>
-                <div style="font-weight:800; color:var(--primary);">${toNepaliDigit(kitta.totalSqm)} m²</div>
-                <div style="font-size:0.82rem; color:var(--secondary); font-weight:700;">${kitta.bkdString} (${toNepaliDigit(kitta.totalDhur.toFixed(1))} धुर)</div>
+                <div style="font-weight:800; color:var(--primary);">${esc(toNepaliDigit(kitta.totalSqm))} m²</div>
+                <div style="font-size:0.82rem; color:var(--secondary); font-weight:700;">${esc(kitta.bkdString)} (${toNepaliDigit(kitta.totalDhur.toFixed(1))} धुर)</div>
             </td>
             <td>
                 <strong style="color:var(--accent); font-size:1.05rem;">रु. ${formatCurrency(kitta.parcelTax)}</strong>
@@ -644,17 +645,18 @@ function printReceipt() {
     kittaList.forEach((kitta, idx) => {
         totalTax += kitta.parcelTax;
 
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td style="text-align:center;">${toNepaliDigit(idx + 1)}</td>
             <td style="text-align:center;">वडा ${toNepaliDigit(kitta.ward)}</td>
             <td>
-                <div>${kitta.categoryName}</div>
-                <div style="font-size:0.85rem; color:#444;">${kitta.subCatId} - ${kitta.subCatDesc}</div>
+                <div>${esc(kitta.categoryName)}</div>
+                <div style="font-size:0.85rem; color:#444;">${esc(kitta.subCatId)} - ${esc(kitta.subCatDesc)}</div>
             </td>
             <td>
-                <strong>${toNepaliDigit(kitta.totalSqm)} m²</strong>
-                <div style="font-size:0.85rem;">(${kitta.bkdString} / ${toNepaliDigit(kitta.totalDhur.toFixed(1))} धुर)</div>
+                <strong>${esc(toNepaliDigit(kitta.totalSqm))} m²</strong>
+                <div style="font-size:0.85rem;">(${esc(kitta.bkdString)} / ${toNepaliDigit(kitta.totalDhur.toFixed(1))} धुर)</div>
             </td>
             <td style="text-align:right;"><strong>रु. ${formatCurrency(kitta.parcelTax)}</strong></td>
         `;

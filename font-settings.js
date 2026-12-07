@@ -154,14 +154,7 @@
     })();
 
     let db;
-    const firebaseConfig = {
-        apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-        authDomain: "gauradaha-ward1.firebaseapp.com",
-        projectId: "gauradaha-ward1",
-        storageBucket: "gauradaha-ward1.firebasestorage.app",
-        messagingSenderId: "905617778132",
-        appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-    };
+    const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
     // Collection map for checking duplicate citizens
     const collectionMap = {
@@ -188,7 +181,8 @@
         'lalpurja-samsodhan': { collection: 'lalpurjaSamsodhanRecords', title: 'लालपूर्जा / स्रेस्ता विवरण संशोधन सिफारिस' },
         'nabalak-parichayapatra': { collection: 'nabalakRecords', title: 'नाबालक परिचय पत्र सिफारिस' },
         'yojana-samjhauta': { collection: 'yojanaSamjhautaRecords', title: 'योजना सम्झौता सिफारिस' },
-        'chhatrabritti-sifarish': { collection: 'chhatrabrittiRecords', title: 'छात्रवृत्ति सिफारिस' }
+        'chhatrabritti-sifarish': { collection: 'chhatrabrittiRecords', title: 'छात्रवृत्ति सिफारिस' },
+        'poshan-bhatta-sifarish': { collection: 'poshanBhattaRecords', title: 'पोषण भत्ता सिफारिस' }
     };
 
     // Intercept firebase initializeApp to prevent duplicate app errors
@@ -203,16 +197,10 @@
 
                 const tryAuth = async (user) => {
                     clearTimeout(authReadyTimeout);
-                    if (user) {
+                    // Require verified non-anonymous Firebase auth; never auto-provision anonymous sessions
+                    if (user && !user.isAnonymous) {
                         resolve();
                         return;
-                    }
-                    try {
-                        await firebase.auth().signInAnonymously();
-                        resolve();
-                        return;
-                    } catch (e1) {
-
                     }
                     resolve();
                 };
@@ -262,17 +250,12 @@
                 };
             }
 
-            // Helper to guarantee valid Firebase Auth session and handle permission-denied gracefully
+            // Verify active non-anonymous Firebase Auth session before write (never escalate via anonymous auth)
             const ensureAuthBeforeWrite = async () => {
                 if (typeof firebase !== 'undefined' && firebase.auth) {
-                    let user = firebase.auth().currentUser;
-                    if (!user) {
-                        try {
-                            const cred = await firebase.auth().signInAnonymously();
-                            user = cred.user;
-                        } catch (e1) {
-
-                        }
+                    const user = firebase.auth().currentUser;
+                    if (!user || user.isAnonymous) {
+                        if (window.APP_DEBUG) console.warn('[FontSettings] Non-anonymous Firebase auth required for write.');
                     }
                 }
             };
@@ -283,27 +266,12 @@
                     return await origFn.apply(context, args);
                 } catch (e) {
                     if (e && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
-                        let retried = false;
-                        if (typeof firebase !== 'undefined' && firebase.auth && !firebase.auth().currentUser) {
-                            try {
-                                await firebase.auth().signInAnonymously();
-                                if (firebase.auth().currentUser) { retried = true; }
-                            } catch (err) {
-
-                            }
-                        }
-                        if (retried) {
-                            try { return await origFn.apply(context, args); } catch (e2) { e = e2; }
-                        }
-                    }
-
-                    if (e && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
                         e.handledByAuthGuard = true;
                         const user = typeof firebase !== 'undefined' && firebase.auth ? firebase.auth().currentUser : null;
-                        if (!user) {
-                            alert("⚠️ Firebase Security Rules ले डाटा सुरक्षित/हटाउन अनुमति दिएन! (request.auth != null नियम लागू छ)।\n\nतपाईं हाल Firebase मा लग-इन हुनुहुन्न वा सेसन समाप्त भएको छ। कृपया लग-इन पेज (login.html) मा गएर वडाको इमेल र पासवर्ड राखेर लग-इन गर्नुहोस्।");
+                        if (!user || user.isAnonymous) {
+                            alert("⚠️ Firebase Security Rules ले डाटा सुरक्षित/हटाउन अनुमति दिएन! (प्रमाणीकरण आवश्यक छ)।\n\nकृपया लग-इन पेज (login.html) मा गएर आधिकारिक खाताबाट लग-इन गर्नुहोस्।");
                         } else {
-                            alert("⚠️ Firebase Security Rules ले हालको खाता (" + (user.email || 'User') + ") लाई डाटा सुरक्षित/हटाउन अनुमति दिएन।");
+                            alert("⚠️ हालको खातालाई यो अभिलेख परिमार्जन गर्ने अनुमति छैन।");
                         }
                     }
                     throw e;
@@ -411,10 +379,16 @@
     else if (path.includes('aamdani-pramanit.html')) templateId = 'aamdani-pramanit';
     else if (path.includes('bargikaran-sifarish.html')) templateId = 'bargikaran-sifarish';
     else if (path.includes('chhatrabritti-sifarish.html')) templateId = 'chhatrabritti-sifarish';
+    else if (path.includes('poshan-bhatta-sifarish')) templateId = 'poshan-bhatta-sifarish';
     else if (path.includes('lalpurja-samsodhan.html')) templateId = 'lalpurja-samsodhan';
     else if (path.includes('dynamic-sifarish.html')) {
         templateId = new URLSearchParams(window.location.search).get('id') || '';
         isDynamic = true;
+    } else {
+        const metaTidEl = document.querySelector('meta[name="sifarish-template-id"]');
+        if (metaTidEl && metaTidEl.getAttribute('content')) {
+            templateId = metaTidEl.getAttribute('content').trim();
+        }
     }
 
     // Set up a promise to block window.onload execution until the database template loads
@@ -445,7 +419,7 @@
     }
 
     // Dedicated/fixed-layout modules manage their own HTML directly without Firestore template injection
-    const skipTemplateLoad = (templateId === 'yojana-bank-sifarish' || templateId === 'bank-sifarish' || templateId === 'surakshya-bhatta-sifarish' || templateId === 'surakshya-sanrakshak-test' || templateId === 'yojana-tippani' || templateId === 'nabalak-parichayapatra' || templateId === 'chhatrabritti-sifarish' || templateId === 'lalpurja-samsodhan');
+    const skipTemplateLoad = (templateId === 'yojana-bank-sifarish' || templateId === 'bank-sifarish' || templateId === 'surakshya-bhatta-sifarish' || templateId === 'surakshya-sanrakshak-test' || templateId === 'yojana-tippani' || templateId === 'nabalak-parichayapatra' || templateId === 'chhatrabritti-sifarish' || templateId === 'lalpurja-samsodhan' || templateId === 'poshan-bhatta-sifarish');
 
     if (templateId && !isDynamic && !skipTemplateLoad) {
         // Intercept window.onload assigner
@@ -548,9 +522,10 @@
             redLine.nextSibling.remove();
         }
 
-        // Insert new database-managed HTML elements
+        // Insert new database-managed HTML elements safely (sanitized against Stored XSS)
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = htmlContent;
+        const safeHtml = (typeof window.sanitizeSafeHtml === 'function') ? window.sanitizeSafeHtml(htmlContent) : htmlContent;
+        tempDiv.innerHTML = safeHtml;
         if (!tempDiv.querySelector('#lblReceiverAddress') && !tempDiv.querySelector('#receiverAddressContainer')) {
             const firstChild = tempDiv.firstElementChild;
             if (firstChild) {
@@ -756,6 +731,7 @@
         // Page-specific signature configurations
         const isAbhilekh = templateId === 'abhilekh-pramanit';
         const isBankSifarish = templateId === 'bank-sifarish';
+        const isPoshanSifarish = templateId === 'poshan-bhatta-sifarish';
 
         let customSigList = null;
         try {
@@ -791,12 +767,36 @@
             if (isAbhilekh) filterCat = 'abhilekh-pramanit';
             else if (isBankSifarish) filterCat = 'bank-sifarish';
 
-            const matched = customSigList.filter(s => s.ward === ward && (s.category === filterCat || s.category === 'default' || !s.category));
+            const matched = customSigList.filter(s => {
+                if (s.ward !== ward) return false;
+                if (isPoshanSifarish) {
+                    return s.category === 'poshan-bhatta-sifarish' || s.category === 'bank-sifarish' || s.category === 'default' || !s.category;
+                }
+                return s.category === filterCat || s.category === 'default' || !s.category;
+            });
             if (matched.length > 0) {
-                wardSigns = matched.map(m => ({
-                    value: `${m.name}|${m.title}`,
-                    text: `${m.title} - ${m.name}`
-                }));
+                const seenSig = new Set();
+                matched.forEach(m => {
+                    const val = `${m.name}|${m.title}`;
+                    if (!seenSig.has(val)) {
+                        seenSig.add(val);
+                        wardSigns.push({
+                            value: val,
+                            text: `${m.title} - ${m.name}`
+                        });
+                    }
+                });
+                if (isPoshanSifarish && !wardSigns.some(s => s.value.includes('|वडा सचिव'))) {
+                    let secName = (ward === '1') ? 'अनिता अधिकारी' : ((ward === '3') ? 'मेनुका बस्नेत' : '');
+                    if (!secName && window.MultiWard && typeof window.MultiWard.getWardProfile === 'function') {
+                        const prof = window.MultiWard.getWardProfile(ward);
+                        if (prof && prof.secretary) secName = prof.secretary;
+                    }
+                    if (secName) {
+                        const secFallback = { value: `${secName}|वडा सचिव`, text: `वडा सचिव - ${secName}` };
+                        wardSigns.splice(Math.min(1, wardSigns.length), 0, secFallback);
+                    }
+                }
             }
         }
 
@@ -844,11 +844,37 @@
                 ]
             };
 
+            // पोषण भत्ता सिफारिस — वडा अध्यक्ष + वडा सचिव दुवै हस्ताक्षर अधिकारी
+            const poshanSignatures = {
+                '1': [
+                    { value: "नगेन्द्र भण्डारी|वडा अध्यक्ष", text: "वडा अध्यक्ष - नगेन्द्र भण्डारी" },
+                    { value: "अनिता अधिकारी|वडा सचिव", text: "वडा सचिव - अनिता अधिकारी" },
+                    { value: "अन्जु निरौला|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - अन्जु निरौला" },
+                    { value: "लक्ष्मीदेवी विश्वकर्मा|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - लक्ष्मीदेवी विश्वकर्मा" },
+                    { value: "केशर बहादुर खवास भुजेल|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - केशर बहादुर खवास भुजेल" },
+                    { value: "जमुन राई|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - जमुन राई" }
+                ],
+                '3': [
+                    { value: "दिलिप कुमार भण्डारी|वडा अध्यक्ष", text: "वडा अध्यक्ष - दिलिप कुमार भण्डारी" },
+                    { value: "मेनुका बस्नेत|वडा सचिव", text: "वडा सचिव - मेनुका बस्नेत" },
+                    { value: "हेमनाथ थापा|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - हेमनाथ थापा" },
+                    { value: "कल्पना अधिकारी|कार्यवाहक वडा अध्यक्ष", text: "कार्यवाहक वडा अध्यक्ष - कल्पना अधिकारी" }
+                ]
+            };
+
             let signatures;
             if (isAbhilekh) signatures = abhilekhSignatures;
             else if (isBankSifarish) signatures = bankSignatures;
+            else if (isPoshanSifarish) signatures = poshanSignatures;
             else signatures = defaultSignatures;
             wardSigns = signatures[ward] || [];
+            if (isPoshanSifarish && wardSigns.length === 0 && window.MultiWard && typeof window.MultiWard.getWardProfile === 'function') {
+                const prof = window.MultiWard.getWardProfile(ward);
+                if (prof) {
+                    if (prof.chairperson) wardSigns.push({ value: `${prof.chairperson}|वडा अध्यक्ष`, text: `वडा अध्यक्ष - ${prof.chairperson}` });
+                    if (prof.secretary) wardSigns.push({ value: `${prof.secretary}|वडा सचिव`, text: `वडा सचिव - ${prof.secretary}` });
+                }
+            }
         }
 
         if (wardSigns && wardSigns.length > 0) {
@@ -871,6 +897,9 @@
             if (blankOpt) select.appendChild(blankOpt);
             if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
                 select.value = prevVal;
+            }
+            if (isPoshanSifarish && typeof window.updateDoc === 'function') {
+                try { window.updateDoc(); } catch (e) {}
             }
         }
     }
@@ -911,7 +940,8 @@
                 'bargikaran-sifarish': 'जग्गा वर्गीकरण सिफारिस',
                 'jaggadhani-pratilipi': 'धनीपूर्जा प्रतिलिपि सिफारिस',
                 'lalpurja-samsodhan': 'लालपूर्जा / स्रेस्ता विवरण संशोधन सिफारिस',
-                'nabalak-parichayapatra': 'नाबालक परिचय पत्र सिफारिस'
+                'nabalak-parichayapatra': 'नाबालक परिचय पत्र सिफारिस',
+                'poshan-bhatta-sifarish': 'पोषण भत्ता सिफारिस'
             };
 
             const categories = {
@@ -936,7 +966,8 @@
                 'bargikaran-sifarish': 'जग्गा सम्बन्धि',
                 'jaggadhani-pratilipi': 'जग्गा सम्बन्धि',
                 'lalpurja-samsodhan': 'जग्गा सम्बन्धि',
-                'nabalak-parichayapatra': 'व्यक्तिगत प्रमाणित'
+                'nabalak-parichayapatra': 'व्यक्तिगत प्रमाणित',
+                'poshan-bhatta-sifarish': 'व्यक्तिगत प्रमाणित'
             };
 
             await db.collection('sifarish_templates').doc(id).set({
@@ -1908,7 +1939,7 @@
                     const ward = localStorage.getItem('sifarish_ward') || '1';
                     badge.style.background = '#e6fffa';
                     badge.style.color = '#234e52';
-                    badge.innerHTML = `📁 वडा नं. ${toNep(ward)} अभिलेख (${curUser})`;
+                    badge.textContent = `📁 वडा नं. ${toNep(ward)} अभिलेख (${curUser})`;
                 }
                 const title = header.querySelector('.modal-title');
                 if (title) title.appendChild(badge);
@@ -1916,12 +1947,12 @@
         }
     }
 
-    // Sanitize UI for operator wada1 (hide Admin links/buttons)
+    // Hide/remove Admin routes & controls for non-admin operators
     function sanitizeOperatorUI() {
-        const curUser = (localStorage.getItem('sifarish_user') || 'wada1').trim().toLowerCase();
-        const isAdmin = typeof isAdminSession === 'function' ? isAdminSession() : (localStorage.getItem('sifarish_admin') === 'true');
-        if (!isAdmin || curUser === 'wada1' || curUser === 'wada3') {
-            const adminEls = document.querySelectorAll('#btnAdminManage, #modalAdminBtn, a[href="admin.html"], a[href*="admin.html"]');
+        const curUser = (localStorage.getItem('sifarish_user') || '').trim().toLowerCase();
+        const isAdmin = typeof isAdminSession === 'function' ? isAdminSession() : false;
+        if (!isAdmin || /^wada[1-9]$|^ward[1-9]$/.test(curUser)) {
+            const adminEls = document.querySelectorAll('#btnAdminManage, #modalAdminBtn, a[href*="admin.html"], a[href*="recycle-bin.html"]');
             adminEls.forEach(el => {
                 el.style.display = 'none';
             });

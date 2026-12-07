@@ -2,9 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 🔒 Security Helpers: Multi-Ward Role & Permission Engine
+    // Reject unauthenticated callers and Firebase Anonymous Auth sessions.
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null &&
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function hasSessionDoc() {
@@ -15,133 +16,210 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/ward_users/$(request.auth.uid));
     }
 
+    function isActiveUserDoc() {
+      return hasSessionDoc() &&
+             (!('active' in getSessionDoc().data) || getSessionDoc().data.active == true) &&
+             (!('isActive' in getSessionDoc().data) || getSessionDoc().data.isActive == true);
+    }
+
     function getSessionWard() {
-      return hasSessionDoc() ? string(getSessionDoc().data.wardNumber) : null;
+      return (hasSessionDoc() && ('wardNumber' in getSessionDoc().data))
+        ? string(getSessionDoc().data.wardNumber)
+        : null;
     }
 
     function isSuperAdmin() {
       return isAuthenticated() && (
         request.auth.token.admin == true ||
-        request.auth.uid == 'admin' ||
         request.auth.token.role == 'super_admin' ||
-        request.auth.token.email == 'adhikarishrital@gmail.com' ||
-        (hasSessionDoc() && getSessionDoc().data.role == 'super_admin')
+        (request.auth.token.email == 'adhikarishrital@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        (isActiveUserDoc() && getSessionDoc().data.role == 'super_admin')
       );
     }
 
-    function isWardUser(wardNum) {
+    function matchesWard(wardVal) {
+      return getSessionWard() != null && string(wardVal) == getSessionWard();
+    }
+
+    function docMatchesUserWard(data) {
+      return (
+        (('ward_id' in data) && matchesWard(data.ward_id)) ||
+        (('createdWard' in data) && matchesWard(data.createdWard))
+      );
+    }
+
+    function isWardOperator(wardNum) {
       return isAuthenticated() && (
         isSuperAdmin() ||
         request.auth.token.ward == string(wardNum) ||
         request.auth.token.ward == wardNum ||
-        getSessionWard() == string(wardNum)
+        (isActiveUserDoc() && getSessionWard() == string(wardNum))
       );
+    }
+
+    function isAllowedSifarishCollection(collectionName) {
+      return collectionName in [
+        'aamdaniPramanitRecords',
+        'abhilekhRecords',
+        'abibahitRecords',
+        'apangataRecords',
+        'bankRecords',
+        'batoPramanitRecords',
+        'bibahaRecords',
+        'charKillaRecords',
+        'chhatrabrittiRecords',
+        'dynamicSifarishRecords',
+        'gharBatoRecords',
+        'gharKayamRecords',
+        'jaggadhaniPoojaRecords',
+        'jaggadhaniPratilipiRecords',
+        'lalpurjaSamsodhanRecords',
+        'nabalakRecords',
+        'nissa_records',
+        'panRecords',
+        'pariwarikRecords',
+        'poshanBhattaRecords',
+        'suchanaTansRecords',
+        'surakshyaBhattaRecords',
+        'surakshyaSanrakshakTestRecords',
+        'yojanaBankRecords',
+        'yojanaSamjhautaRecords',
+        'yojanaTippaniRecords'
+      ];
     }
 
     // Ward users collection:
-    // - Authenticated users can read profiles
-    // - Super Admin can manage all
-    // - Self-registration allowed only if not attempting unauthorized escalation to super_admin
+    // - Never readable across ward users (protects credential hashes/salts and PII).
+    // - Only owner (own uid) or Super Admin may read.
+    // - All writes strictly restricted to Super Admin (prevents self-escalation).
     match /ward_users/{userId} {
-      allow read: if isAuthenticated();
-      allow write: if isSuperAdmin() || (
-        isAuthenticated() && 
-        request.auth.uid == userId && 
-        (!('role' in request.resource.data) || request.resource.data.role != 'super_admin')
-      );
+      allow read: if isSuperAdmin() || (isAuthenticated() && request.auth.uid == userId);
+      allow create, update, delete: if isSuperAdmin();
     }
 
-    // Super Admin & System Configuration
-    // Protected against unauthorized resets once initialized
+    // Super Admin & System Configuration: strictly Super Admin only (no public read/reset)
     match /system_config/{configId} {
-      allow read: if true;
-      allow write: if isSuperAdmin() || (
-        configId == 'super_admin' && 
-        (!exists(/databases/$(database)/documents/system_config/super_admin) || resource.data.isTemporary == true)
-      );
+      allow read, write: if isSuperAdmin();
     }
 
-    // Ward Profiles (Wards 1 through 9 configurations)
+    // Public Ward Profiles (non-secret ward names/numbers for login dropdown)
     match /ward_profiles/{wardId} {
       allow read: if true;
       allow write: if isSuperAdmin();
     }
 
-    // Recommendation Sequence Counters (Independent per Ward)
+    // Recommendation Sequence Counters (scoped to Super Admin or active ward staff)
     match /sifarish_counters/{counterId} {
-      allow read, write: if isAuthenticated();
-    }
-
-    // Audit Logs (Append-only for authenticated staff; reading restricted to Super Admin)
-    match /audit_logs/{logId} {
-      allow create: if isAuthenticated();
-      allow read: if isSuperAdmin();
-      allow update, delete: if false; // Append-only immutable log
-    }
-
-    // System Backups: Authenticated staff can create/read; deletion restricted to Super Admin
-    match /system_backups/{backupId} {
-      allow read, create: if isAuthenticated();
-      allow update, delete: if isSuperAdmin();
-    }
-
-    // Deleted Records Log / Recycle Bin: Viewing and permanent purge restricted to admin
-    match /deleted_records_log/{logId} {
-      allow read: if isSuperAdmin();
-      allow create: if isAuthenticated();
-      allow update, delete: if isSuperAdmin();
-    }
-
-    // Local Area Master Data (Former VDC & Tole data per ward)
-    match /local_area_master/{docId} {
-      allow read: if isAuthenticated();
-      allow write: if isSuperAdmin();
-    }
-
-    // Land Classification Records: Exclusively accessible to Ward 1 and Super Admin
-    match /bargikaranSifarishRecords/{docId} {
-      allow read: if isAuthenticated() && (
-        isSuperAdmin() ||
-        getSessionWard() == '1' ||
-        request.auth.token.ward == '1' ||
-        request.auth.token.ward == 1
-      );
+      allow read: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
       allow create, update: if isAuthenticated() && (
         isSuperAdmin() ||
-        ((getSessionWard() == '1' || request.auth.token.ward == '1') &&
-         (request.resource.data.ward_id == 1 || request.resource.data.createdWard == '1'))
+        (isActiveUserDoc() &&
+         (!('ward_id' in request.resource.data) || matchesWard(request.resource.data.ward_id)) &&
+         (!('createdWard' in request.resource.data) || matchesWard(request.resource.data.createdWard)))
       );
       allow delete: if isSuperAdmin();
     }
 
-    // Recommendation Templates (Letter layouts)
+    // Immutable Audit Logs (append-only for active staff; reads restricted to Super Admin)
+    match /audit_logs/{logId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read: if isSuperAdmin();
+      allow update, delete: if false;
+    }
+
+    match /audit_trail/{logId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read: if isSuperAdmin();
+      allow update, delete: if false;
+    }
+
+    match /activity_logs/{logId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read: if isSuperAdmin();
+      allow update, delete: if false;
+    }
+
+    // System Backups: strictly Super Admin only (full exports contain citizen PII)
+    match /system_backups/{backupId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // Deleted Records Log / Recycle Bin & Version History
+    match /deleted_records_log/{logId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read, update, delete: if isSuperAdmin();
+    }
+
+    match /deleted_recommendations/{docId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read, update, delete: if isSuperAdmin();
+    }
+
+    match /recommendation_versions/{docId} {
+      allow create: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow read: if isAuthenticated() && (isSuperAdmin() || (isActiveUserDoc() && docMatchesUserWard(resource.data)));
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // Local Area Master Data (Former VDC & Tole lookup)
+    match /local_area_master/{docId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || isActiveUserDoc());
+      allow write: if isSuperAdmin();
+    }
+
+    // Land Classification Records: Exclusively Ward 1 and Super Admin
+    match /bargikaranSifarishRecords/{docId} {
+      allow read: if isWardOperator(1);
+      allow create, update: if isWardOperator(1) && (
+        isSuperAdmin() ||
+        (('ward_id' in request.resource.data && string(request.resource.data.ward_id) == '1') ||
+         ('createdWard' in request.resource.data && string(request.resource.data.createdWard) == '1'))
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Recommendation Templates, Categories & Signing Authorities
     match /sifarish_templates/{templateId} {
-      allow read: if true;
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    match /categories/{catId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    match /signing_authorities/{docId} {
+      allow read: if isAuthenticated();
       allow write: if isSuperAdmin();
     }
 
     // Social Security Beneficiary Register
     match /socialSecurityBeneficiaries/{docId} {
-      allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated();
-      allow delete: if isSuperAdmin();
-    }
-
-    // All Sifarish Recommendation Collections
-    match /{collectionName}/{docId} {
       allow read: if isAuthenticated() && (
         isSuperAdmin() ||
-        getSessionWard() == null ||
-        !('ward_id' in resource.data) ||
-        resource.data.ward_id == int(getSessionWard()) ||
-        resource.data.createdWard == getSessionWard()
+        (isActiveUserDoc() && (!('ward_id' in resource.data) || docMatchesUserWard(resource.data)))
       );
       allow create, update: if isAuthenticated() && (
         isSuperAdmin() ||
-        getSessionWard() == null ||
-        !('ward_id' in request.resource.data) ||
-        request.resource.data.ward_id == int(getSessionWard()) ||
-        request.resource.data.createdWard == getSessionWard()
+        (isActiveUserDoc() && docMatchesUserWard(request.resource.data))
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // All Allowed Sifarish Recommendation Collections (strict multi-ward isolation)
+    match /{collectionName}/{docId} {
+      allow read: if isAuthenticated() && isAllowedSifarishCollection(collectionName) && (
+        isSuperAdmin() ||
+        (isActiveUserDoc() && (
+          docMatchesUserWard(resource.data) ||
+          (getSessionWard() == '1' && !('ward_id' in resource.data) && !('createdWard' in resource.data))
+        ))
+      );
+      allow create, update: if isAuthenticated() && isAllowedSifarishCollection(collectionName) && (
+        isSuperAdmin() ||
+        (isActiveUserDoc() && docMatchesUserWard(request.resource.data))
       );
       allow delete: if isSuperAdmin();
     }

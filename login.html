@@ -194,7 +194,7 @@
 
         .form-input.error {
             border-color: #ef4444;
-            box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
         }
 
         .input-icon {
@@ -220,7 +220,10 @@
             padding: 4px;
             transition: color 0.2s;
         }
-        .toggle-password:hover { color: #475569; }
+
+        .toggle-password:hover {
+            color: #475569;
+        }
 
         /* Remember Me & Forgot Password Row */
         .login-options {
@@ -258,7 +261,11 @@
             cursor: pointer;
             transition: color 0.2s;
         }
-        .forgot-password:hover { color: #1d4ed8; text-decoration: underline; }
+
+        .forgot-password:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
 
         .error-msg {
             background: #fff5f5;
@@ -286,7 +293,10 @@
             margin-top: 4px;
             display: none;
         }
-        .field-error.show { display: block; }
+
+        .field-error.show {
+            display: block;
+        }
 
         .btn-login {
             width: 100%;
@@ -328,31 +338,41 @@
         .btn-login .spinner {
             width: 18px;
             height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
             border-top-color: white;
             border-radius: 50%;
             animation: spin 0.6s linear infinite;
             display: none;
         }
-        .btn-login.loading .spinner { display: block; }
+
+        .btn-login.loading .spinner {
+            display: block;
+        }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Forgot Password Modal */
         .forgot-modal-overlay {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(15,23,42,0.5);
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
             backdrop-filter: blur(4px);
             z-index: 100;
             display: none;
             align-items: center;
             justify-content: center;
         }
-        .forgot-modal-overlay.show { display: flex; }
+
+        .forgot-modal-overlay.show {
+            display: flex;
+        }
 
         .forgot-modal {
             background: white;
@@ -360,12 +380,25 @@
             max-width: 92vw;
             border-radius: 16px;
             padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
             text-align: center;
             animation: fadeIn 0.3s ease;
         }
-        .forgot-modal h3 { font-size: 1.2rem; font-weight: 700; color: #1a202c; margin-bottom: 12px; }
-        .forgot-modal p { font-size: 0.92rem; color: #64748b; line-height: 1.5; margin-bottom: 20px; }
+
+        .forgot-modal h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+        }
+
+        .forgot-modal p {
+            font-size: 0.92rem;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
         .forgot-modal .close-forgot {
             padding: 10px 24px;
             background: linear-gradient(135deg, #1e40af, #3b82f6);
@@ -378,26 +411,62 @@
             font-family: 'Mukta', sans-serif;
             transition: all 0.2s;
         }
-        .forgot-modal .close-forgot:hover { transform: translateY(-1px); }
+
+        .forgot-modal .close-forgot:hover {
+            transform: translateY(-1px);
+        }
 
         /* Enter key shake animation */
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-6px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(6px);
+            }
         }
-        .shake { animation: shake 0.4s ease; }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Responsive */
         @media (max-width: 700px) {
-            .login-card { flex-direction: column; min-height: auto; }
-            .login-left { width: 100%; padding: 30px 20px; }
-            .login-right { width: 100%; padding: 30px 24px; }
+            .login-card {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .login-left {
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .login-right {
+                width: 100%;
+                padding: 30px 24px;
+            }
         }
     </style>
 </head>
@@ -407,8 +476,7 @@
     <div class="login-card">
         <!-- LEFT BLUE PANEL -->
         <div class="login-left">
-            <img class="emblem" src="assets/emblem_of_nepal.svg"
-                alt="नेपालको निशान छाप">
+            <img class="emblem" src="assets/emblem_of_nepal.svg" alt="नेपालको निशान छाप">
             <div class="gov-label">नेपाल सरकार</div>
             <div class="divider"></div>
             <div class="system-name">गौरादह नगरपालिका<br>वडा कार्यालय<br>सिफारिस प्रणाली</div>
@@ -435,21 +503,25 @@
                     <option value="8">गौरादह वडा नं. ८ (Ward 8)</option>
                     <option value="9">गौरादह वडा नं. ९ (Ward 9)</option>
                 </select>
-                <small id="wardLoadingHint" style="display:none; color:#64748b; font-size:0.78rem; margin-top:4px;">🔄 वडा सूची लोड हुँदैछ...</small>
+                <small id="wardLoadingHint" style="display:none; color:#64748b; font-size:0.78rem; margin-top:4px;">🔄
+                    वडा सूची लोड हुँदैछ...</small>
             </div>
 
-            <label class="form-label" for="inUsername">प्रयोगकर्ता आईडी</label>
+            <label class="form-label" for="inUsername">प्रयोगकर्ता आईडी वा इमेल (Username / Email)</label>
             <div class="form-input-wrap">
                 <span class="input-icon">👤</span>
-                <input class="form-input" type="text" id="inUsername" placeholder="आईडी लेख्नुहोस्" autocomplete="username">
+                <input class="form-input" type="text" id="inUsername" placeholder="आईडी वा इमेल लेख्नुहोस् (उदा: wada1)"
+                    autocomplete="username" maxlength="128">
             </div>
-            <div class="field-error" id="usernameError">कृपया प्रयोगकर्ता आईडी लेख्नुहोस्</div>
+            <div class="field-error" id="usernameError">कृपया प्रयोगकर्ता आईडी वा इमेल लेख्नुहोस्</div>
 
             <label class="form-label" for="inPassword">पासवर्ड</label>
             <div class="form-input-wrap">
                 <span class="input-icon">🔒</span>
-                <input class="form-input" type="password" id="inPassword" placeholder="••••••••" autocomplete="current-password">
-                <button type="button" class="toggle-password" onclick="togglePasswordVisibility()" id="togglePassBtn" aria-label="Toggle password visibility">👁️</button>
+                <input class="form-input" type="password" id="inPassword" placeholder="••••••••"
+                    autocomplete="current-password" maxlength="128">
+                <button type="button" class="toggle-password" onclick="togglePasswordVisibility()" id="togglePassBtn"
+                    aria-label="Toggle password visibility">👁️</button>
             </div>
             <div class="field-error" id="passwordError">कृपया पासवर्ड लेख्नुहोस्</div>
 
@@ -470,6 +542,10 @@
                 <span class="spinner"></span>
                 <span class="btn-text">लग-इन</span>
             </button>
+            <button type="button" class="btn-login" id="btnGoogleAdmin" onclick="doGoogleAdminLogin()"
+                style="margin-top: 10px; background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; box-shadow: none;">
+                <span class="btn-text">🛡️ Google बाट सुपर एडमिन लग-इन</span>
+            </button>
         </div>
     </div>
 
@@ -478,145 +554,92 @@
         <div class="forgot-modal">
             <h3>🔑 पासवर्ड रिसेट</h3>
             <p>पासवर्ड रिसेट गर्न कृपया प्रशासक (Admin) लाई सम्पर्क गर्नुहोस्।<br><br>
-            📧 Email: <span id="forgotEmail">gauradaha.ward1@gmail.com</span><br>
-            📞 फोन: वडा कार्यालय</p>
+                📧 Email: <span id="forgotEmail">gauradaha.ward1@gmail.com</span><br>
+                📞 फोन: वडा कार्यालय</p>
             <button class="close-forgot" onclick="closeForgotModal()">बुझें</button>
         </div>
     </div>
 
     <!-- 🔐 Mandatory Super Admin First-Time Password Reset Modal 🔐 -->
-    <div class="forgot-modal-overlay" id="mandatoryResetModal" style="display:none; align-items:center; justify-content:center; z-index:9999;">
-        <div class="forgot-modal" style="max-width:440px; text-align:left; background:#fff; padding:28px; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,0.3);">
+    <div class="forgot-modal-overlay" id="mandatoryResetModal"
+        style="display:none; align-items:center; justify-content:center; z-index:9999;">
+        <div class="forgot-modal"
+            style="max-width:440px; text-align:left; background:#fff; padding:28px; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,0.3);">
             <h3 style="color:#c53030; font-size:1.3rem; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
                 🔐 नयाँ पासवर्ड निर्धारण (अनिवार्य)
             </h3>
             <p style="font-size:0.92rem; color:#4a5568; line-height:1.5; margin-bottom:14px;">
-                नमस्ते <strong id="resetTargetUser">Sital</strong>, पहिलो पटक लग-इन गर्दा प्रणाली सुरक्षाका लागि प्रारम्भिक पासवर्ड परिवर्तन गरी नयाँ बलियो पासवर्ड राख्न अनिवार्य छ।
+                नमस्ते <strong id="resetTargetUser">Sital</strong>, पहिलो पटक लग-इन गर्दा प्रणाली सुरक्षाका लागि
+                प्रारम्भिक पासवर्ड परिवर्तन गरी नयाँ बलियो पासवर्ड राख्न अनिवार्य छ।
             </p>
             <div style="margin-bottom:12px;">
-                <label style="font-size:0.86rem; font-weight:600; color:#2d3748; display:block; margin-bottom:4px;">नयाँ गोप्य पासवर्ड (कम्तिमा १२ अक्षर):</label>
-                <input type="password" id="resetNewPass" placeholder="कम्तिमा १२ अक्षर (ठूलो, सानो, अंक, विशेष चिन्ह)" 
+                <label style="font-size:0.86rem; font-weight:600; color:#2d3748; display:block; margin-bottom:4px;">नयाँ
+                    गोप्य पासवर्ड (कम्तिमा १२ अक्षर):</label>
+                <input type="password" id="resetNewPass" placeholder="कम्तिमा १२ अक्षर (ठूलो, सानो, अंक, विशेष चिन्ह)"
                     style="width:100%; padding:9px 12px; border:1.5px solid #cbd5e0; border-radius:8px; font-size:0.92rem; outline:none;">
-                <div style="font-size:0.75rem; color:#718096; margin-top:4px;">नीति: कम्तिमा १२ अक्षर, ठूलो अक्षर (A-Z), सानो अक्षर (a-z), अंक (0-9) र विशेष चिन्ह (@$!%*...) समावेश भएको।</div>
+                <div style="font-size:0.75rem; color:#718096; margin-top:4px;">नीति: कम्तिमा १२ अक्षर, ठूलो अक्षर (A-Z),
+                    सानो अक्षर (a-z), अंक (0-9) र विशेष चिन्ह (@$!%*...) समावेश भएको।</div>
             </div>
             <div style="margin-bottom:16px;">
-                <label style="font-size:0.86rem; font-weight:600; color:#2d3748; display:block; margin-bottom:4px;">नयाँ पासवर्ड पुन: प्रविष्ट गर्नुहोस्:</label>
-                <input type="password" id="resetConfirmPass" placeholder="नयाँ पासवर्ड दोहोर्याउनुहोस्" 
+                <label style="font-size:0.86rem; font-weight:600; color:#2d3748; display:block; margin-bottom:4px;">नयाँ
+                    पासवर्ड पुन: प्रविष्ट गर्नुहोस्:</label>
+                <input type="password" id="resetConfirmPass" placeholder="नयाँ पासवर्ड दोहोर्याउनुहोस्"
                     style="width:100%; padding:9px 12px; border:1.5px solid #cbd5e0; border-radius:8px; font-size:0.92rem; outline:none;">
             </div>
-            <div id="resetError" style="display:none; color:#e53e3e; font-size:0.84rem; margin-bottom:14px; background:#fff5f5; padding:8px 12px; border-radius:6px; border:1px solid #feb2b2;"></div>
+            <div id="resetError"
+                style="display:none; color:#e53e3e; font-size:0.84rem; margin-bottom:14px; background:#fff5f5; padding:8px 12px; border-radius:6px; border:1px solid #feb2b2;">
+            </div>
             <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button type="button" onclick="cancelMandatoryReset()" 
-                    style="padding:8px 16px; background:#edf2f7; border:none; border-radius:8px; font-weight:600; cursor:pointer; color:#4a5568;">रद्द गर्नुहोस्</button>
-                <button type="button" id="btnSubmitReset" onclick="submitMandatoryPasswordReset()" 
-                    style="padding:8px 20px; background:linear-gradient(135deg, #1e3a8a, #2563eb); border:none; border-radius:8px; font-weight:600; cursor:pointer; color:#fff;">सुरक्षित गर्नुहोस् ➔</button>
+                <button type="button" onclick="cancelMandatoryReset()"
+                    style="padding:8px 16px; background:#edf2f7; border:none; border-radius:8px; font-weight:600; cursor:pointer; color:#4a5568;">रद्द
+                    गर्नुहोस्</button>
+                <button type="button" id="btnSubmitReset" onclick="submitMandatoryPasswordReset()"
+                    style="padding:8px 20px; background:linear-gradient(135deg, #1e3a8a, #2563eb); border:none; border-radius:8px; font-weight:600; cursor:pointer; color:#fff;">सुरक्षित
+                    गर्नुहोस् ➔</button>
             </div>
         </div>
     </div>
 
-    <!-- Include Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <!-- Include Firebase SDKs (with Subresource Integrity) & Shared Security -->
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js"
+        integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL"
+        crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js"
+        integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84"
+        crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js"
+        integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5"
+        crossorigin="anonymous"></script>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
     <script src="multi-ward-config.js"></script>
 
-    <!-- Include auth utilities -->
+    <!-- Login Authentication Engine -->
     <script>
-        // Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
         }
 
-        // Auth config and utility functions (inline for login page)
-        const AUTH_CONFIG = {
-            SESSION_KEY: 'sifarish_session',
-            ADMIN_KEY: 'sifarish_admin',
-            AUTH_KEY: 'sifarish_auth',
-            REDIRECT_KEY: 'sifarish_redirect',
-            DEFAULT_EXPIRY_HOURS: 8760,
-            REMEMBER_EXPIRY_HOURS: 8760,
-            TOKEN_PREFIX: 'sif_',
-            SECRET_SALT: 'GW1_SEC_905617778132_K2'
-        };
-
-        function computeSessionSig(tokenId, expiresAt, isAdmin) {
-            let hash = 0;
-            const str = tokenId + '_' + expiresAt + '_' + (isAdmin ? '1' : '0') + '_' + AUTH_CONFIG.SECRET_SALT;
-            for (let i = 0; i < str.length; i++) {
-                hash = ((hash << 5) - hash) + str.charCodeAt(i);
-                hash |= 0;
-            }
-            return 'sig_' + Math.abs(hash).toString(36);
-        }
-
-        function generateSessionToken(rememberMe, isAdmin) {
-            const expiry = rememberMe ? AUTH_CONFIG.REMEMBER_EXPIRY_HOURS : AUTH_CONFIG.DEFAULT_EXPIRY_HOURS;
-            const expiresAt = Date.now() + (expiry * 60 * 60 * 1000);
-            const tokenId = 'sif_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8);
-            const sig = computeSessionSig(tokenId, expiresAt, isAdmin);
-            return {
-                token: tokenId,
-                createdAt: Date.now(),
-                expiresAt: expiresAt,
-                rememberMe: rememberMe,
-                isAdmin: !!isAdmin,
-                sig: sig
-            };
-        }
-
-        function createSession(isAdmin, rememberMe) {
-            const session = generateSessionToken(rememberMe || false, isAdmin);
-            localStorage.setItem(AUTH_CONFIG.SESSION_KEY, JSON.stringify(session));
-            localStorage.setItem(AUTH_CONFIG.AUTH_KEY, 'true');
-            localStorage.setItem(AUTH_CONFIG.ADMIN_KEY, isAdmin ? 'true' : 'false');
-        }
-
-        function isSessionValid() {
-            try {
-                if (localStorage.getItem(AUTH_CONFIG.AUTH_KEY) === 'true') {
-                    return true;
-                }
-                const sessionStr = localStorage.getItem(AUTH_CONFIG.SESSION_KEY);
-                if (!sessionStr) return false;
-                const session = JSON.parse(sessionStr);
-                if (!session.token || !session.expiresAt) return false;
-                if (Date.now() > session.expiresAt) return false;
-                return true;
-            } catch (e) { return false; }
-        }
-
-        // Security: Validate redirect URL to prevent open redirect attacks and loops
         function getSafeRedirect(dest) {
-            if (!dest || typeof dest !== 'string') return 'index.html';
-            if (dest.includes('login.html')) return 'index.html';
-            // Only allow relative URLs (no protocol, no //)
-            if (dest.includes('://') || dest.startsWith('//') || dest.startsWith('data:') || dest.startsWith('javascript:')) {
-                return 'index.html';
-            }
-            return dest;
+            return (window.SifarishSecurity && typeof window.SifarishSecurity.getSafeRedirect === 'function')
+                ? window.SifarishSecurity.getSafeRedirect(dest, 'index.html')
+                : 'index.html';
         }
 
-        // Check active Firebase auth session or local session
+        // Check active non-anonymous Firebase auth session + local bounded session
         firebase.auth().onAuthStateChanged((user) => {
-            if (user && (isSessionValid() || localStorage.getItem('sifarish_auth') === 'true')) {
+            if (user && !user.isAnonymous && isSessionValid()) {
                 const dest = getSafeRedirect(localStorage.getItem('sifarish_redirect') || 'index.html');
-                const requiresAdmin = dest.includes('admin.html');
-                const isUserAdmin = localStorage.getItem('sifarish_admin') === 'true';
+                const requiresAdmin = dest.toLowerCase().includes('admin.html') || dest.toLowerCase().includes('recycle-bin.html');
+                const isUserAdmin = typeof isAdminSession === 'function' && isAdminSession();
 
+                localStorage.removeItem('sifarish_redirect');
                 if (!requiresAdmin || isUserAdmin) {
-                    localStorage.removeItem('sifarish_redirect');
                     window.location.replace(dest);
-                } else if (requiresAdmin && !isUserAdmin) {
-                    localStorage.removeItem('sifarish_redirect');
+                } else {
                     window.location.replace('index.html');
                 }
             }
@@ -640,11 +663,7 @@
             const selectedWard = document.getElementById('inWard').value;
             const emailSpan = document.getElementById('forgotEmail');
             if (emailSpan) {
-                if (selectedWard === '3') {
-                    emailSpan.textContent = 'gauradahaward3@gmail.com';
-                } else {
-                    emailSpan.textContent = 'gauradaha.ward1@gmail.com';
-                }
+                emailSpan.textContent = selectedWard === '3' ? 'gauradahaward3@gmail.com' : 'gauradaha.ward1@gmail.com';
             }
         }
 
@@ -656,29 +675,21 @@
             document.getElementById('forgotModal').classList.remove('show');
         }
 
-        // ===== Dynamic Ward Loading from Firestore =====
+        // ===== Load Public Ward List from ward_profiles (never query ward_users unauthenticated) =====
         async function loadDynamicWards() {
             const hint = document.getElementById('wardLoadingHint');
             try {
                 hint.style.display = 'block';
                 const db = firebase.firestore();
-                // Security: Only fetch wardNumber field — never fetch passwords/credentials
-                const snap = await db.collection('ward_users').select('wardNumber').get();
+                const snap = await db.collection('ward_profiles').get();
                 if (!snap.empty) {
-                    const wardSet = new Set();
-                    // Collect default wards
-                    wardSet.add('1');
-                    wardSet.add('3');
-                    // Collect dynamic wards from Firestore
+                    const wardSet = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
                     snap.forEach(doc => {
                         const data = doc.data();
-                        if (data.wardNumber) wardSet.add(String(data.wardNumber));
+                        if (data && data.wardNumber) wardSet.add(String(data.wardNumber));
                     });
-                    // Sort wards numerically
-                    const sortedWards = [...wardSet].sort((a, b) => parseInt(a) - parseInt(b));
-                    // Nepali digit converter
-                    const toNepali = (n) => String(n).split('').map(c => '०१२३४५६७८९'[parseInt(c)] || c).join('');
-                    // Rebuild dropdown
+                    const sortedWards = [...wardSet].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+                    const toNepali = (n) => String(n).split('').map(c => '०१२३४५६७८९'[parseInt(c, 10)] || c).join('');
                     const select = document.getElementById('inWard');
                     const currentVal = select.value;
                     select.innerHTML = '';
@@ -688,115 +699,114 @@
                         opt.textContent = `गौरादह वडा नं. ${toNepali(w)} (Ward ${w})`;
                         select.appendChild(opt);
                     });
-                    // Restore selection if it exists
                     if ([...select.options].some(o => o.value === currentVal)) {
                         select.value = currentVal;
                     }
                 }
-            } catch(e) {
-                // Fallback silently — default wards already in HTML
+            } catch (e) {
             } finally {
                 hint.style.display = 'none';
             }
         }
 
-        // Clear field error on input
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('inWard').addEventListener('change', updateForgotEmail);
-            document.getElementById('inUsername').addEventListener('input', function() {
+            document.getElementById('inUsername').addEventListener('input', function () {
                 this.classList.remove('error');
                 document.getElementById('usernameError').classList.remove('show');
                 document.getElementById('errorMsg').classList.remove('show');
             });
-            document.getElementById('inPassword').addEventListener('input', function() {
+            document.getElementById('inPassword').addEventListener('input', function () {
                 this.classList.remove('error');
                 document.getElementById('passwordError').classList.remove('show');
                 document.getElementById('errorMsg').classList.remove('show');
             });
-            // Load dynamic wards after Firebase is ready
             loadDynamicWards();
         });
 
-        // ===== Security: SHA-256 Hash Utility =====
-        async function hashPassword(password) {
-            if (!window.crypto || !window.crypto.subtle) {
-                // Fallback for local file:/// execution where Web Crypto is blocked
-                return 'FALLBACK_' + btoa(password);
-            }
-            const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        async function derivePBKDF2Hash(password, saltHex, iterations = 120000) {
+            return window.SifarishSecurity.derivePBKDF2Hash(password, saltHex, iterations);
         }
-
-        // ===== Cryptographic Salted & Stretched Key Derivation (PBKDF2-SHA512) =====
-        async function derivePBKDF2Hash(password, saltHex, iterations = 100000) {
-            if (!window.crypto || !window.crypto.subtle) {
-                return { hash: 'FALLBACK_' + btoa(password), salt: saltHex || 'legacy_salt', iterations: 1, algo: 'FALLBACK' };
-            }
-            const enc = new TextEncoder();
-            let saltBytes;
-            if (saltHex && typeof saltHex === 'string') {
-                const matches = saltHex.match(/.{1,2}/g) || [];
-                saltBytes = new Uint8Array(matches.map(b => parseInt(b, 16)));
-            } else {
-                saltBytes = new Uint8Array(32);
-                window.crypto.getRandomValues(saltBytes);
-            }
-            const keyMaterial = await window.crypto.subtle.importKey(
-                'raw',
-                enc.encode(password),
-                { name: 'PBKDF2' },
-                false,
-                ['deriveBits']
-            );
-            const derivedBits = await window.crypto.subtle.deriveBits(
-                {
-                    name: 'PBKDF2',
-                    salt: saltBytes,
-                    iterations: iterations,
-                    hash: 'SHA-512'
-                },
-                keyMaterial,
-                512
-            );
-            const hashHex = Array.from(new Uint8Array(derivedBits)).map(b => b.toString(16).padStart(2, '0')).join('');
-            const saltHexOut = Array.from(saltBytes).map(b => b.toString(16).padStart(2, '0')).join('');
-            return { hash: hashHex, salt: saltHexOut, iterations, algo: 'PBKDF2-SHA512' };
-        }
-
-        async function verifySuperAdminPassword(password, adminDoc) {
-            if (!adminDoc) return false;
-            if (adminDoc.algo === 'PBKDF2-SHA512' && adminDoc.salt && adminDoc.passwordHash) {
-                const derived = await derivePBKDF2Hash(password, adminDoc.salt, adminDoc.iterations || 100000);
-                return derived.hash === adminDoc.passwordHash;
-            }
-            const shaHash = await hashPassword(password);
-            return adminDoc.passwordHash === shaHash;
-        }
-
-        // ===== Security: Rate Limiting =====
-        const loginAttempts = { count: 0, lockedUntil: 0 };
-        const MAX_ATTEMPTS = 5;
-        const LOCKOUT_SECONDS = 30;
 
         function isRateLimited() {
-            if (loginAttempts.lockedUntil > Date.now()) {
-                const remaining = Math.ceil((loginAttempts.lockedUntil - Date.now()) / 1000);
-                return remaining;
+            return window.SifarishSecurity ? window.SifarishSecurity.checkLoginRateLimit('login_page') : 0;
+        }
+
+        function resolveLoginEmail(rawUsername) {
+            const clean = String(rawUsername || '').trim().toLowerCase();
+            if (clean.includes('@')) return clean;
+            if (clean === 'sital') return 'adhikarishrital@gmail.com';
+            const wardMatch = clean.match(/^(?:wada|ward)([1-9])$/);
+            if (wardMatch) {
+                return `wada${wardMatch[1]}@gauradaha.ward.local`;
             }
-            if (loginAttempts.count >= MAX_ATTEMPTS) {
-                loginAttempts.lockedUntil = Date.now() + (LOCKOUT_SECONDS * 1000);
-                loginAttempts.count = 0;
-                return LOCKOUT_SECONDS;
+            return `${clean.replace(/[^a-z0-9._-]/g, '')}@gauradaha.ward.local`;
+        }
+
+        async function finalizeAuthenticatedSession(user, displayUsername, selectedWard, rememberMe, db) {
+            if (!user || user.isAnonymous) {
+                throw new Error('anonymous-blocked');
             }
-            return 0;
+
+            let isAdmin = false;
+            let role = 'ward_staff';
+            let finalWard = selectedWard || '1';
+            let canonicalUsername = displayUsername;
+
+            const verifiedEmail = String(user.email || '').toLowerCase();
+            const tokenResult = await user.getIdTokenResult();
+            const claims = (tokenResult && tokenResult.claims) || {};
+
+            let userDocData = null;
+            try {
+                const uSnap = await db.collection('ward_users').doc(user.uid).get();
+                if (uSnap.exists) userDocData = uSnap.data();
+            } catch (e) { }
+
+            if (claims.admin === true || claims.role === 'super_admin' || (verifiedEmail === 'adhikarishrital@gmail.com' && user.emailVerified) || (userDocData && userDocData.role === 'super_admin')) {
+                isAdmin = true;
+                role = 'super_admin';
+                finalWard = '1';
+                canonicalUsername = (userDocData && userDocData.username) || 'Sital';
+            } else if (userDocData) {
+                role = (userDocData.role === 'ward_admin') ? 'ward_admin' : 'ward_staff';
+                isAdmin = false;
+                finalWard = String(userDocData.wardNumber || selectedWard || '1');
+                canonicalUsername = String(userDocData.username || displayUsername);
+            } else {
+                // Email account must have a provisioned ward_users profile unless verified Super Admin
+                await firebase.auth().signOut().catch(() => { });
+                throw new Error('unprovisioned-account');
+            }
+
+            // Lock ward operators strictly to their ward number
+            const wm = canonicalUsername.toLowerCase().match(/^(?:wada|ward)([1-9])$/);
+            if (wm && role !== 'super_admin') {
+                finalWard = wm[1];
+                isAdmin = false;
+                role = 'ward_staff';
+            }
+
+            window.SifarishSecurity.resetLoginRateLimit('login_page');
+            localStorage.setItem('sifarish_ward', finalWard);
+            localStorage.setItem('sifarish_user', canonicalUsername);
+            localStorage.setItem('sifarish_role', role);
+            createSession(isAdmin, rememberMe, role, user.uid, finalWard);
+
+            if (window.MultiWard && typeof window.MultiWard.logAuditEvent === 'function') {
+                window.MultiWard.logAuditEvent(db, 'USER_LOGIN_SUCCESS', {
+                    username: canonicalUsername,
+                    ward: finalWard,
+                    role: role
+                });
+            }
+
+            return { isAdmin, finalWard };
         }
 
         async function doLogin() {
             const username = document.getElementById('inUsername').value.trim();
-            const password = document.getElementById('inPassword').value.trim();
+            const password = document.getElementById('inPassword').value;
             const errorMsg = document.getElementById('errorMsg');
             const card = document.querySelector('.login-right');
             const rememberMe = document.getElementById('rememberMe').checked;
@@ -810,7 +820,6 @@
             document.getElementById('usernameError').classList.remove('show');
             document.getElementById('passwordError').classList.remove('show');
 
-            // Rate limiting check
             const lockSeconds = isRateLimited();
             if (lockSeconds > 0) {
                 document.getElementById('errorText').textContent = `धेरै पटक गलत प्रयास! ${lockSeconds} सेकेन्ड पछि पुन: प्रयास गर्नुहोस्।`;
@@ -821,12 +830,12 @@
             }
 
             let hasError = false;
-            if (!username) {
+            if (!username || username.length > 128) {
                 usernameInput.classList.add('error');
                 document.getElementById('usernameError').classList.add('show');
                 hasError = true;
             }
-            if (!password) {
+            if (!password || password.length > 128) {
                 passwordInput.classList.add('error');
                 document.getElementById('passwordError').classList.add('show');
                 hasError = true;
@@ -842,160 +851,21 @@
             btn.querySelector('.btn-text').textContent = 'प्रमाणित गर्दैछ...';
 
             const selectedWard = document.getElementById('inWard').value;
-            const cleanUser = username.trim().toLowerCase();
+            const authEmail = resolveLoginEmail(username);
+            const db = firebase.firestore();
 
             try {
-                const passwordHash = await hashPassword(password);
+                const persistence = rememberMe ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
+                await firebase.auth().setPersistence(persistence);
+                const cred = await firebase.auth().signInWithEmailAndPassword(authEmail, password);
 
-                let isAdmin = false;
-                let role = 'ward_staff';
-                let finalWard = selectedWard;
-                let isValidUser = false;
-                const db = firebase.firestore();
-
-                // Ensure active authenticated session before reading system collections
-                try {
-                    await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-                    if (!firebase.auth().currentUser) {
-                        await firebase.auth().signInAnonymously();
-                    }
-                } catch (authInitErr) {
-                    console.warn('Anonymous auth init error:', authInitErr);
-                }
-
-                // ── 1. SUPER ADMIN AUTHENTICATION (Sital) ──
-                if (cleanUser === 'sital') {
-                    const BOOTSTRAP_HASH = 'c442571dad63299cda65ec6492778a13dae8490970273cf152658972f64d476a';
-                    let superAdminDoc = null;
-
-                    try {
-                        const sSnap = await db.collection('system_config').doc('super_admin').get();
-                        if (sSnap.exists) {
-                            superAdminDoc = sSnap.data();
-                        }
-                    } catch (e) {
-                        console.warn('Super admin lookup exception:', e);
-                    }
-
-                    const isFirstTimeBootstrap = !superAdminDoc || superAdminDoc.isTemporary === true;
-
-                    if (isFirstTimeBootstrap) {
-                        // Check if password entered matches initial temporary password 'Sital123'
-                        if (password === 'Sital123' || passwordHash === BOOTSTRAP_HASH || (superAdminDoc && superAdminDoc.passwordHash === passwordHash)) {
-                            // 🔒 First-time login: MANDATORY PASSWORD RESET REQUIRED!
-                            btn.disabled = false;
-                            btn.classList.remove('loading');
-                            btn.querySelector('.btn-text').textContent = 'लग-इन';
-                            showMandatoryPasswordResetModal('Sital');
-                            return;
-                        }
-                    } else {
-                        // Subsequent logins: verify against saved PBKDF2 stretched hash
-                        const isMatch = await verifySuperAdminPassword(password, superAdminDoc);
-                        if (isMatch) {
-                            isValidUser = true;
-                            isAdmin = true;
-                            role = 'super_admin';
-                            finalWard = '1';
-                        }
-                    }
-                }
-
-                // ── 2. WARD ACCOUNTS (wada1 through wada9) ──
-                const wardMatch = cleanUser.match(/^wada([1-9])$|^ward([1-9])$/);
-                if (wardMatch) {
-                    const wardNum = wardMatch[1] || wardMatch[2];
-                    finalWard = wardNum;
-                    isAdmin = false;
-                    role = 'ward_staff';
-
-                    // First check Firestore 'ward_users'
-                    try {
-                        const wQuery = await db.collection('ward_users')
-                            .where('username', '==', cleanUser)
-                            .limit(1)
-                            .get();
-
-                        if (!wQuery.empty) {
-                            const wDoc = wQuery.docs[0].data();
-                            if (wDoc.passwordHash && wDoc.passwordHash === passwordHash) {
-                                isValidUser = true;
-                                if (wDoc.isAdmin) isAdmin = true;
-                            }
-                        }
-                    } catch (fsErr) {
-                        console.warn('Ward user lookup error:', fsErr);
-                    }
-
-                    // Fallback to default secure hash (wada{N} -> default password 'wada{N}')
-                    if (!isValidUser) {
-                        const defaultWardPassHash = await hashPassword(`wada${wardNum}`);
-                        if (passwordHash === defaultWardPassHash) {
-                            isValidUser = true;
-                        }
-                    }
-                }
-
-                // ── 3. LEGACY ADMIN CHECK ──
-                if (!isValidUser && cleanUser === 'admin') {
-                    const adminHash = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
-                    if (passwordHash === adminHash) {
-                        isValidUser = true;
-                        isAdmin = true;
-                        role = 'super_admin';
-                        finalWard = '1';
-                    }
-                }
-
-                if (!isValidUser) {
-                    loginAttempts.count++;
-                    throw new Error('invalid-credential');
-                }
-
-                // Reset rate limiter on success
-                loginAttempts.count = 0;
-                loginAttempts.lockedUntil = 0;
-
-                // Establish authenticated Firebase session safely
-                try {
-                    await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-                    await firebase.auth().signInAnonymously();
-                } catch(pErr) {}
-
-                // Synchronize backend ward_users profile for server-side rule verification
-                try {
-                    const currentUid = firebase.auth().currentUser ? firebase.auth().currentUser.uid : null;
-                    if (currentUid) {
-                        await db.collection('ward_users').doc(currentUid).set({
-                            username: cleanUser,
-                            role: role,
-                            wardNumber: String(finalWard),
-                            updatedAt: Date.now()
-                        }, { merge: true });
-                    }
-                } catch (uidSyncErr) {
-                    console.warn('ward_users sync warning:', uidSyncErr);
-                }
-
-                // Save ward, username, role, and session info
-                localStorage.setItem('sifarish_ward', finalWard);
-                localStorage.setItem('sifarish_user', username.trim());
-                localStorage.setItem('sifarish_role', role);
-                createSession(isAdmin, rememberMe, role);
-
-                if (window.MultiWard && typeof window.MultiWard.logAuditEvent === 'function') {
-                    window.MultiWard.logAuditEvent(db, 'USER_LOGIN_SUCCESS', {
-                        username: username.trim(),
-                        ward: finalWard,
-                        role: role
-                    });
-                }
+                const result = await finalizeAuthenticatedSession(cred.user, username, selectedWard, rememberMe, db);
 
                 btn.querySelector('.btn-text').textContent = '✅ प्रवेश हुँदैछ...';
                 btn.style.background = 'linear-gradient(135deg, #276749, #38a169)';
 
-                let dest = getSafeRedirect(localStorage.getItem('sifarish_redirect') || (isAdmin ? 'admin.html' : 'index.html'));
-                if (dest.includes('admin.html') && !isAdmin) {
+                let dest = getSafeRedirect(localStorage.getItem('sifarish_redirect') || (result.isAdmin ? 'admin.html' : 'index.html'));
+                if ((dest.toLowerCase().includes('admin.html') || dest.toLowerCase().includes('recycle-bin.html')) && !result.isAdmin) {
                     dest = 'index.html';
                 }
                 localStorage.removeItem('sifarish_redirect');
@@ -1005,14 +875,19 @@
 
             } catch (error) {
                 if (firebase.auth().currentUser) {
-                    firebase.auth().signOut().catch(()=>{});
+                    firebase.auth().signOut().catch(() => { });
                 }
+                clearSession();
+                const remainingLock = window.SifarishSecurity ? window.SifarishSecurity.recordLoginFailure('login_page') : 0;
+
                 btn.disabled = false;
                 btn.classList.remove('loading');
                 btn.querySelector('.btn-text').textContent = 'लग-इन';
                 btn.style.background = '';
 
-                if (!document.getElementById('errorText').textContent.includes('सेकेन्ड')) {
+                if (remainingLock > 0) {
+                    document.getElementById('errorText').textContent = `धेरै पटक गलत प्रयास! ${remainingLock} सेकेन्ड पछि पुन: प्रयास गर्नुहोस्।`;
+                } else {
                     document.getElementById('errorText').textContent = 'आईडी वा पासवर्ड गलत छ!';
                 }
                 errorMsg.classList.add('show');
@@ -1023,9 +898,40 @@
             }
         }
 
-        // ── MANDATORY SUPER ADMIN FIRST-TIME PASSWORD RESET ──
+        async function doGoogleAdminLogin() {
+            const errorMsg = document.getElementById('errorMsg');
+            const rememberMe = document.getElementById('rememberMe').checked;
+            errorMsg.classList.remove('show');
+
+            const lockSeconds = isRateLimited();
+            if (lockSeconds > 0) {
+                document.getElementById('errorText').textContent = `धेरै पटक गलत प्रयास! ${lockSeconds} सेकेन्ड पछि पुन: प्रयास गर्नुहोस्।`;
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const persistence = rememberMe ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
+                await firebase.auth().setPersistence(persistence);
+                const cred = await firebase.auth().signInWithPopup(provider);
+                const db = firebase.firestore();
+                const result = await finalizeAuthenticatedSession(cred.user, cred.user.email || 'Admin', '1', rememberMe, db);
+                let dest = getSafeRedirect(localStorage.getItem('sifarish_redirect') || (result.isAdmin ? 'admin.html' : 'index.html'));
+                localStorage.removeItem('sifarish_redirect');
+                window.location.replace(dest);
+            } catch (err) {
+                if (firebase.auth().currentUser) firebase.auth().signOut().catch(() => { });
+                clearSession();
+                window.SifarishSecurity.recordLoginFailure('login_page');
+                document.getElementById('errorText').textContent = 'प्रमाणीकरण असफल भयो वा यो खातालाई अनुमति छैन!';
+                errorMsg.classList.add('show');
+            }
+        }
+
+        // Password change modal for active authenticated user
         function showMandatoryPasswordResetModal(uname) {
-            document.getElementById('resetTargetUser').textContent = uname || 'Sital';
+            document.getElementById('resetTargetUser').textContent = uname || 'User';
             document.getElementById('resetNewPass').value = '';
             document.getElementById('resetConfirmPass').value = '';
             const errDiv = document.getElementById('resetError');
@@ -1044,41 +950,15 @@
         }
 
         async function submitMandatoryPasswordReset() {
-            const newPass = document.getElementById('resetNewPass').value.trim();
-            const confirmPass = document.getElementById('resetConfirmPass').value.trim();
+            const newPass = document.getElementById('resetNewPass').value;
+            const confirmPass = document.getElementById('resetConfirmPass').value;
             const errDiv = document.getElementById('resetError');
             const submitBtn = document.getElementById('btnSubmitReset');
 
             errDiv.style.display = 'none';
 
-            // Strict password policy: min 12 chars, upper, lower, number, special char
-            if (newPass.length < 12) {
-                errDiv.textContent = '⚠️ नयाँ पासवर्ड कम्तिमा १२ अक्षर लामो हुनुपर्छ।';
-                errDiv.style.display = 'block';
-                return;
-            }
-            if (!/[A-Z]/.test(newPass)) {
-                errDiv.textContent = '⚠️ पासवर्डमा कम्तिमा एउटा ठूलो अक्षर (Uppercase A-Z) समावेश हुनु अनिवार्य छ।';
-                errDiv.style.display = 'block';
-                return;
-            }
-            if (!/[a-z]/.test(newPass)) {
-                errDiv.textContent = '⚠️ पासवर्डमा कम्तिमा एउटा सानो अक्षर (Lowercase a-z) समावेश हुनु अनिवार्य छ।';
-                errDiv.style.display = 'block';
-                return;
-            }
-            if (!/[0-9]/.test(newPass)) {
-                errDiv.textContent = '⚠️ पासवर्डमा कम्तिमा एउटा अंक (0-9) समावेश हुनु अनिवार्य छ।';
-                errDiv.style.display = 'block';
-                return;
-            }
-            if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPass)) {
-                errDiv.textContent = '⚠️ पासवर्डमा कम्तिमा एउटा विशेष चिन्ह (!@#$%^&*...) समावेश हुनु अनिवार्य छ।';
-                errDiv.style.display = 'block';
-                return;
-            }
-            if (newPass.toLowerCase() === 'sital123') {
-                errDiv.textContent = '⚠️ प्रारम्भिक पासवर्ड (Sital123) पुनः राख्न पाइँदैन। कृपया नयाँ बलियो पासवर्ड राख्नुहोस्।';
+            if (newPass.length < 12 || !/[A-Z]/.test(newPass) || !/[a-z]/.test(newPass) || !/[0-9]/.test(newPass) || !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPass)) {
+                errDiv.textContent = '⚠️ नयाँ पासवर्ड कम्तिमा १२ अक्षर लामो र ठूलो अक्षर, सानो अक्षर, अंक तथा विशेष चिन्ह सहित हुनुपर्छ।';
                 errDiv.style.display = 'block';
                 return;
             }
@@ -1088,66 +968,30 @@
                 return;
             }
 
+            const currentUser = firebase.auth().currentUser;
+            if (!currentUser || currentUser.isAnonymous) {
+                errDiv.textContent = '⚠️ पासवर्ड परिवर्तन गर्न आधिकारिक लग-इन आवश्यक छ।';
+                errDiv.style.display = 'block';
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.textContent = '⏳ सुरक्षित हुँदैछ...';
 
             try {
-                // Authenticate session first so Firebase Firestore permits initial bootstrap write
-                try {
-                    await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-                    if (!firebase.auth().currentUser) {
-                        await firebase.auth().signInAnonymously();
-                    }
-                } catch(e) {}
-
-                // Cryptographic salted stretched key derivation (WebCrypto PBKDF2 with SHA-512, 100,000 iterations)
+                await currentUser.updatePassword(newPass);
                 const derivedObj = await derivePBKDF2Hash(newPass);
                 const db = firebase.firestore();
-
-                await db.collection('system_config').doc('super_admin').set({
-                    username: 'Sital',
-                    passwordHash: derivedObj.hash,
-                    salt: derivedObj.salt,
-                    iterations: derivedObj.iterations,
+                await db.collection('ward_users').doc(currentUser.uid).set({
                     algo: derivedObj.algo,
-                    isTemporary: false,
-                    role: 'super_admin',
-                    updatedAt: Date.now()
+                    iterations: derivedObj.iterations,
+                    passwordUpdatedAt: Date.now()
                 }, { merge: true });
 
-                const uid = firebase.auth().currentUser ? firebase.auth().currentUser.uid : null;
-                if (uid) {
-                    await db.collection('ward_users').doc(uid).set({
-                        username: 'Sital',
-                        role: 'super_admin',
-                        wardNumber: '1',
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                }
-
-                localStorage.setItem('sifarish_user', 'Sital');
-                localStorage.setItem('sifarish_ward', '1');
-                localStorage.setItem('sifarish_role', 'super_admin');
-                createSession(true, true, 'super_admin');
-
-                if (window.MultiWard && typeof window.MultiWard.logAuditEvent === 'function') {
-                    window.MultiWard.logAuditEvent(db, 'SUPER_ADMIN_PASSWORD_INITIALIZED', {
-                        username: 'Sital',
-                        algo: derivedObj.algo,
-                        iterations: derivedObj.iterations,
-                        status: 'ACTIVE_PERMANENT'
-                    });
-                }
-
-                submitBtn.textContent = '✅ सुरक्षित भयो! प्रवेश हुँदैछ...';
+                submitBtn.textContent = '✅ सुरक्षित भयो!';
                 submitBtn.style.background = '#276749';
-
-                setTimeout(() => {
-                    window.location.replace('admin.html');
-                }, 500);
-
+                setTimeout(() => { window.location.replace('index.html'); }, 500);
             } catch (err) {
-                console.error('Password reset save error:', err);
                 errDiv.textContent = '⚠️ नयाँ पासवर्ड सुरक्षित गर्दा त्रुटि भयो। कृपया पुनः प्रयास गर्नुहोस्।';
                 errDiv.style.display = 'block';
                 submitBtn.disabled = false;
@@ -1156,7 +1000,7 @@
         }
 
         // Auto-select ward dropdown when typing wada1..wada9
-        document.getElementById('inUsername').addEventListener('input', function() {
+        document.getElementById('inUsername').addEventListener('input', function () {
             const val = this.value.trim().toLowerCase();
             const m = val.match(/^wada([1-9])$|^ward([1-9])$/);
             if (m) {
@@ -1181,15 +1025,9 @@
         });
 
         // Close forgot modal on overlay click
-        document.getElementById('forgotModal').addEventListener('click', function(e) {
+        document.getElementById('forgotModal').addEventListener('click', function (e) {
             if (e.target === this) closeForgotModal();
         });
-
-        // Anti-debugging source code protection
-        function protectSourceCode() {
-            // Safe inspection enabled: devtools and right-click allowed
-        }
-        try { protectSourceCode(); } catch(e){}
     </script>
 
 </body>

@@ -4,14 +4,7 @@
 //  Collection: lalpurjaSamsodhanRecords
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "1025539708453",
-    appId: "1:1025539708453:web:9f8cb617ba81e7dfffeea9"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
 if (typeof firebase !== 'undefined' && !firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
@@ -633,6 +626,7 @@ function renderDatabaseTable() {
         const cfg = ISSUE_CONFIGS[r.issueType] || {};
         const issueTitle = r.issueLabel || cfg.label || '-';
         const kittaSheet = `कि.नं. ${toNepaliDigit(r.kittaNo || '-')}${r.sheetNo ? ' (सिट: ' + toNepaliDigit(r.sheetNo) + ')' : ''}`;
+        const safeJsId = escapeHtml(JSON.stringify(String(r.id || '')));
         return `
             <tr>
                 <td>${toNepaliDigit(i + 1)}</td>
@@ -640,8 +634,8 @@ function renderDatabaseTable() {
                 <td>${escapeHtml(issueTitle)}</td>
                 <td>${escapeHtml(kittaSheet)}</td>
                 <td style="white-space:nowrap;">
-                    <button type="button" onclick="editFromDB('${r.id}')" style="background:#3182ce; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">खोल्नुहोस्</button>
-                    <button type="button" onclick="deleteFromDB('${r.id}')" style="background:#e53e3e; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem; margin-left:4px;">हटाउनुस्</button>
+                    <button type="button" onclick="editFromDB(${safeJsId})" style="background:#3182ce; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem;">खोल्नुहोस्</button>
+                    <button type="button" onclick="deleteFromDB(${safeJsId})" style="background:#e53e3e; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.78rem; margin-left:4px;">हटाउनुस्</button>
                 </td>
             </tr>
         `;

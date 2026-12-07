@@ -4,18 +4,9 @@
 // ============================================================================
 
 // 1. Firebase Configuration & Firestore Init
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -76,15 +67,15 @@ function initializeFiscalYear(bsYear, bsMonth) {
         if (bsMonth < 4) {
             currentStartYear = bsYear - 1;
         }
-        
+
         const fySelect = document.getElementById('inPatraSankhya');
         if (fySelect) {
             fySelect.innerHTML = '';
-            
+
             const prevFY = formatFiscalYear(currentStartYear - 1);
             const currFY = formatFiscalYear(currentStartYear);
             const nextFY = formatFiscalYear(currentStartYear + 1);
-            
+
             fySelect.insertAdjacentHTML('beforeend', `<option value="${prevFY}">${prevFY}</option>`);
             fySelect.insertAdjacentHTML('beforeend', `<option value="${currFY}" selected>${currFY}</option>`);
             fySelect.insertAdjacentHTML('beforeend', `<option value="${nextFY}">${nextFY}</option>`);
@@ -121,7 +112,7 @@ window.initializeAutomaticDate = function () {
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
             const adDateStr = `${yyyy}-${mm}-${dd}`;
-            
+
             const bsDate = converter.adToBs(adDateStr);
             let bsDayVal = 27;
             if (typeof bsDate === 'string') {
@@ -142,9 +133,9 @@ window.initializeAutomaticDate = function () {
             nepaliBSDateStr = window.toNepaliDigit(englishBSDateStr);
         } else {
             const today = new Date();
-            const adYear  = today.getFullYear();
+            const adYear = today.getFullYear();
             const adMonth = today.getMonth() + 1;
-            const adDay   = today.getDate();
+            const adDay = today.getDate();
             let bsY = adYear + 57;
             let bsM = 1;
             if (adMonth === 1) { bsM = adDay >= 15 ? 10 : 9; bsY = adYear + 56; }
@@ -159,7 +150,7 @@ window.initializeAutomaticDate = function () {
             else if (adMonth === 10) { bsM = adDay >= 18 ? 7 : 6; }
             else if (adMonth === 11) { bsM = adDay >= 17 ? 8 : 7; }
             else if (adMonth === 12) { bsM = adDay >= 16 ? 9 : 8; }
-            bsYearVal  = bsY;
+            bsYearVal = bsY;
             bsMonthVal = bsM;
             let bsD = adDay >= 16 ? adDay - 15 : adDay + 16;
             if (bsD > 32) bsD = 30;
@@ -206,7 +197,7 @@ window.updateNepalSambatFromMiti = function () {
             }
         }
     } catch (e) {
-        console.log("Nepal Samvat calculation notice:", e);
+        if (window.APP_DEBUG) console.log("Nepal Samvat calculation notice:", e);
     }
 };
 
@@ -221,7 +212,7 @@ window.addKittaRow = function (data = null) {
     const defaultHal = data ? (data.halWada || 'गौरादह वडा नं. १') : 'गौरादह वडा नं. १';
     const defaultKitta = data ? (data.kitta || '') : '';
     const defaultArea = data ? (data.area || '') : '';
-    
+
     // Single Source of Truth: Inherit mainZone if available, otherwise initially blank
     const currentMainZone = (document.getElementById('inMainZoneDisplay')?.value || '').trim();
     const defaultKaifiyat = data ? (data.kaifiyat || '') : currentMainZone;
@@ -399,7 +390,7 @@ window.updateDoc = function () {
     // 2. Applicant & Resident Details
     const nameEl = document.getElementById('inName');
     const name = (nameEl ? nameEl.value.trim() : '') || '.......................';
-    
+
     const isCustomAddr = document.getElementById('chkChangeAddress') ? document.getElementById('chkChangeAddress').checked : false;
     const loggedWard = localStorage.getItem('sifarish_ward') || '1';
     let palikaText = (document.getElementById('inPalika') ? document.getElementById('inPalika').value.trim() : '') || 'गौरादह नगरपालिका';
@@ -409,7 +400,7 @@ window.updateDoc = function () {
         const custDist = document.getElementById('inCustDistrict') ? document.getElementById('inCustDistrict').value.trim() : '';
         const custPal = document.getElementById('inCustPalika') ? document.getElementById('inCustPalika').value.trim() : '';
         const custWad = document.getElementById('inCustWada') ? document.getElementById('inCustWada').value.trim() : '';
-        
+
         let customParts = [];
         if (custDist) customParts.push(`${custDist} जिल्ला`);
         if (custPal) customParts.push(custPal);
@@ -471,7 +462,7 @@ window.updateDoc = function () {
     // 4. Paragraph 2 (Act & Decision Clause)
     const actName = (document.getElementById('inActName') ? document.getElementById('inActName').value.trim() : '') || 'भू-उपयोग ऐन २०७६ को दफा २०';
     const decisionDate = (document.getElementById('inDecisionDate') ? document.getElementById('inDecisionDate').value.trim() : '') || '२०७९/१०/२६';
-    
+
     // Single Source of Truth for Classification:
     // Read directly from #inMainZoneDisplay, fallback to first kitta's kaifiyat, or leave placeholder
     const mainZoneSelect = document.getElementById('inMainZoneDisplay');
@@ -692,10 +683,10 @@ function renderDatabaseTable() {
         const zoneStr = (item.mainZone || '').toLowerCase();
 
         return name.includes(searchVal) ||
-               chalani.includes(searchVal) || chalaniEn.includes(searchEn) || chalaniNe.includes(searchNe) ||
-               citNo.includes(searchVal) || citNoEn.includes(searchEn) || citNoNe.includes(searchNe) ||
-               kittaStr.includes(searchVal) || kittaEn.includes(searchEn) || kittaNe.includes(searchNe) ||
-               zoneStr.includes(searchVal);
+            chalani.includes(searchVal) || chalaniEn.includes(searchEn) || chalaniNe.includes(searchNe) ||
+            citNo.includes(searchVal) || citNoEn.includes(searchEn) || citNoNe.includes(searchNe) ||
+            kittaStr.includes(searchVal) || kittaEn.includes(searchEn) || kittaNe.includes(searchNe) ||
+            zoneStr.includes(searchVal);
     });
 
     if (filtered.length === 0) {
@@ -710,21 +701,22 @@ function renderDatabaseTable() {
     }
 
     filtered.forEach((rec, idx) => {
-        const kittaSummary = (rec.kittaList || []).map(k => `कि.नं. ${window.toNepaliDigit(k.kitta)} (${window.toNepaliDigit(k.area)} ब.मि.)`).join('<br>') || '-';
+        const kittaSummary = (rec.kittaList || []).map(k => `कि.नं. ${escapeHtml(window.toNepaliDigit(k.kitta))} (${escapeHtml(window.toNepaliDigit(k.area))} ब.मि.)`).join('<br>') || '-';
         const tr = document.createElement('tr');
+        const safeId = escapeHtml(rec.id);
         tr.innerHTML = `
             <td style="text-align:center;"><strong>${window.toNepaliDigit(idx + 1)}</strong></td>
             <td>
                 <div style="font-weight:700; color:#1e40af;">${escapeHtml(rec.applicantName || '-')}</div>
-                <div style="font-size:0.82rem; color:#64748b;">च.नं. ${window.toNepaliDigit(rec.chalani) || '-'}</div>
+                <div style="font-size:0.82rem; color:#64748b;">च.नं. ${escapeHtml(window.toNepaliDigit(rec.chalani) || '-')}</div>
             </td>
             <td style="font-size:0.9rem;">${kittaSummary}</td>
             <td><strong style="color:#0f766e;">${escapeHtml(rec.mainZone || '-')}</strong></td>
-            <td style="font-size:0.88rem;">${window.toNepaliDigit(rec.miti) || '-'}</td>
+            <td style="font-size:0.88rem;">${escapeHtml(window.toNepaliDigit(rec.miti) || '-')}</td>
             <td>
                 <div style="display:flex; gap:4px;">
-                    <button type="button" class="btn-del" style="background:#2563eb;" onclick="loadRecordForEdit('${rec.id}')" title="फारममा लोड गर्नुहोस्">✏️ लोड</button>
-                    <button type="button" class="btn-del" style="background:#ef4444;" onclick="deleteRecord('${rec.id}')" title="मेटाउनुहोस्">🗑️</button>
+                    <button type="button" class="btn-del" style="background:#2563eb;" data-id="${safeId}" onclick="loadRecordForEdit(this.dataset.id)" title="फारममा लोड गर्नुहोस्">✏️ लोड</button>
+                    <button type="button" class="btn-del" style="background:#ef4444;" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" title="मेटाउनुहोस्">🗑️</button>
                 </div>
             </td>
         `;
@@ -855,7 +847,7 @@ window.deleteRecord = async function (recordId) {
                     deletedAtMillis: Date.now()
                 });
             } catch (logErr) {
-                console.log("Recycle bin log notice:", logErr);
+                if (window.APP_DEBUG) console.log("Recycle bin log notice:", logErr);
             }
         }
 
@@ -912,7 +904,7 @@ function resetFormFieldsOnly() {
     if (document.getElementById('inReceiver')) document.getElementById('inReceiver').value = 'श्री यो जोजस सँग सम्बन्धित छ ।';
     if (document.getElementById('inPalika')) document.getElementById('inPalika').value = 'गौरादह नगरपालिका';
     if (document.getElementById('inWadaNo')) document.getElementById('inWadaNo').value = window.toNepaliDigit(localStorage.getItem('sifarish_ward') || '1');
-    
+
     const chkAddr = document.getElementById('chkChangeAddress');
     if (chkAddr) {
         chkAddr.checked = false;
@@ -994,7 +986,7 @@ function loadImportSourcesOnDemand() {
             });
             importSources.charkilla.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             renderImportTable();
-        }).catch(e => console.log("Charkilla import notice:", e));
+        }).catch(e => { if (window.APP_DEBUG) console.log("Charkilla import notice:", e); });
 
         db.collection("batoPramanitRecords").limit(120).get().then(snapshot => {
             importSources.bato = [];
@@ -1004,7 +996,7 @@ function loadImportSourcesOnDemand() {
             });
             importSources.bato.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             renderImportTable();
-        }).catch(e => console.log("Bato import notice:", e));
+        }).catch(e => { if (window.APP_DEBUG) console.log("Bato import notice:", e); });
 
         db.collection("gharBatoRecords").limit(120).get().then(snapshot => {
             importSources.gharbato = [];
@@ -1014,7 +1006,7 @@ function loadImportSourcesOnDemand() {
             });
             importSources.gharbato.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             renderImportTable();
-        }).catch(e => console.log("Gharbato import notice:", e));
+        }).catch(e => { if (window.APP_DEBUG) console.log("Gharbato import notice:", e); });
     } else {
         renderImportTable();
     }
@@ -1024,17 +1016,17 @@ window.reloadImportSources = function () {
     try {
         const localChar = JSON.parse(localStorage.getItem('charkilla_records_local') || localStorage.getItem('charKillaRecords') || '[]');
         if (localChar.length > 0 && importSources.charkilla.length === 0) importSources.charkilla = localChar;
-    } catch(e) {}
+    } catch (e) { }
 
     try {
         const localBato = JSON.parse(localStorage.getItem('bato_records_local') || localStorage.getItem('batoPramanitRecords') || '[]');
         if (localBato.length > 0 && importSources.bato.length === 0) importSources.bato = localBato;
-    } catch(e) {}
+    } catch (e) { }
 
     try {
         const localGhar = JSON.parse(localStorage.getItem('gharbato_records_local') || localStorage.getItem('gharBatoRecords') || '[]');
         if (localGhar.length > 0 && importSources.gharbato.length === 0) importSources.gharbato = localGhar;
-    } catch(e) {}
+    } catch (e) { }
 
     renderImportTable();
 };
@@ -1100,13 +1092,13 @@ window.renderImportTable = function () {
 
         let kittaDetails = [];
         if (Array.isArray(rec.kittas) && rec.kittas.length > 0) {
-            kittaDetails = rec.kittas.map(k => `कि.नं. ${window.toNepaliDigit(k.kitta)} (${window.toNepaliDigit(k.area || '-')} ब.मि.)`);
+            kittaDetails = rec.kittas.map(k => `कि.नं. ${escapeHtml(window.toNepaliDigit(k.kitta))} (${escapeHtml(window.toNepaliDigit(k.area || '-'))} ब.मि.)`);
         } else if (Array.isArray(rec.landDetails) && rec.landDetails.length > 0) {
-            kittaDetails = rec.landDetails.map(k => `कि.नं. ${window.toNepaliDigit(k.kitta)} (${window.toNepaliDigit(k.area || '-')} ब.मि.)`);
+            kittaDetails = rec.landDetails.map(k => `कि.नं. ${escapeHtml(window.toNepaliDigit(k.kitta))} (${escapeHtml(window.toNepaliDigit(k.area || '-'))} ब.मि.)`);
         } else if (Array.isArray(rec.kittaList) && rec.kittaList.length > 0) {
-            kittaDetails = rec.kittaList.map(k => `कि.नं. ${window.toNepaliDigit(k.kitta)} (${window.toNepaliDigit(k.area || '-')} ब.मि.)`);
+            kittaDetails = rec.kittaList.map(k => `कि.नं. ${escapeHtml(window.toNepaliDigit(k.kitta))} (${escapeHtml(window.toNepaliDigit(k.area || '-'))} ब.मि.)`);
         } else if (rec.kitta) {
-            kittaDetails = [`कि.नं. ${window.toNepaliDigit(rec.kitta)} (${window.toNepaliDigit(rec.area || '-')} ब.मि.)`];
+            kittaDetails = [`कि.नं. ${escapeHtml(window.toNepaliDigit(rec.kitta))} (${escapeHtml(window.toNepaliDigit(rec.area || '-'))} ब.मि.)`];
         }
 
         const kittaSummaryHtml = kittaDetails.length > 0 ? kittaDetails.slice(0, 3).join('<br>') + (kittaDetails.length > 3 ? `<br><small style="color:#64748b;">+ थप ${window.toNepaliDigit(kittaDetails.length - 3)} कित्ता...</small>` : '') : '-';
@@ -1116,15 +1108,15 @@ window.renderImportTable = function () {
             <td>${badgeHtml}</td>
             <td>
                 <div style="font-weight:700; color:#1e40af; font-size:0.95rem;">${escapeHtml(name)}</div>
-                <div style="font-size:0.8rem; color:#64748b;">वडा नं. ${window.toNepaliDigit(wada)} ${rec.citNo ? '• ना.नं: ' + window.toNepaliDigit(rec.citNo) : ''}</div>
+                <div style="font-size:0.8rem; color:#64748b;">वडा नं. ${escapeHtml(window.toNepaliDigit(wada))} ${rec.citNo ? '• ना.नं: ' + escapeHtml(window.toNepaliDigit(rec.citNo)) : ''}</div>
             </td>
             <td style="font-size:0.88rem;">${kittaSummaryHtml}</td>
             <td>
-                <div style="font-size:0.85rem; font-weight:600;">${window.toNepaliDigit(rec.miti) || '-'}</div>
-                <div style="font-size:0.8rem; color:#64748b;">च.नं. ${window.toNepaliDigit(rec.chalani) || '-'}</div>
+                <div style="font-size:0.85rem; font-weight:600;">${escapeHtml(window.toNepaliDigit(rec.miti) || '-')}</div>
+                <div style="font-size:0.8rem; color:#64748b;">च.नं. ${escapeHtml(window.toNepaliDigit(rec.chalani) || '-')}</div>
             </td>
             <td>
-                <button type="button" class="btn-import-header" style="padding:5px 10px; font-size:0.82rem;" onclick="importRecordIntoForm('${rec._sourceType}', ${rec._origIdx})">
+                <button type="button" class="btn-import-header" style="padding:5px 10px; font-size:0.82rem;" data-src="${escapeHtml(rec._sourceType)}" data-idx="${rec._origIdx}" onclick="importRecordIntoForm(this.dataset.src, Number(this.dataset.idx))">
                     📥 यो डाटा भर्नुस्
                 </button>
             </td>
@@ -1251,7 +1243,7 @@ window.detectHistoricalDuplicates = function () {
         }
     });
 
-    console.log(`[Diagnostic] Found ${suspected.length} suspected duplicate group(s) in historical archive:`, suspected);
+    if (window.APP_DEBUG) console.log(`[Diagnostic] Found ${suspected.length} suspected duplicate group(s) in historical archive:`, suspected);
     return suspected;
 };
 
@@ -1313,5 +1305,5 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
-    }).catch(() => {});
+    }).catch(() => { });
 });

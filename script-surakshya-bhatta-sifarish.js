@@ -3,16 +3,9 @@
 //  सामाजिक सुरक्षा भत्ता संरक्षक सिफारिस — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -489,17 +482,19 @@ function checkRepeatGuardianSuggestion(item) {
         const rel = prev.relation || prev.selRelation || 'संरक्षक';
         const citNo = prev.guardianCitNo || '';
         const citDate = prev.guardianCitDate || '';
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
 
-        box.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-weight: 700;">💡 अघिल्लो सिफारिसको संरक्षक:</span>
-                <span><strong>${gName}</strong> (${rel})</span>
-            </div>
-            <button type="button" onclick="applyPreviousGuardian('${gName.replace(/'/g, "\\'")}', '${rel.replace(/'/g, "\\'")}', '${citNo.replace(/'/g, "\\'")}', '${citDate.replace(/'/g, "\\'")}')"
-                style="background: #276749; color: #fff; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                विवरण भर्नुहोस् 📋
-            </button>
-        `;
+        box.innerHTML = '';
+        const infoDiv = document.createElement('div');
+        infoDiv.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+        infoDiv.innerHTML = `<span style="font-weight: 700;">💡 अघिल्लो सिफारिसको संरक्षक:</span><span><strong>${esc(gName)}</strong> (${esc(rel)})</span>`;
+        const fillBtn = document.createElement('button');
+        fillBtn.type = 'button';
+        fillBtn.style.cssText = 'background: #276749; color: #fff; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;';
+        fillBtn.textContent = 'विवरण भर्नुहोस् 📋';
+        fillBtn.addEventListener('click', () => applyPreviousGuardian(gName, rel, citNo, citDate));
+        box.appendChild(infoDiv);
+        box.appendChild(fillBtn);
         box.style.display = 'flex';
     } else {
         box.style.display = 'none';
@@ -590,23 +585,24 @@ function showDuplicateConfirmationModal(matches, item) {
         msgEl.innerText = "यस लाभग्राहीको नाममा यसअघि सामाजिक सुरक्षा भत्ता संरक्षक सिफारिस बनाइएको अभिलेख भेटियो। के तपाईं पुरानो सिफारिसलाई अद्यावधिक गर्न चाहनुहुन्छ?";
     }
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
     if (matches.length === 1) {
         const rec = matches[0];
         container.innerHTML = `
             <div style="font-size: 0.9rem; line-height: 1.6; color: #2d3748;">
                 <div style="margin-bottom: 8px; font-weight: 700; color: #2b6cb0;">
-                    👤 लाभग्राही: ${rec.beneficiaryName || item.name}
-                    <span style="color: #718096; font-size: 0.82rem; font-weight: normal; margin-left: 6px;">(परिचयपत्र नं: ${toNepaliDigit(rec.cardNo || item.cardNo)})</span>
+                    👤 लाभग्राही: ${esc(rec.beneficiaryName || item.name)}
+                    <span style="color: #718096; font-size: 0.82rem; font-weight: normal; margin-left: 6px;">(परिचयपत्र नं: ${esc(toNepaliDigit(rec.cardNo || item.cardNo))})</span>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fff; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <div><strong>📅 अघिल्लो मिति:</strong> <span style="color: #c53030; font-weight: 700;">${toNepaliDigit(rec.miti || '-')}</span></div>
-                    <div><strong>📄 च.नं.:</strong> ${toNepaliDigit(rec.chalani || '-')}</div>
-                    <div><strong>🤝 अघिल्लो संरक्षक:</strong> ${rec.guardianName || '-'} (${rec.relation || '-'})</div>
-                    <div><strong>💰 अघिल्लो किस्ता:</strong> ${rec.kista || '-'}</div>
+                    <div><strong>📅 अघिल्लो मिति:</strong> <span style="color: #c53030; font-weight: 700;">${esc(toNepaliDigit(rec.miti || '-'))}</span></div>
+                    <div><strong>📄 च.नं.:</strong> ${esc(toNepaliDigit(rec.chalani || '-'))}</div>
+                    <div><strong>🤝 अघिल्लो संरक्षक:</strong> ${esc(rec.guardianName || '-')} (${esc(rec.relation || '-')})</div>
+                    <div><strong>💰 अघिल्लो किस्ता:</strong> ${esc(rec.kista || '-')}</div>
                 </div>
                 <div style="margin-top: 8px; font-size: 0.8rem; color: #718096; display: flex; justify-content: space-between;">
-                    <span>अभिलेख संकेत (ID): <code style="background: #edf2f7; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">${rec.id}</code></span>
-                    <span>${rec.timestamp ? formatTimestamp(rec.timestamp) : ''}</span>
+                    <span>अभिलेख संकेत (ID): <code style="background: #edf2f7; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">${esc(rec.id)}</code></span>
+                    <span>${rec.timestamp ? esc(formatTimestamp(rec.timestamp)) : ''}</span>
                 </div>
             </div>
         `;
@@ -620,14 +616,14 @@ function showDuplicateConfirmationModal(matches, item) {
             const isChecked = idx === 0 ? 'checked' : '';
             listHtml += `
                 <label style="display: flex; gap: 10px; padding: 8px 10px; background: #fff; border: 1.5px solid ${idx === 0 ? '#3182ce' : '#e2e8f0'}; border-radius: 8px; margin-bottom: 6px; cursor: pointer; align-items: flex-start; transition: border-color 0.15s;">
-                    <input type="radio" name="duplicateRecordChoice" value="${rec.id}" ${isChecked} style="margin-top: 4px;">
+                    <input type="radio" name="duplicateRecordChoice" value="${esc(rec.id)}" ${isChecked} style="margin-top: 4px;">
                     <div style="font-size: 0.86rem; line-height: 1.45; flex-grow: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <strong style="color: #2b6cb0;">📅 मिति: ${toNepaliDigit(rec.miti || '-')}</strong>
-                            <span style="font-size: 0.8rem; color: #718096;">च.नं: ${toNepaliDigit(rec.chalani || '-')}</span>
+                            <strong style="color: #2b6cb0;">📅 मिति: ${esc(toNepaliDigit(rec.miti || '-'))}</strong>
+                            <span style="font-size: 0.8rem; color: #718096;">च.नं: ${esc(toNepaliDigit(rec.chalani || '-'))}</span>
                         </div>
-                        <div style="color: #4a5568; margin-top: 2px;">संरक्षक: <strong>${rec.guardianName || '-'}</strong> (${rec.relation || '-'}) | किस्ता: ${rec.kista || '-'}</div>
-                        <div style="font-size: 0.76rem; color: #a0aec0; margin-top: 2px;">अभिलेख आईडी: ${rec.id}</div>
+                        <div style="color: #4a5568; margin-top: 2px;">संरक्षक: <strong>${esc(rec.guardianName || '-')}</strong> (${esc(rec.relation || '-')}) | किस्ता: ${esc(rec.kista || '-')}</div>
+                        <div style="font-size: 0.76rem; color: #a0aec0; margin-top: 2px;">अभिलेख आईडी: ${esc(rec.id)}</div>
                     </div>
                 </label>
             `;
@@ -1774,13 +1770,14 @@ function renderDatabaseTable() {
     const endIndex = Math.min(startIndex + ARCHIVE_PAGE_SIZE, total);
     const pageRecords = filtered.slice(startIndex, endIndex);
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
     const summaryEl = document.getElementById('dbTableSummary');
     if (summaryEl) {
         if (total === 0) {
             summaryEl.innerHTML = `<span style="color:#718096; font-size:0.85rem;">कुनै रेकर्ड फेला परेन</span>`;
         } else {
             summaryEl.innerHTML = `
-                <span>जम्मा <strong>${toNepaliDigit(total)}</strong> वटा सिफारिस रेकर्डहरू ${rawQuery ? `(खोजी: "${rawQuery}")` : ''}</span>
+                <span>जम्मा <strong>${toNepaliDigit(total)}</strong> वटा सिफारिस रेकर्डहरू ${rawQuery ? `(खोजी: "${esc(rawQuery)}")` : ''}</span>
                 <span>देखाइएको: <strong>${toNepaliDigit(startIndex + 1)}–${toNepaliDigit(endIndex)}</strong></span>
             `;
         }
@@ -1800,16 +1797,17 @@ function renderDatabaseTable() {
         const row = document.createElement('tr');
         const relationStr = rec.relation ? ` (${rec.relation})` : '';
         const rowNum = startIndex + idx + 1;
+        const safeId = esc(rec.id);
         row.innerHTML = `
             <td>${toNepaliDigit(rowNum)}</td>
-            <td><b>${rec.beneficiaryName || rec.name || '-'}</b></td>
-            <td>${toNepaliDigit(rec.accountNo || '-')}</td>
-            <td>${rec.guardianName || '-'}${relationStr}</td>
-            <td>${formatTimestamp(rec.timestamp)}</td>
+            <td><b>${esc(rec.beneficiaryName || rec.name || '-')}</b></td>
+            <td>${esc(toNepaliDigit(rec.accountNo || '-'))}</td>
+            <td>${esc(rec.guardianName || '-')}${esc(relationStr)}</td>
+            <td>${esc(formatTimestamp(rec.timestamp))}</td>
             <td>
                 <div style="display:flex; gap:6px; justify-content:center;">
-                    <button class="action-edit-btn" onclick="loadRecordToForm('${rec.id}')" title="सम्पादन">✏️</button>
-                    <button class="action-del-btn" onclick="deleteRecord('${rec.id}')" title="हटाउनुहोस्">❌</button>
+                    <button class="action-edit-btn" data-id="${safeId}" onclick="loadRecordToForm(this.dataset.id)" title="सम्पादन">✏️</button>
+                    <button class="action-del-btn" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" title="हटाउनुहोस्">❌</button>
                 </div>
             </td>
         `;

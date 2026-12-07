@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>रद्दीको टोकरी (Recycle Bin) — गौरादह नगरपालिका वडा नं. १</title>
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="icon" type="image/svg+xml" href="assets/emblem_of_nepal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
-    <script src="auth.js?v=2.5"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="auth.js?v=2.6"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -402,6 +405,7 @@
                     <option value="surakshyaSanrakshakTestRecords">संरक्षक सामाजिक सुरक्षा सिफारिस</option>
                     <option value="bankRecords">बैंक खाता सिफारिस</option>
                     <option value="chhatrabrittiRecords">छात्रवृत्ति सिफारिस</option>
+                    <option value="poshanBhattaRecords">पोषण भत्ता सिफारिस</option>
                     <option value="dynamicSifarishRecords">अन्य डाइनामिक सिफारिस</option>
                 </select>
             </div>
@@ -433,14 +437,7 @@
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -470,6 +467,7 @@
             'aamdaniRecords': '💰 आम्दानी प्रमाणित',
             'aamdaniPramanitRecords': '💰 आम्दानी प्रमाणित',
             'chhatrabrittiRecords': '🎓 छात्रवृत्ति सिफारिस',
+            'poshanBhattaRecords': '🍼 पोषण भत्ता सिफारिस',
             'dynamicSifarishRecords': '🧩 अन्य डाइनामिक सिफारिस',
             'abhilekhRecords': '📁 अभिलेख प्रमाणित',
             'abibahitRecords': '👤 अविवाहित प्रमाणित',
@@ -504,11 +502,7 @@
 
             // Auto purge records > 100 days
             if (typeof window.purgeExpiredDeletedRecords === 'function') {
-                window.purgeExpiredDeletedRecords().then(purged => {
-                    if (purged > 0) {
-                        console.log(`🧹 Auto-purged ${purged} records older than 100 days.`);
-                    }
-                });
+                window.purgeExpiredDeletedRecords().catch(() => {});
             }
 
             db.collection("deleted_records_log")
@@ -586,7 +580,7 @@
                 return `
                     <tr>
                         <td>${toNepaliNum(index + 1)}</td>
-                        <td><span class="badge-type">${colLabel}</span></td>
+                        <td><span class="badge-type">${escapeHtml(colLabel)}</span></td>
                         <td>
                             <strong>${escapeHtml(title)}</strong>
                             <div style="font-size:0.8rem; color:#718096;">हटाउने: ${escapeHtml(rec.deletedBy)}</div>
@@ -683,25 +677,19 @@
                 .replace(/'/g, '&#039;');
         }
 
+        let binInitialized = false;
+        window.addEventListener('adminVerified', function () {
+            if (binInitialized) return;
+            binInitialized = true;
+            const adminNav = document.getElementById('adminPanelNav');
+            if (adminNav) adminNav.style.display = 'inline-block';
+            initRecycleBin();
+        });
+
         window.onload = function() {
-            const isAdmin = typeof isAdminSession === 'function' ? isAdminSession() : false;
             const adminNav = document.getElementById('adminPanelNav');
             if (adminNav) {
-                adminNav.style.display = isAdmin ? 'inline-block' : 'none';
-            }
-            if (isAdmin) {
-                initRecycleBin();
-            } else {
-                const tbody = document.getElementById('binTableBody');
-                if (tbody) {
-                    tbody.innerHTML = `
-                        <tr><td colspan="7" style="text-align:center; padding:40px; background:#fff5f5; color:#c53030;">
-                            <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
-                            <strong style="font-size:1.1rem;">पहुँच निषेध: प्रशासक (Admin) अनुमति आवश्यक छ</strong>
-                            <p style="margin-top:6px; color:#742a2a;">रद्दीको टोकरीका रेकर्डहरू हेर्न, पुनर्स्थापना गर्न वा हटाउन प्रशासक अनुमति अनिवार्य गरिएको छ।</p>
-                            <div style="margin-top:14px;"><a href="index.html" class="btn-nav" style="background:#c53030; color:#fff; padding:6px 16px; border-radius:6px; text-decoration:none; display:inline-block;">🏠 गृहपृष्ठमा फर्कनुहोस्</a></div>
-                        </td></tr>`;
-                }
+                adminNav.style.display = (typeof isAdminSession === 'function' && isAdminSession()) ? 'inline-block' : 'none';
             }
         };
     </script>

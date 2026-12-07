@@ -4,14 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>एकीकृत नागरिक तथा सिफारिस खोजी — गौरादह नगरपालिका वडा नं. १</title>
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="icon" type="image/svg+xml" href="assets/emblem_of_nepal.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="multi-ward-config.js"></script>
-    <script src="auth.js?v=2.5"></script>
+    <script src="auth.js?v=2.6"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -410,14 +413,7 @@
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -450,6 +446,7 @@
             { name: 'surakshyaSanrakshakTestRecords', label: '🛡️ संरक्षक सामाजिक सुरक्षा सिफारिस टेस्ट', page: 'surakshya-sanrakshak-test.html' },
             { name: 'bankRecords', label: '🏦 बैंक खाता सिफारिस', page: 'bank-sifarish.html' },
             { name: 'chhatrabrittiRecords', label: '🎓 छात्रवृत्ति सिफारिस', page: 'chhatrabritti-sifarish.html' },
+            { name: 'poshanBhattaRecords', label: '🍼 पोषण भत्ता सिफारिस', page: 'poshan-bhatta-sifarish.html' },
             { name: 'dynamicSifarishRecords', label: '🧩 अन्य डाइनामिक सिफारिस', page: 'dynamic-sifarish.html' }
         ];
 
@@ -501,7 +498,6 @@
                 const cachedTime = sessionStorage.getItem(CACHE_TIME_KEY);
                 if (cachedStr && cachedTime && (Date.now() - parseInt(cachedTime, 10) < 300000)) {
                     cachedAllRecords = JSON.parse(cachedStr);
-                    console.log(`⚡ Loaded ${cachedAllRecords.length} records from fast session cache (0ms delay).`);
                     const q = document.getElementById('mainSearchInput').value;
                     if (q.trim()) performSearch(q.trim());
                     return;
@@ -509,7 +505,6 @@
             } catch(e) {}
 
             isPreloading = true;
-            console.log('⚡ Preloading collections with safe limits for fast citizen search...');
 
             const loaded = [];
             const promises = COLLECTION_SPECS.map(async (spec) => {
@@ -557,7 +552,6 @@
             await Promise.all(promises);
             cachedAllRecords = loaded;
             isPreloading = false;
-            console.log(`✅ Loaded ${cachedAllRecords.length} records ready for cross-search.`);
             try {
                 sessionStorage.setItem(CACHE_KEY, JSON.stringify(loaded));
                 sessionStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
@@ -603,8 +597,11 @@
                 d.ward,
                 d.bankName,
                 d.studentName,
+                d.childName,
+                d.applicantCitNo,
                 d.patientName,
                 d.motherName,
+                d.birthDateBS,
                 d.birthRegNo,
                 d.schoolName,
                 d.campusName,
@@ -642,7 +639,7 @@
                             return `
                                 <div style="background: #fff; border: 1.5px solid #e9d8fd; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(107, 70, 193, 0.06);">
                                     <div style="display: flex; align-items: flex-start; gap: 12px;">
-                                        <span style="font-size: 1.8rem; line-height: 1;">${f.emoji}</span>
+                                        <span style="font-size: 1.8rem; line-height: 1;">${escapeHtml(f.emoji)}</span>
                                         <div>
                                             <div style="font-weight: 700; color: #2d3748; font-size: 1rem; line-height: 1.35; margin-bottom: 4px;">${escapeHtml(f.title)}</div>
                                             <span style="font-size: 0.74rem; background: #f3e8ff; color: #6b46c1; padding: 2px 8px; border-radius: 4px; font-weight: 600;">आधिकारिक निवेदन फारम • PDF</span>
@@ -652,7 +649,7 @@
                                         <a href="${encodedUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-size: 0.82rem; font-weight: 600; border-radius: 6px; background: #6b46c1; color: #fff; text-decoration: none; transition: background 0.15s;">
                                             👁️ हेर्नुहोस्
                                         </a>
-                                        <a href="${encodedUrl}" download="${f.fileName}" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-size: 0.82rem; font-weight: 600; border-radius: 6px; background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; text-decoration: none; transition: all 0.15s;">
+                                        <a href="${encodedUrl}" download="${escapeHtml(f.fileName)}" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-size: 0.82rem; font-weight: 600; border-radius: 6px; background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; text-decoration: none; transition: all 0.15s;">
                                             ⬇️ डाउनलोड
                                         </a>
                                     </div>
@@ -787,17 +784,17 @@
                                 return `
                                     <div style="background: #fff; border: 1px solid #e9d8fd; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
                                         <div style="display: flex; align-items: flex-start; gap: 10px;">
-                                            <span style="font-size: 1.6rem; line-height: 1;">${f.emoji}</span>
+                                            <span style="font-size: 1.6rem; line-height: 1;">${escapeHtml(f.emoji)}</span>
                                             <div>
                                                 <div style="font-weight: 700; color: #2d3748; font-size: 0.96rem; line-height: 1.35;">${escapeHtml(f.title)}</div>
                                                 <span style="font-size: 0.74rem; background: #f3e8ff; color: #6b46c1; padding: 1px 6px; border-radius: 4px; font-weight: 600;">आधिकारिक फारम • PDF</span>
                                             </div>
                                         </div>
                                         <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                                            <a href="${encodedUrl}" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 5px; background: #6b46c1; color: #fff; text-decoration: none;">
+                                            <a href="${encodedUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 5px; background: #6b46c1; color: #fff; text-decoration: none;">
                                                 👁️ हेर्नुहोस्
                                             </a>
-                                            <a href="${encodedUrl}" download="${f.fileName}" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 5px; background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; text-decoration: none;">
+                                            <a href="${encodedUrl}" download="${escapeHtml(f.fileName)}" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 5px; background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; text-decoration: none;">
                                                 ⬇️ डाउनलोड
                                             </a>
                                         </div>
@@ -855,7 +852,7 @@
                     <div class="citizen-card">
                         <div class="card-header">
                             <div class="citizen-title-group">
-                                <div class="citizen-avatar">${name.charAt(0)}</div>
+                                <div class="citizen-avatar">${escapeHtml(name.charAt(0))}</div>
                                 <div>
                                     <div class="citizen-name">${escapeHtml(name)}</div>
                                     <div class="citizen-meta">${escapeHtml(metaParts.join(' • ') || 'गौरादह १')}</div>
@@ -883,19 +880,22 @@
                                     const catLabel = (item.collectionName === 'dynamicSifarishRecords' && d.templateTitle)
                                         ? ('🧩 ' + escapeHtml(d.templateTitle))
                                         : item.categoryLabel;
-                                    const targetHref = (item.collectionName === 'dynamicSifarishRecords' && d.templateId)
+                                    const rawHref = (item.collectionName === 'dynamicSifarishRecords' && d.templateId)
                                         ? `${item.pageUrl}?id=${encodeURIComponent(d.templateId)}`
                                         : item.pageUrl;
+                                    const targetHref = (window.SifarishSecurity && window.SifarishSecurity.getSafeRedirect)
+                                        ? window.SifarishSecurity.getSafeRedirect(rawHref, 'index.html')
+                                        : rawHref;
 
                                     return `
                                         <tr>
                                             <td>${toNepaliNum(idx + 1)}</td>
-                                            <td><span class="badge-category">${catLabel}</span></td>
+                                            <td><span class="badge-category">${escapeHtml(catLabel)}</span></td>
                                             <td><strong>${escapeHtml(chalani)}</strong></td>
-                                            <td>${toNepaliNum(miti)}</td>
+                                            <td>${escapeHtml(toNepaliNum(miti))}</td>
                                             <td>${escapeHtml(desc)}</td>
                                             <td style="text-align: right;">
-                                                <a href="${targetHref}" class="btn-view-link" target="_blank">
+                                                <a href="${escapeHtml(targetHref)}" class="btn-view-link" target="_blank" rel="noopener noreferrer">
                                                     📄 खोल्नुहोस् ↗
                                                 </a>
                                             </td>

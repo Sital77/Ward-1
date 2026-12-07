@@ -1,13 +1,6 @@
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-const app = firebase.initializeApp(firebaseConfig);
+const app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 let rowCounter = 0;
@@ -597,19 +590,21 @@ function renderDatabaseTable() {
             }
         }
         counter++;
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         const rowHtml = `
             <tr>
                 <td><b>${toNepaliDigit(counter)}</b></td>
-                <td><b>${rec.name}</b></td>
-                <td><span style="color:#a51d24; font-weight:bold;">${rec.subject}</span></td>
+                <td><b>${esc(rec.name)}</b></td>
+                <td><span style="color:#a51d24; font-weight:bold;">${esc(rec.subject)}</span></td>
                 <td>
-                    ${toNepaliDigit(rec.miti)}
-                    ${rec.timestamp ? `<div style="font-size:0.8rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : ''}
+                    ${esc(toNepaliDigit(rec.miti))}
+                    ${rec.timestamp ? `<div style="font-size:0.8rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : ''}
                 </td>
                 <td>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')">📝</button>
-                        <button class="btn-action btn-del-db" onclick="deleteFromDB('${rec.id}')">❌</button>
+                        <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)">📝</button>
+                        <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)">❌</button>
                     </div>
                 </td>
             </tr>

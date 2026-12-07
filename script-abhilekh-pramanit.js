@@ -3,16 +3,9 @@
 //  अभिलेख प्रमाणित सिफारिस — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db  = firebase.firestore();
 
 let globalDatabase = [];
@@ -255,7 +248,8 @@ function updateDoc() {
         const targetWadaFormatted = (targetWadaNo === '...' || !targetWadaNo) ? '...' : toNepaliDigit(targetWadaNo);
 
         if (receiverAddressContainer) {
-            receiverAddressContainer.innerHTML = `श्री स्थानीय पञ्जिकाधिकारीज्यू<br><span id="lblTargetOffice">${targetMuniName} ${targetMuniType}, वडा नं. ${targetWadaFormatted} ।</span>`;
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+            receiverAddressContainer.innerHTML = `श्री स्थानीय पञ्जिकाधिकारीज्यू<br><span id="lblTargetOffice">${esc(targetMuniName)} ${esc(targetMuniType)}, वडा नं. ${esc(targetWadaFormatted)} ।</span>`;
         }
         if (lblSubject) {
             lblSubject.innerText = "अभिलेख प्रमाणित गरि पठाईदिने बारे ।";
@@ -712,15 +706,17 @@ function renderDatabaseTable() {
         else if (rec.mode === 'bibaha') typeLabel = '💑 विवाह दर्ता';
         else typeLabel = '🔄 स्थानान्तरण';
         
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         row.innerHTML = `
             <td>${toNepaliDigit(index + 1)}</td>
-            <td><b>${rec.name || '-'}</b></td>
-            <td>${typeLabel}</td>
-            <td>${formatTimestamp(rec.timestamp)}</td>
+            <td><b>${esc(rec.name || '-')}</b></td>
+            <td>${esc(typeLabel)}</td>
+            <td>${esc(formatTimestamp(rec.timestamp))}</td>
             <td>
                 <div style="display:flex; gap:4px; justify-content:center;">
-                    <button class="action-edit-btn" onclick="loadRecordToForm('${rec.id}')" title="सम्पादन">✏️</button>
-                    <button class="action-del-btn" onclick="deleteRecord('${rec.id}')" title="हटाउनुहोस्">❌</button>
+                    <button class="action-edit-btn" data-id="${safeId}" onclick="loadRecordToForm(this.dataset.id)" title="सम्पादन">✏️</button>
+                    <button class="action-del-btn" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" title="हटाउनुहोस्">❌</button>
                 </div>
             </td>
         `;

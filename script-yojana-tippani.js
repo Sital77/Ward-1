@@ -3,16 +3,9 @@
 //  वडा स्तरीय योजना टिप्पणी-आदेश — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -363,7 +356,8 @@ function applySelectedPlan(planId) {
     const badge = document.getElementById('selectedPlanBadge');
     const badgeText = document.getElementById('selectedPlanText');
     if (badge && badgeText) {
-        badgeText.innerHTML = `✅ <strong>${plan.name}</strong> • बजेट: <strong>रु. ${plan.budgetNep}/-</strong> (${plan.sector})`;
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        badgeText.innerHTML = `✅ <strong>${esc(plan.name)}</strong> • बजेट: <strong>रु. ${esc(plan.budgetNep)}/-</strong> (${esc(plan.sector)})`;
         badge.style.display = 'flex';
     }
 
@@ -387,7 +381,8 @@ function onProjectNameInput(val) {
         const badge = document.getElementById('selectedPlanBadge');
         const badgeText = document.getElementById('selectedPlanText');
         if (badge && badgeText) {
-            badgeText.innerHTML = `✅ <strong>${matched.name}</strong> • बजेट: <strong>रु. ${matched.budgetNep}/-</strong> (${matched.sector})`;
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+            badgeText.innerHTML = `✅ <strong>${esc(matched.name)}</strong> • बजेट: <strong>रु. ${esc(matched.budgetNep)}/-</strong> (${esc(matched.sector)})`;
             badge.style.display = 'flex';
         }
         const sel = document.getElementById('selectApprovedPlan');
@@ -447,14 +442,16 @@ function renderModalPlansTable(search = '') {
         tr.style.cursor = 'pointer';
         tr.onmouseover = () => tr.style.backgroundColor = '#f0fff4';
         tr.onmouseout = () => tr.style.backgroundColor = '';
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safePid = esc(p.id);
         tr.innerHTML = `
             <td style="text-align: center; font-weight: bold; color: #4a5568;">${toNepaliDigit(idx + 1)}</td>
-            <td style="font-size: 0.85rem; color: #2b6cb0; font-weight: 600;">${p.sector}</td>
-            <td style="font-weight: 600; color: #1a202c;">${p.name}</td>
-            <td style="text-align: right; font-weight: 700; color: #276749; white-space: nowrap;">रु. ${p.budgetNep}/-</td>
+            <td style="font-size: 0.85rem; color: #2b6cb0; font-weight: 600;">${esc(p.sector)}</td>
+            <td style="font-weight: 600; color: #1a202c;">${esc(p.name)}</td>
+            <td style="text-align: right; font-weight: 700; color: #276749; white-space: nowrap;">रु. ${esc(p.budgetNep)}/-</td>
             <td style="text-align: center;">
                 <button type="button" style="background: #2f855a; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;"
-                    onclick="applySelectedPlan('${p.id}'); togglePlanTableModal(false);">
+                    data-pid="${safePid}" onclick="applySelectedPlan(this.dataset.pid); togglePlanTableModal(false);">
                     👉 छान्नुहोस्
                 </button>
             </td>
@@ -864,16 +861,18 @@ function renderDatabaseTable() {
 
     filtered.forEach((rec, index) => {
         const row = document.createElement('tr');
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         row.innerHTML = `
             <td>${toNepaliDigit(index + 1)}</td>
-            <td><b>${rec.projectName || rec.budgetTitle || '-'}</b></td>
-            <td>${rec.payeeName || '-'}</td>
-            <td>${rec.paymentDue ? formatRupeeDisplay(rec.paymentDue) : '-'}</td>
-            <td>${rec.miti || formatTimestamp(rec.timestamp)}</td>
+            <td><b>${esc(rec.projectName || rec.budgetTitle || '-')}</b></td>
+            <td>${esc(rec.payeeName || '-')}</td>
+            <td>${rec.paymentDue ? esc(formatRupeeDisplay(rec.paymentDue)) : '-'}</td>
+            <td>${esc(rec.miti || formatTimestamp(rec.timestamp))}</td>
             <td>
                 <div style="display:flex; gap:6px; justify-content:center;">
-                    <button class="action-edit-btn" onclick="loadRecordToForm('${rec.id}')" title="सम्पादन">✏️</button>
-                    <button class="action-del-btn" onclick="deleteRecord('${rec.id}')" title="हटाउनुहोस्">❌</button>
+                    <button class="action-edit-btn" data-id="${safeId}" onclick="loadRecordToForm(this.dataset.id)" title="सम्पादन">✏️</button>
+                    <button class="action-del-btn" data-id="${safeId}" onclick="deleteRecord(this.dataset.id)" title="हटाउनुहोस्">❌</button>
                 </div>
             </td>
         `;
@@ -970,7 +969,8 @@ async function loadRecordToForm(id) {
             const badge = document.getElementById('selectedPlanBadge');
             const badgeText = document.getElementById('selectedPlanText');
             if (badge && badgeText) {
-                badgeText.innerHTML = `✅ <strong>${matched.name}</strong> • बजेट: <strong>रु. ${matched.budgetNep}/-</strong> (${matched.sector})`;
+                const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+                badgeText.innerHTML = `✅ <strong>${esc(matched.name)}</strong> • बजेट: <strong>रु. ${esc(matched.budgetNep)}/-</strong> (${esc(matched.sector)})`;
                 badge.style.display = 'flex';
             }
         } else {

@@ -3,16 +3,9 @@
 //  सूचना टाँस सम्बन्धमा पत्र — Firebase Firestore Logic
 // ══════════════════════════════════════════════════════
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-    authDomain: "gauradaha-ward1.firebaseapp.com",
-    projectId: "gauradaha-ward1",
-    storageBucket: "gauradaha-ward1.firebasestorage.app",
-    messagingSenderId: "905617778132",
-    appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-};
+const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
 
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+if (typeof firebase !== 'undefined' && !firebase.apps.length && firebaseConfig) { firebase.initializeApp(firebaseConfig); }
 const db = firebase.firestore();
 
 let globalDatabase = [];
@@ -211,20 +204,22 @@ function renderDatabaseTable() {
             if (!matchName && !matchChalani && !matchBody) return;
         }
         counter++;
+        const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+        const safeId = esc(rec.id);
         const displayChalani = (rec.chalani && rec.chalani !== '-') ? rec.chalani : ((rec.bodyChalani && rec.bodyChalani !== '-') ? rec.bodyChalani : '-');
         tbody.insertAdjacentHTML('beforeend', `
             <tr>
                 <td><b>${toNepaliDigit(counter)}</b></td>
-                <td><b>${displayChalani}</b></td>
-                <td><span style="color:#2b6cb0; font-weight:bold;">${rec.subject || 'सूचना टाँस'}</span></td>
+                <td><b>${esc(displayChalani)}</b></td>
+                <td><span style="color:#2b6cb0; font-weight:bold;">${esc(rec.subject || 'सूचना टाँस')}</span></td>
                 <td>
-                    ${rec.miti || '-'}
-                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : ''}
+                    ${esc(rec.miti || '-')}
+                    ${rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : ''}
                 </td>
                 <td>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')">📝</button>
-                        <button class="btn-action btn-del-db"  onclick="deleteFromDB('${rec.id}')">❌</button>
+                        <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)">📝</button>
+                        <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)">❌</button>
                     </div>
                 </td>
             </tr>

@@ -194,6 +194,8 @@
 </head>
 
 <body>
+    <script src="security-utils.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="auth.js?v=2.3"></script>
 
     <!-- 📱 Mobile View Navigation Bar (Only visible on mobile screens <= 768px) -->
@@ -607,15 +609,10 @@
         </button>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-app-compat.js" integrity="sha384-1a+BUO0IyNTO0rRUIhCCwZaScQaSqkA7x+40BpWoot07z9sjBe8FT4txON6LJ2uL" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-auth-compat.js" integrity="sha384-iVL1YxVOJVzSsptAXTdf8ZZzuiwlZnJuukellgCT7vImgrfWkRqUcYhRz+yUkP84" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore-compat.js" integrity="sha384-9r1MIQNLFZ928zl5D7XJfJ541hXKH3PQDGlQ94XEv95otpmpwnYe1bR17hGnBDH5" crossorigin="anonymous"></script>
     <script src="assets/nepali-date-converter.umd.min.js"></script>
-    <script>
-        if (typeof window['@sbmdkl/nepali-date-converter'] === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/@sbmdkl/nepali-date-converter/dist/@sbmdkl/nepali-date-converter.umd.min.js"><\/script>');
-        }
-    </script>
     <script src="nepal-sambat-tithi.js"></script>
     <script src="font-settings.js?v=2.1"></script>
     <script src="sifarish-save-service.js?v=1.0"></script>
@@ -626,15 +623,8 @@
             window.location.href = 'login.html';
         }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyC3uCmLgNN8s0FDMIrkgxR8eH_AvJ_D3J4",
-            authDomain: "gauradaha-ward1.firebaseapp.com",
-            projectId: "gauradaha-ward1",
-            storageBucket: "gauradaha-ward1.firebasestorage.app",
-            messagingSenderId: "905617778132",
-            appId: "1:905617778132:web:b8149cf37ae3f3c3b42241"
-        };
-        const app = firebase.initializeApp(firebaseConfig);
+        const firebaseConfig = (typeof window !== 'undefined' && typeof window.getFirebaseConfig === 'function') ? window.getFirebaseConfig() : ((typeof window !== 'undefined' && window.SIFARISH_FIREBASE_CONFIG) ? window.SIFARISH_FIREBASE_CONFIG : null);
+        const app = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(firebaseConfig);
         const db  = firebase.firestore();
 
         const bankData = {
@@ -1102,10 +1092,11 @@
             const pSec = document.getElementById('inSecretary').value.trim();
             const pTreas = document.getElementById('inTreasurer').value.trim();
 
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
             let persons = [];
-            if (pChair) persons.push(`अध्यक्ष: ${pChair}`);
-            if (pSec) persons.push(`सचिव: ${pSec}`);
-            if (pTreas) persons.push(`कोषाध्यक्ष: ${pTreas}`);
+            if (pChair) persons.push(`अध्यक्ष: ${esc(pChair)}`);
+            if (pSec) persons.push(`सचिव: ${esc(pSec)}`);
+            if (pTreas) persons.push(`कोषाध्यक्ष: ${esc(pTreas)}`);
 
             let personsText = "";
             let personCountWord = "तीन";
@@ -1142,7 +1133,7 @@
                 
                 bodyTextEl.innerHTML = `
                     <div class="letter-body-para">
-                        प्रस्तुत विषयमा झापा जिल्ला गौरादह नगरपालिका वडा नं.${wardNep} स्थित ${commWithKa} ${personsText} समेत ${personCountWord} जनाको संयुक्त नामबाट तहाँ बैंकमा सञ्चालनमा रहेको खाता नं. ${accNo} को बैंक खाता हाल उक्त योजना सम्पन्न भईसकेको हुँदा तहाँ कार्यालयको नियमानुसार उक्त बैंक खाता बन्द गरिदिनुहुन सिफारिसका साथ अनुरोध छ ।
+                        प्रस्तुत विषयमा झापा जिल्ला गौरादह नगरपालिका वडा नं.${esc(wardNep)} स्थित ${esc(commWithKa)} ${personsText} समेत ${personCountWord} जनाको संयुक्त नामबाट तहाँ बैंकमा सञ्चालनमा रहेको खाता नं. ${esc(accNo)} को बैंक खाता हाल उक्त योजना सम्पन्न भईसकेको हुँदा तहाँ कार्यालयको नियमानुसार उक्त बैंक खाता बन्द गरिदिनुहुन सिफारिसका साथ अनुरोध छ ।
                     </div>
                 `;
 
@@ -1166,7 +1157,7 @@
 
                 bodyTextEl.innerHTML = `
                     <div class="letter-body-para">
-                        प्रस्तुत विषयमा यस गौरादह नगरपालिका वडा नं.${wardNep} को चालू आर्थिक वर्ष ${ayText} को स्वीकृत ${budgetType} योजना तथा कार्यक्रम अन्तर्गत “${projName}” शीर्षकमा विनियोजन भएको रकम रू. ${amtNum} (अक्षरेपी ${amtWords}) बाट योजना कार्यन्वयन गर्नको लागि गठित ${committeeName} ${personsText} समेत ${personCountWord} जनाको संयुक्त नामबाट तहाँ बैंकको नियमानुसार बैंक खाता सञ्चालन गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
+                        प्रस्तुत विषयमा यस गौरादह नगरपालिका वडा नं.${esc(wardNep)} को चालू आर्थिक वर्ष ${esc(ayText)} को स्वीकृत ${esc(budgetType)} योजना तथा कार्यक्रम अन्तर्गत “${esc(projName)}” शीर्षकमा विनियोजन भएको रकम रू. ${esc(amtNum)} (अक्षरेपी ${esc(amtWords)}) बाट योजना कार्यन्वयन गर्नको लागि गठित ${esc(committeeName)} ${personsText} समेत ${personCountWord} जनाको संयुक्त नामबाट तहाँ बैंकको नियमानुसार बैंक खाता सञ्चालन गरिदिनुहुन सिफारिस साथ अनुरोध छ ।
                     </div>
                 `;
             }
@@ -1404,6 +1395,7 @@
                 return;
             }
 
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch])));
             filtered.forEach((rec) => {
                 counter++;
                 const isClose = (rec.mode === 'CLOSE_ACCOUNT');
@@ -1411,10 +1403,11 @@
                     ? `<span style="color:#9b2c2c; background:#fed7d7; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:0.8rem;">🔒 खाता बन्द</span>`
                     : `<span style="color:#276749; background:#c6f6d5; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:0.8rem;">📂 खाता सञ्चालन</span>`;
 
-                const committeeDisplay = rec.committeeName || '-';
-                const chairDisplay = rec.chairman ? `<div style="font-size:0.8rem; color:#4a5568; margin-top:2px;">अध्यक्ष: ${rec.chairman}</div>` : '';
-                const chalaniDisplay = rec.chalani ? `<span style="font-size:0.75rem; background:#edf2f7; color:#4a5568; padding:1px 5px; border-radius:4px; margin-left:5px;">च.नं. ${rec.chalani}</span>` : '';
-                const timeStr = rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${formatTimestamp(rec.timestamp)}</div>` : '';
+                const committeeDisplay = esc(rec.committeeName || '-');
+                const chairDisplay = rec.chairman ? `<div style="font-size:0.8rem; color:#4a5568; margin-top:2px;">अध्यक्ष: ${esc(rec.chairman)}</div>` : '';
+                const chalaniDisplay = rec.chalani ? `<span style="font-size:0.75rem; background:#edf2f7; color:#4a5568; padding:1px 5px; border-radius:4px; margin-left:5px;">च.नं. ${esc(rec.chalani)}</span>` : '';
+                const timeStr = rec.timestamp ? `<div style="font-size:0.78rem; color:#718096; margin-top:2px;">⏱️ ${esc(formatTimestamp(rec.timestamp))}</div>` : '';
+                const safeId = esc(rec.id);
 
                 tbody.insertAdjacentHTML('beforeend', `
                     <tr>
@@ -1425,13 +1418,13 @@
                         </td>
                         <td>${typeBadge}</td>
                         <td>
-                            ${rec.miti || '-'}
+                            ${esc(rec.miti || '-')}
                             ${timeStr}
                         </td>
                         <td style="text-align: center;">
                             <div style="display:flex; gap:4px; justify-content:center;">
-                                <button class="btn-action btn-edit-db" onclick="editFromDB('${rec.id}')" title="सम्पादन / लोड" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0;">📝</button>
-                                <button class="btn-action btn-del-db" onclick="deleteFromDB('${rec.id}')" title="मेटाउनुहोस्" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0; background: #e53e3e; color: #fff;">❌</button>
+                                <button class="btn-action btn-edit-db" data-id="${safeId}" onclick="editFromDB(this.dataset.id)" title="सम्पादन / लोड" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0;">📝</button>
+                                <button class="btn-action btn-del-db" data-id="${safeId}" onclick="deleteFromDB(this.dataset.id)" title="मेटाउनुहोस्" style="padding: 4px 8px; font-size: 0.85rem; width: auto; margin-top:0; background: #e53e3e; color: #fff;">❌</button>
                             </div>
                         </td>
                     </tr>

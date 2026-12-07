@@ -203,14 +203,30 @@
     };
 
     MultiWard.getUserRole = function () {
+        if (typeof window.isSessionValid === 'function' && !window.isSessionValid()) {
+            return 'ward_staff';
+        }
+        if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.isAnonymous) {
+            return 'ward_staff';
+        }
         const user = MultiWard.getCurrentUser().toLowerCase();
+        if (/^wada[1-9]$|^ward[1-9]$/.test(user)) {
+            return 'ward_staff';
+        }
+        let sessionIsAdmin = false;
+        let sessionRole = '';
+        try {
+            const parsed = JSON.parse(localStorage.getItem('sifarish_session') || '{}');
+            sessionIsAdmin = parsed.isAdmin === true;
+            sessionRole = parsed.role || '';
+        } catch (e) {}
         const role = localStorage.getItem('sifarish_role') || '';
         const isAdmin = localStorage.getItem('sifarish_admin') === 'true';
 
-        if (user === 'sital' || role === 'super_admin' || (user === 'admin' && isAdmin)) {
+        if (sessionIsAdmin && sessionRole === 'super_admin' && role === 'super_admin' && isAdmin) {
             return 'super_admin';
         }
-        if (role === 'ward_admin') {
+        if (role === 'ward_admin' && sessionRole === 'ward_admin') {
             return 'ward_admin';
         }
         return 'ward_staff';
@@ -381,7 +397,7 @@
         // Update office titles
         const titles = container.querySelectorAll('.wada-title, .header-ward-title, .print-ward-title');
         titles.forEach(el => {
-            el.innerHTML = `${wardNep} नं. वडा कार्यालय`;
+            el.textContent = `${wardNep} नं. वडा कार्यालय`;
         });
 
         // Update email displays
