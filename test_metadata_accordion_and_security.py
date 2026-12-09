@@ -232,6 +232,17 @@ check("Poshan Bhatta module exists with smart autofill, Ward Secretary option, a
       "poshanBhattaRecords" in rules and
       "poshan-bhatta-sifarish" in idx_html)
 
+# Chhatrabritti Abhilekh Excel & Official Landscape PDF export checks
+chhatra_html = open("chhatrabritti-sifarish.html", encoding="utf-8").read()
+chhatra_export = open("chhatrabritti-export.js", encoding="utf-8").read() if os.path.exists("chhatrabritti-export.js") else ""
+check("Chhatrabritti Abhilekh has Excel (.xlsx) & Official PDF export excluding chhori-buhari",
+      bool(chhatra_export) and
+      "chhatrabritti-export.js" in chhatra_html and
+      "btnExcelExportAbhilekh" in chhatra_html and
+      "btnPdfReportAbhilekh" in chhatra_html and
+      "chhori-buhari" in chhatra_export and
+      "buildScholarshipXlsxBytes" in chhatra_export)
+
 # -----------------------------------------------------------------------------
 print("\n[TEST GROUP 6] Nepal Sambat & Print/PDF Independence:")
 # -----------------------------------------------------------------------------

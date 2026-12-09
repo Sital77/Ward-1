@@ -260,6 +260,322 @@
                 color: #000 !important;
             }
         }
+
+        /* ══ Abhilekh Excel / PDF Export Controls & Report Modal ══ */
+        .abhilekh-export-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #f0fff4, #ebf8ff);
+            border: 1.5px solid #9ae6b4;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .abhilekh-export-info {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #22543d;
+        }
+
+        .abhilekh-export-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-export-excel {
+            background: linear-gradient(135deg, #1d6f42, #217346);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(33, 115, 70, 0.25);
+        }
+
+        .btn-export-excel:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-export-pdf {
+            background: linear-gradient(135deg, #c53030, #e53e3e);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(197, 48, 48, 0.25);
+        }
+
+        .btn-export-pdf:hover {
+            filter: brightness(1.06);
+        }
+
+        /* Report Preview Modal (A4 Landscape Layout matching official image) */
+        #reportExportModal {
+            z-index: 2100;
+            padding: 16px;
+        }
+
+        .rep-modal-shell {
+            background: #f1f5f9;
+            border-radius: 12px;
+            width: 96%;
+            max-width: 1180px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 18px 20px 24px 20px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+
+        .rep-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .rep-modal-toolbar {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .rep-modal-toolbar label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 3px;
+        }
+
+        .rep-modal-toolbar input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .rep-sheet {
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Mukta', sans-serif;
+            padding: 10mm 12mm 9mm 12mm;
+            width: 297mm;
+            max-width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .rep-top-brand {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .rep-brand-center {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .rep-emblem {
+            width: 48px;
+            height: auto;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .rep-top-title {
+            font-size: 14pt;
+            font-weight: 800;
+            color: #000;
+            text-decoration: underline;
+            line-height: 1.22;
+        }
+
+        .rep-top-sub {
+            font-size: 10.8pt;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .rep-top-date {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            font-size: 10.5pt;
+            font-weight: 600;
+        }
+
+        .rep-addressee {
+            font-size: 10.8pt;
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .rep-subject {
+            text-align: center;
+            font-size: 11.8pt;
+            font-weight: 800;
+            text-decoration: underline;
+            margin-bottom: 6px;
+        }
+
+        .rep-body {
+            font-size: 10.6pt;
+            line-height: 1.55;
+            text-align: justify;
+            text-justify: inter-word;
+            margin-bottom: 8px;
+            text-indent: 0 !important;
+        }
+
+        .rep-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.8pt;
+            margin-bottom: 12px;
+            table-layout: fixed;
+        }
+
+        .rep-table th,
+        .rep-table td {
+            border: 1.2px solid #000000;
+            padding: 4px 5px;
+            vertical-align: middle;
+            word-wrap: break-word;
+            line-height: 1.28;
+        }
+
+        .rep-table th {
+            background: #f1f5f9;
+            font-weight: 700;
+            text-align: center;
+            color: #000;
+        }
+
+        .rep-table td[contenteditable="true"]:hover {
+            background: #ebf8ff;
+            outline: 1px dashed #3182ce;
+        }
+
+        .rep-signatures {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 40px 0 40px;
+            margin-top: 10px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .rep-sig-col {
+            text-align: center;
+            min-width: 170px;
+            font-size: 10.2pt;
+            line-height: 1.35;
+        }
+
+        .rep-sig-dots {
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .rep-sig-person {
+            font-weight: 700;
+        }
+
+        .rep-sig-role {
+            font-weight: 700;
+        }
+
+        .rep-sig-comm {
+            font-weight: 600;
+        }
+
+        @media print {
+            body.printing-chhatrabritti-report .input-panel,
+            body.printing-chhatrabritti-report .preview-panel,
+            body.printing-chhatrabritti-report #abhilekhModal,
+            body.printing-chhatrabritti-report .rep-modal-header,
+            body.printing-chhatrabritti-report .rep-modal-toolbar,
+            body.printing-chhatrabritti-report .rep-modal-hint {
+                display: none !important;
+            }
+
+            body.printing-chhatrabritti-report #reportExportModal {
+                display: block !important;
+                position: static !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            body.printing-chhatrabritti-report #reportExportModal .rep-modal-shell {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: none !important;
+                max-height: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+
+            body.printing-chhatrabritti-report .rep-sheet {
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+
+            body.printing-chhatrabritti-report .rep-table thead {
+                display: table-header-group;
+            }
+
+            body.printing-chhatrabritti-report .rep-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            body.printing-chhatrabritti-report .rep-table th {
+                background: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
     </style>
     <link rel="preload" as="image" href="assets/letter%20head.svg" fetchpriority="high">
     <link rel="preload" as="image" href="assets/emblem_of_nepal.svg" type="image/svg+xml" fetchpriority="high">
@@ -635,10 +951,37 @@
                     <input type="text" id="inSchoolName" placeholder="उदा: श्री जनता माध्यमिक विद्यालय, गौरादह"
                         oninput="handleManualSchoolInput(); updateDoc()">
                 </div>
-                <div class="form-group" style="margin-bottom:4px;">
+                <div class="form-group">
                     <label>अध्ययनरत तह / कक्षा / वर्ष: <span style="color:#e53e3e;">*</span></label>
                     <input type="text" id="inClassDetails" placeholder="उदा: कक्षा १२ / स्नातक प्रथम वर्ष / डिप्लोमा"
                         oninput="updateDoc()">
+                </div>
+
+                <!-- वैकल्पिक विवरण: तपसिल एक्सेल/PDF तालिका (संकाय, विषय, ठेगाना, सम्पर्क नं.) को लागि -->
+                <div style="background:#fff; padding:9px 10px; border:1px dashed #9ae6b4; border-radius:8px; margin-bottom:4px;">
+                    <div style="font-size:0.76rem; font-weight:700; color:#276749; margin-bottom:6px;">
+                        📊 एक्सेल / वडा शिक्षा समिति तालिका विवरण (ऐच्छिक):
+                    </div>
+                    <div class="row-grid" style="margin-bottom:6px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-size:0.78rem;">संकाय (Faculty):</label>
+                            <input type="text" id="inFaculty" placeholder="उदा: विज्ञान / व्यवस्थापन / शिक्षा">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-size:0.78rem;">विषय (Subject):</label>
+                            <input type="text" id="inStudySubject" placeholder="उदा: अनिवार्य गणित / कृषि">
+                        </div>
+                    </div>
+                    <div class="row-grid" style="margin-bottom:0;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-size:0.78rem;">ठेगाना / टोल:</label>
+                            <input type="text" id="inStudentAddress" placeholder="उदा: गौरादह-१, सीतापुरी">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-size:0.78rem;">सम्पर्क नं. (मोबाइल):</label>
+                            <input type="text" id="inStudentPhone" placeholder="उदा: ९८०१२३४५६७">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -679,6 +1022,17 @@
         <div class="modal-content">
             <button type="button" class="modal-close" onclick="toggleModal(false)">×</button>
             <h3 class="modal-title">🗄️ छात्रवृत्ति सिफारिस अभिलेख</h3>
+            <div class="abhilekh-export-bar">
+                <div class="abhilekh-export-info" id="abhilekhExportSummary">
+                    🎓 नगरपालिका पठाउने छात्रवृत्ति (छोरीबुहारी बाहेक): लोड हुँदैछ...
+                </div>
+                <div class="abhilekh-export-actions">
+                    <button type="button" id="btnExcelExportAbhilekh" class="btn-export-excel"
+                        onclick="exportScholarshipExcel(false)">📊 Excel Export (.xlsx)</button>
+                    <button type="button" id="btnPdfReportAbhilekh" class="btn-export-pdf"
+                        onclick="openScholarshipReportModal()">📄 PDF Export (सिफारिस ढाँचा)</button>
+                </div>
+            </div>
             <div class="search-container">
                 <label>🔍 विद्यार्थीको नाम, अभिभावक वा चलानी नं. बाट खोज्नुहोस्:</label>
                 <input type="text" id="searchField" placeholder="खोज्नुपर्ने नाम टाइप गर्नुहोस्..."
@@ -696,6 +1050,51 @@
                 </thead>
                 <tbody id="dbTableBody"></tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- ══════════════ SCHOLARSHIP SUMMARY REPORT & PDF/EXCEL EXPORT MODAL ══════════════ -->
+    <div class="modal-overlay" id="reportExportModal">
+        <div class="rep-modal-shell">
+            <div class="rep-modal-header">
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; color:#1a202c;">📋 वडा शिक्षा समिति — छात्रवृत्ति सिफारिस Export / PDF ढाँचा</h3>
+                    <div id="reportStudentCountBadge" style="font-size:0.84rem; font-weight:700; color:#276749; margin-top:2px;">
+                        जम्मा छात्रवृत्ति (छोरीबुहारी बाहेक): ० जना
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn-export-excel" onclick="exportScholarshipExcel(true)">📊 Excel Export (.xlsx)</button>
+                    <button type="button" class="btn-export-pdf" onclick="printScholarshipPdfReport()">🖨️ PDF Export / प्रिन्ट गर्नुहोस्</button>
+                    <button type="button" onclick="closeScholarshipReportModal()"
+                        style="background:#4a5568; color:#fff; border:none; padding:8px 14px; border-radius:7px; font-weight:700; font-size:0.85rem; cursor:pointer;">✖ बन्द</button>
+                </div>
+            </div>
+
+            <div class="rep-modal-toolbar">
+                <div>
+                    <label>पत्र मिति (वि.सं.):</label>
+                    <input type="text" id="repInLetterDate" placeholder="उदा: २०८३/०८/२५" oninput="refreshScholarshipReportPreview()">
+                </div>
+                <div>
+                    <label>वडा शिक्षा समिति निर्णय मिति:</label>
+                    <input type="text" id="repInDecisionDate" placeholder="उदा: २०८३/०८/२४" oninput="refreshScholarshipReportPreview()">
+                </div>
+                <div>
+                    <label>सदस्य सचिवको नाम (वैकल्पिक):</label>
+                    <input type="text" id="repInSecName" placeholder="सदस्य सचिवको नाम..." oninput="refreshScholarshipReportPreview()">
+                </div>
+                <div>
+                    <label>अध्यक्षको नाम (वैकल्पिक):</label>
+                    <input type="text" id="repInChairName" placeholder="अध्यक्षको नाम..." oninput="refreshScholarshipReportPreview()">
+                </div>
+            </div>
+
+            <div class="rep-modal-hint" style="font-size:0.78rem; color:#4a5568; margin-bottom:8px; text-align:center;">
+                💡 सुझाव: तलको तालिकाका कुनै पनि कोठा (तह, संकाय, विषय, सम्पर्क नं. आदि) मा सिधै क्लिक गरी सच्याएर Excel वा PDF Export गर्न सक्नुहुन्छ ।
+            </div>
+
+            <div id="reportPrintArea"></div>
         </div>
     </div>
 
@@ -770,7 +1169,8 @@
     <script src="multi-ward-config.js"></script>
     <script src="font-settings.js?v=2.8"></script>
     <script src="sifarish-save-service.js?v=1.1"></script>
-    <script src="script-chhatrabritti-sifarish.js?v=1.2"></script>
+    <script src="chhatrabritti-export.js?v=1.0"></script>
+    <script src="script-chhatrabritti-sifarish.js?v=1.3"></script>
 </body>
 
 </html>

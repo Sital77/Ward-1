@@ -13,7 +13,15 @@ const db = (typeof firebase !== 'undefined' && firebase.firestore) ? firebase.fi
 window.db = db;
 
 let globalDatabase = [];
-window.globalDatabase = globalDatabase;
+try {
+    Object.defineProperty(window, 'globalDatabase', {
+        get: function () { return globalDatabase; },
+        set: function (v) { globalDatabase = Array.isArray(v) ? v : []; },
+        configurable: true
+    });
+} catch (e) {
+    window.globalDatabase = globalDatabase;
+}
 
 // ── Safe HTML Escaper ──────────────────────────────────
 function escapeHtml(str) {
@@ -489,33 +497,33 @@ function updateDoc() {
             detailsEl.innerHTML =
                 `<div class="tapasil-title" style="margin-top: 12px; margin-bottom: 6px;">निवेदकको विवरण:</div>` +
                 `<div class="beneficiary-details-block">` +
+                `<div class="detail-line">` +
+                `<span class="detail-label">विद्यार्थीको नाम, थर</span>` +
+                `<span class="detail-sep">:</span>` +
+                `<span class="detail-val">${studentRaw ? escapeHtml(studentRaw) : '..................................................'}</span>` +
+                `</div>` +
+                `<div class="detail-line">` +
+                `<span class="detail-label">स्थायी ठेगाना</span>` +
+                `<span class="detail-sep">:</span>` +
+                `<span class="detail-val">गौरादह नगरपालिका वडा नं. ${wardNep}, झापा</span>` +
+                `</div>` +
+                (idDetailText ? (
                     `<div class="detail-line">` +
-                        `<span class="detail-label">विद्यार्थीको नाम, थर</span>` +
-                        `<span class="detail-sep">:</span>` +
-                        `<span class="detail-val">${studentRaw ? escapeHtml(studentRaw) : '..................................................'}</span>` +
-                    `</div>` +
-                    `<div class="detail-line">` +
-                        `<span class="detail-label">स्थायी ठेगाना</span>` +
-                        `<span class="detail-sep">:</span>` +
-                        `<span class="detail-val">गौरादह नगरपालिका वडा नं. ${wardNep}, झापा</span>` +
-                    `</div>` +
-                    (idDetailText ? (
-                        `<div class="detail-line">` +
-                            `<span class="detail-label">ना.प्र.नं. / जन्म दर्ता नं.</span>` +
-                            `<span class="detail-sep">:</span>` +
-                            `<span class="detail-val">${idDetailText}</span>` +
-                        `</div>`
-                    ) : '') +
-                    `<div class="detail-line">` +
-                        `<span class="detail-label">अध्ययनरत शिक्षण संस्था तथा तह/कक्षा</span>` +
-                        `<span class="detail-sep">:</span>` +
-                        `<span class="detail-val">${instAndClassDisplay}</span>` +
-                    `</div>` +
-                    `<div class="detail-line">` +
-                        `<span class="detail-label">छात्रवृत्तिको किसिम</span>` +
-                        `<span class="detail-sep">:</span>` +
-                        `<span class="detail-val">${escapeHtml(kisim)}</span>` +
-                    `</div>` +
+                    `<span class="detail-label">ना.प्र.नं. / जन्म दर्ता नं.</span>` +
+                    `<span class="detail-sep">:</span>` +
+                    `<span class="detail-val">${idDetailText}</span>` +
+                    `</div>`
+                ) : '') +
+                `<div class="detail-line">` +
+                `<span class="detail-label">अध्ययनरत शिक्षण संस्था तथा तह/कक्षा</span>` +
+                `<span class="detail-sep">:</span>` +
+                `<span class="detail-val">${instAndClassDisplay}</span>` +
+                `</div>` +
+                `<div class="detail-line">` +
+                `<span class="detail-label">छात्रवृत्तिको किसिम</span>` +
+                `<span class="detail-sep">:</span>` +
+                `<span class="detail-val">${escapeHtml(kisim)}</span>` +
+                `</div>` +
                 `</div>`;
         }
     }
@@ -628,6 +636,10 @@ async function printAndSaveSystem() {
         schoolWard: document.getElementById('inSchoolWard')?.value || toNepaliDigit(activeWard),
         schoolName: document.getElementById('inSchoolName')?.value.trim() || '',
         classDetails: document.getElementById('inClassDetails')?.value.trim() || '',
+        faculty: document.getElementById('inFaculty')?.value.trim() || '',
+        studySubject: document.getElementById('inStudySubject')?.value.trim() || '',
+        studentAddress: document.getElementById('inStudentAddress')?.value.trim() || '',
+        contactNo: document.getElementById('inStudentPhone')?.value.trim() || '',
         subject: mode === 'chhori-buhari' ? 'छोरीबुहारी छात्रवृत्ति सिफारिस' : 'छात्रवृत्ति सिफारिस',
         signAuth: document.getElementById('inSignAuthority')?.value || '',
         customSignName: document.getElementById('inCustomSignName')?.value.trim() || '',
@@ -640,6 +652,10 @@ async function printAndSaveSystem() {
         updatedAt: Date.now()
     };
 
+    const payload = (window.SifarishSecurity && typeof window.SifarishSecurity.sanitizePayload === 'function')
+        ? window.SifarishSecurity.sanitizePayload(obj)
+        : obj;
+
     try {
         let savedId = recordId;
         if (db) {
@@ -647,17 +663,17 @@ async function printAndSaveSystem() {
                 const res = await window.SifarishSaveService.saveOrUpdateRecord({
                     db,
                     collectionName: 'chhatrabrittiRecords',
-                    data: obj,
+                    data: payload,
                     recordId,
                     category: 'citizen',
                     silent: true
                 });
                 savedId = res && res.savedId ? res.savedId : recordId;
             } else if (recordId) {
-                await db.collection('chhatrabrittiRecords').doc(recordId).update(obj);
+                await db.collection('chhatrabrittiRecords').doc(recordId).update(payload);
             } else {
-                obj.timestamp = Date.now();
-                const ref = await db.collection('chhatrabrittiRecords').add(obj);
+                payload.timestamp = Date.now();
+                const ref = await db.collection('chhatrabrittiRecords').add(payload);
                 savedId = ref.id;
             }
         } else {
@@ -669,8 +685,8 @@ async function printAndSaveSystem() {
             const titleEl = document.getElementById('formMainTitle');
             if (titleEl) titleEl.innerText = `🔄 सम्पादन मोड: ${studentName}`;
             const idx = globalDatabase.findIndex(r => r.id === savedId);
-            if (idx !== -1) globalDatabase[idx] = { ...globalDatabase[idx], ...obj, id: savedId };
-            else globalDatabase.unshift({ id: savedId, ...obj });
+            if (idx !== -1) globalDatabase[idx] = { ...globalDatabase[idx], ...payload, id: savedId };
+            else globalDatabase.unshift({ id: savedId, ...payload });
             renderDatabaseTable();
         }
 
@@ -705,10 +721,20 @@ function renderDatabaseTable() {
         const haystack = [
             r.studentName, r.fatherName, r.motherName, r.husbandName, r.citNo,
             r.birthRegNo, r.schoolName, r.campusName, r.chalani,
-            r.scholarshipProgram, r.customScholarshipTitle, r.targetGroup, r.annualIncome
+            r.scholarshipProgram, r.customScholarshipTitle, r.targetGroup, r.annualIncome,
+            r.faculty, r.studySubject, r.studentAddress, r.contactNo
         ].filter(Boolean).join(' ').toLowerCase();
         return haystack.includes(query);
     });
+
+    const summaryEl = document.getElementById('abhilekhExportSummary');
+    if (summaryEl) {
+        const genCount = (window.ChhatrabrittiExport && typeof window.ChhatrabrittiExport.getGeneralScholarshipRecords === 'function')
+            ? window.ChhatrabrittiExport.getGeneralScholarshipRecords(globalDatabase).length
+            : globalDatabase.filter(r => !r.isDeleted && r.mode === 'general' && (isSuper || String(r.createdWard || r.ward_id || '1') === String(activeWard))).length;
+        const chhoriCount = globalDatabase.filter(r => !r.isDeleted && r.mode === 'chhori-buhari' && (isSuper || String(r.createdWard || r.ward_id || '1') === String(activeWard))).length;
+        summaryEl.textContent = `🎓 निर्यात योग्य छात्रवृत्ति: ${toNepaliDigit(genCount)} वटा (छोरीबुहारी ${toNepaliDigit(chhoriCount)} वटा अलग गरिएको)`;
+    }
 
     if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:#718096;">कुनै अभिलेख फेला परेन ।</td></tr>';
@@ -809,6 +835,14 @@ function editFromDB(id) {
     if (schoolWardEl && rec.schoolWard) schoolWardEl.value = rec.schoolWard;
     document.getElementById('inSchoolName').value = rec.schoolName || '';
     document.getElementById('inClassDetails').value = rec.classDetails || '';
+    const facEl = document.getElementById('inFaculty');
+    if (facEl) facEl.value = rec.faculty || '';
+    const subStudyEl = document.getElementById('inStudySubject');
+    if (subStudyEl) subStudyEl.value = rec.studySubject || '';
+    const addrEl = document.getElementById('inStudentAddress');
+    if (addrEl) addrEl.value = rec.studentAddress || '';
+    const phoneEl = document.getElementById('inStudentPhone');
+    if (phoneEl) phoneEl.value = rec.contactNo || rec.phone || '';
 
     if (rec.signAuth) {
         const sel = document.getElementById('inSignAuthority');
@@ -898,8 +932,8 @@ async function initChhatrabrittiModule() {
                 globalDatabase.sort((a, b) => (b.updatedAt || b.timestamp || 0) - (a.updatedAt || a.timestamp || 0));
                 window.globalDatabase = globalDatabase;
                 renderDatabaseTable();
-            }, () => {});
-        }).catch(() => {});
+            }, () => { });
+        }).catch(() => { });
     }
 }
 
